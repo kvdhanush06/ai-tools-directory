@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+.vercel/
+.output/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+
+npm-debug.log*
+yarn-error.log*
+
+# IDE and tool artifacts
+.freebuff/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+.DS_Store

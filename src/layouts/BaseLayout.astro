@@ -1,51 +1,81 @@
 ---
 import SeoHead from '../components/SeoHead.astro';
-const { title, description, canonical, noindex = false } = Astro.props;
-const siteUrl = 'https://aitoolsdirectory.allkvd.dev';
-const normalizedCanonical = typeof canonical === 'string'
-  ? canonical.replace('aitoolsdirectory.allkvd.dev', 'aitoolsdirectory.allkvd.dev')
-  : canonical;
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE_URL, SITE_NAME, SITE_LOCALE, SITE_DESCRIPTION, AUTHOR, SOCIAL, PUBLISHER } from '../consts';
+
+const {
+  title,
+  description,
+  canonical,
+  noindex = false,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  breadcrumbs
+} = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
-    <SeoHead title={title} description={description} canonical={normalizedCanonical} noindex={noindex} />
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      noindex={noindex}
+      type={type}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+    <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
-    <script type="application/ld+json">
-      {JSON.stringify({
-        "@context":"https://schema.org",
-        "@type":"WebSite",
-        "@id":`${siteUrl}/#website`,
-        "name":"AI Tools Directory",
-        "url":siteUrl,
-        "description":"A searchable directory of AI tools, categories, comparisons, and practical guides.",
-        "publisher":{
-          "@type":"Person",
-          "@id":"https://allkvd.dev/#person",
-          "name":"Venkata Dhanush Kakarlamudi",
-          "url":"https://allkvd.dev/"
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${SITE_URL}/#website`,
+          url: SITE_URL,
+          name: SITE_NAME,
+          description: SITE_DESCRIPTION,
+          inLanguage: 'en',
+          publisher: { '@id': PUBLISHER['@id'] },
+          author: { '@id': AUTHOR.personId }
         },
-        "potentialAction":{
-          "@type":"SearchAction",
-          "target":`${siteUrl}/search?q={search_term_string}`,
-          "query-input":"required name=search_term_string"
-        }
-      })}
-    </script>
+        {
+          '@type': 'Person',
+          '@id': AUTHOR.personId,
+          name: AUTHOR.name,
+          url: AUTHOR.url,
+          description: 'Software engineer and the creator and maintainer of AI Tools Directory.',
+          sameAs: [SOCIAL.github, AUTHOR.url, AUTHOR.portfolio]
+        },
+        PUBLISHER
+      ]
+    })} />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="header">
       <a class="brand" href="/">AI Tools Directory</a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="/ai-tools">Tools</a>
         <a href="/categories">Categories</a>
+        <a href="/use-cases">Use cases</a>
+        <a href="/audiences">For who</a>
+        <a href="/compare">Compare</a>
+        <a href="/alternatives">Alternatives</a>
         <a href="/guides">Guides</a>
+        <a href="/search">Search</a>
         <a href="/about">About</a>
       </nav>
     </header>
 
-    <main class="container">
+    <main class="container" id="main">
+      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
       <slot />
     </main>
 
@@ -55,16 +85,38 @@ const normalizedCanonical = typeof canonical === 'string'
           <strong>AI Tools Directory</strong><br/>
           <small>Curated AI tools, practical guides, and comparison pages.</small>
           <div style="margin-top:8px">
-            <small>Created and maintained by <a href="https://allkvd.dev/">Venkata Dhanush Kakarlamudi</a> · <a href="https://allkvd.dev/">AllKVD</a></small>
+            <small>Created and maintained by <a href={AUTHOR.url} rel="noopener noreferrer">{AUTHOR.name}</a> · <a href={AUTHOR.url}>AllKVD</a></small>
           </div>
         </div>
         <div class="footer-links">
+          <a href="/ai-tools">All tools</a>
+          <a href="/categories">Categories</a>
+          <a href="/use-cases">Use cases</a>
+          <a href="/audiences">For who</a>
+          <a href="/compare">Compare</a>
+          <a href="/alternatives">Alternatives</a>
+          <a href="/guides">Guides</a>
+          <a href="/search">Search</a>
+        </div>
+        <div class="footer-links">
+          <a href="/submit">Submit a tool</a>
+          <a href="/edit">Suggest an edit</a>
+          <a href="/report">Report a listing</a>
+          <a href="/claim">Claim a listing</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
-          <a href="/contact">Contact</a>
-          <a href="https://github.com/kvdhanush06/ai-tools-directory" rel="noopener noreferrer">GitHub</a>
-          <a href="https://portfolio.allkvd.dev/" rel="noopener noreferrer">Portfolio</a>
+          <a href={SOCIAL.repository} rel="noopener noreferrer">GitHub</a>
+          <a href={AUTHOR.portfolio} rel="noopener noreferrer">Portfolio</a>
         </div>
+      </div>
+      <div class="container footer-meta">
+        <small>
+          <time datetime="2026-09-26">Reviewed September 2026</time> · Prices and
+          features change; every listing links to the vendor's own pricing page.
+          {SITE_LOCALE}
+        </small>
       </div>
     </footer>
   </body>

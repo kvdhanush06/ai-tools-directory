@@ -1,23 +1,134 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const title = "Terms — AI Tools Directory";
-const description = "Terms information for the AI Tools Directory.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/terms";
+import { SITE_URL, ORGANIZATION } from '../consts';
+
+const title = 'Terms — AI Tools Directory';
+const description =
+  'The terms under which AI Tools Directory is published, including the accuracy disclaimer and what is not permitted in submissions.';
+const canonical = `${SITE_URL}/terms`;
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Terms' }]}
+>
   <section class="hero">
-    <h1>Terms</h1>
-    <p class="kicker">Replace this template with your real details before applying for AdSense.</p>
+    <h1>Terms of use</h1>
+    <p>Last updated 26 September 2026. By using this site you accept these terms.</p>
   </section>
 
-  <div class="card" style="grid-column: span 12">
-    <h3>Template</h3>
-    <p>This page exists to support trust + AdSense review. Update with accurate information.</p>
-    <ul>
-      <li>Contact email</li>
-      <li>Ownership and editorial policy</li>
-      <li>Privacy: cookies, analytics, ads</li>
-      <li>Terms: disclaimers</li>
-    </ul>
+  <div class="prose">
+    <section>
+      <h2>What this site is</h2>
+      <p>
+        AI Tools Directory is an informational reference published by a single
+        individual. It is not a commercial service, and using it involves no
+        account, subscription, or contract beyond accepting these terms.
+      </p>
+    </section>
+
+    <section>
+      <h2>Accuracy, and why it cannot be guaranteed</h2>
+      <p>
+        Information about AI products — particularly pricing, free-tier limits,
+        and feature availability — changes frequently and often without notice.
+        Every listing carries the date it was last checked, and the{' '}
+        <a href="/about">about page</a> explains how that check works.
+      </p>
+      <p>
+        <strong>
+          Nothing on this site is a warranty, a guarantee, or professional
+          advice.
+        </strong>{' '}
+        Listings are provided as-is. A price shown may be wrong or out of date,
+        and a limitation described may since have been fixed. Verify anything
+        that matters against the vendor’s own documentation before relying on
+        it — which is exactly why every listing links there.
+      </p>
+      <p>
+        Links to external sites are provided for convenience. This site does not
+        control, endorse, or accept responsibility for third-party content,
+        products, pricing, or practices.
+      </p>
+    </section>
+
+    <section>
+      <h2>Intellectual property</h2>
+      <p>
+        The written content on this site — the guide articles, comparison
+        analysis, and directory descriptions — is the author’s work and may be
+        quoted with attribution and a link. The factual data it is built on
+        (tool names, pricing, feature lists) is factual information about
+        third-party products and is not claimed as original.
+      </p>
+      <p>
+        Product names, logos, and trademarks belong to their respective owners
+        and are used for identification. Their appearance here does not imply
+        endorsement or affiliation.
+      </p>
+      <p>
+        The site’s own source code is published at{' '}
+        <a href="https://github.com/kvdhanush06/ai-tools-directory" rel="noopener noreferrer">
+          the public repository
+        </a>{' '}
+        under the MIT licence.
+      </p>
+    </section>
+
+    <section>
+      <h2>Acceptable use of the contribution forms</h2>
+      <p>Submissions to the <a href="/submit">tool</a>, <a href="/report">report</a>, and <a href="/claim">claim</a> forms must:</p>
+      <ul>
+        <li>describe a real, publicly available product or a real problem with an existing listing</li>
+        <li>be submitted by someone with the right to make the request</li>
+        <li>not include unsolicited advertising, promotional content, or affiliate material</li>
+        <li>not attempt to manipulate ranking, for example by submitting a product in order to displace a competitor</li>
+      </ul>
+      <p>
+        Submissions are reviewed before publication. A claim request from an
+        address on a product’s own domain is treated as verified; anything else
+        needs a link that can be checked. Claiming a listing does not purchase
+        placement and does not affect ordering.
+      </p>
+    </section>
+
+    <section>
+      <h2>Removal requests</h2>
+      <p>
+        A vendor, or someone with authority to act for one, may request removal
+        of a listing. Removal requests are actioned. Records for products that
+        have shut down, rebranded, or been acquired are marked with a status
+        rather than deleted, so that an already-indexed URL does not become an
+        unexplained dead end for visitors.
+      </p>
+    </section>
+
+    <section>
+      <h2>Limitation of liability</h2>
+      <p>
+        To the maximum extent permitted by law, the author is not liable for any
+        loss or damage arising from use of this site or reliance on its content.
+        This includes decisions made on the basis of a listing that turns out to
+        be inaccurate or out of date.
+      </p>
+    </section>
+
+    <section>
+      <h2>Changes</h2>
+      <p>
+        These terms may change. The date at the top reflects the most recent
+        revision, and the site repository records the history.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a> ·{' '}
+        <a href="/contact">Contact page</a>
+      </p>
+    </section>
   </div>
 </BaseLayout>

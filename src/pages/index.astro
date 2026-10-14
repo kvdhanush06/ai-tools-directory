@@ -1,68 +1,156 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
-import data from '../data/tools.json';
+import ToolLogo from '../components/ToolLogo.astro';
+import { SITE_URL } from '../consts';
+import {
+  TOOLS,
+  allCategoriesSorted,
+  toolsByRank,
+  PRICING_MODELS,
+  formatMonthYear,
+  toolCounts
+} from '../lib/tools';
 
-const title = "AI Tools Directory — Curated AI Tools, Guides & Comparisons";
-const description = "Discover AI tools for productivity, developers, design, marketing, video, and research. Search categories, compare tools, and explore practical AI guides.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/";
-const topCats = data.categories.slice(0,4);
-const latestTools = data.tools.slice(0,8);
+const title = 'AI Tools Directory — Curated AI Tools, Guides & Comparisons';
+const description = `Discover ${TOOLS.length} AI tools by category, use case, pricing, and platform. Compare leading products, read alternatives guides, and find the right tool for your workflow.`;
+const canonical = `${SITE_URL}/`;
+
+const cats = allCategoriesSorted();
+const counts = toolCounts();
+const popular = toolsByRank().slice(0, 8);
+const recent = [...TOOLS].sort((a, b) => b.launched.localeCompare(a.launched)).slice(0, 6);
+const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
 ---
+
 <BaseLayout title={title} description={description} canonical={canonical}>
   <section class="hero">
     <h1>Find the right AI tool, fast.</h1>
     <p>{description}</p>
-    <div class="search">
-      <input id="q" placeholder="Search tools (e.g., code, SEO, video)..." />
-      <button onclick="window.location.href='/search?q=' + encodeURIComponent(document.getElementById('q').value)">Search</button>
-    </div>
-    <div class="kicker">Browse tools by category or start with a practical guide.</div>
+    <form class="search" action="/search" method="get" role="search">
+      <label class="sr-only" for="home-q">Search AI tools</label>
+      <input
+        id="home-q"
+        name="q"
+        type="search"
+        placeholder="Search tools (e.g. transcription, free, video, API...)"
+      />
+      <button type="submit">Search</button>
+    </form>
+    <p class="kicker">
+      {counts.total} tools · {counts.free} with a free plan · {counts.api} with an
+      API · {counts.openSource} open source · data reviewed {formatMonthYear(oldestVerified)}
+    </p>
   </section>
 
-  <AdSlot slot="HOME_TOP" />
+  <AdSlot name="HOME_TOP" />
 
-  <section class="grid" aria-label="Top AI tool categories">
-    {topCats.map((c) => (
-      <a class="card" href={`/category/${c.slug}`}>
-        <h3>{c.name}</h3>
-        <p>{c.desc}</p>
-        <div class="badges"><span class="badge">Browse tools</span><span class="badge">Guides</span></div>
-      </a>
-    ))}
-  </section>
-
-  <section style="margin-top:22px">
-    <h2 style="margin:0 0 8px">Recently added AI tools</h2>
-    <table class="table" role="table">
-      <thead>
-        <tr><th>Tool</th><th>Category</th><th>Pricing</th><th>What it does</th></tr>
-      </thead>
-      <tbody>
-        {latestTools.map((t) => (
-          <tr>
-            <td><a href={`/tool/${t.slug}`}>{t.name}</a></td>
-            <td><a href={`/category/${t.category}`}>{data.categories.find(c=>c.slug===t.category)?.name}</a></td>
-            <td>{t.pricing}</td>
-            <td>{t.tagline}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </section>
-
-  <AdSlot slot="HOME_MID" />
-
-  <section style="margin-top:24px">
-    <h2 style="margin:0 0 8px">AI tool guides</h2>
+  <section aria-labelledby="cats-heading">
+    <h2 id="cats-heading">Browse by category</h2>
     <div class="grid">
-      <a class="card" href="/guides/best-ai-tools-for-students">
-        <h3>Best AI tools for students</h3>
-        <p>AI tools for writing, research, presentations, studying, and student workflows.</p>
-      </a>
+      {
+        cats.map((c) => {
+          const n = TOOLS.filter((t) => t.category === c.slug).length;
+          return (
+            <a class="card" href={`/category/${c.slug}`}>
+              <h3>{c.name}</h3>
+              <p>{c.desc}</p>
+              <div class="badges">
+                <span class="badge">{n} tools</span>
+                <span class="badge">
+                  {TOOLS.filter((t) => t.category === c.slug && t.freePlan).length} free
+                </span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <AdSlot name="HOME_MID" />
+
+  <section aria-labelledby="popular-heading">
+    <h2 id="popular-heading">Most popular tools</h2>
+    <p>
+      Ranked editorially by how widely each product is adopted. This is an
+      editorial ordering, not a traffic measurement.
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Category</th>
+            <th scope="col">Pricing</th>
+            <th scope="col">Free</th>
+            <th scope="col">API</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            popular.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                </th>
+                <td>
+                  <a href={`/category/${t.category}`}>
+                    {cats.find((c) => c.slug === t.category)?.name}
+                  </a>
+                </td>
+                <td>{PRICING_MODELS[t.pricing].label}</td>
+                <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                <td>{t.api ? 'Yes' : 'No'}</td>
+                <td>{t.tagline}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="recent-heading">
+    <h2 id="recent-heading">Recently launched</h2>
+    <div class="grid">
+      {
+        recent.map((t) => (
+          <a class="card card-tool" href={`/tool/${t.slug}`}>
+            <span class="card-tool-head">
+              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
+              <h3>{t.name}</h3>
+            </span>
+            <p>{t.tagline}</p>
+            <div class="badges">
+              <span class="badge">Launched {t.launched.slice(0, 7)}</span>
+              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="guides-heading">
+    <h2 id="guides-heading">Start with a guide</h2>
+    <p>
+      Guides group tools by job rather than category, and link out to the tools
+      themselves.
+    </p>
+    <div class="grid">
       <a class="card" href="/guides/best-ai-tools-for-developers">
         <h3>Best AI tools for developers</h3>
-        <p>AI coding assistants, debugging, documentation, development workflows, and productivity.</p>
+        <p>Coding assistants, frameworks, and observability, and which layer you are missing.</p>
+      </a>
+      <a class="card" href="/guides/free-ai-tools-worth-using">
+        <h3>Free AI tools worth using</h3>
+        <p>Which free tiers are genuinely durable rather than a trial.</p>
+      </a>
+      <a class="card" href="/guides/ai-tools-for-research">
+        <h3>AI tools for research</h3>
+        <p>Citation handling and why it is the feature to test first.</p>
       </a>
     </div>
   </section>

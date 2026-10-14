@@ -1,46 +1,150 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import data from '../../data/tools.json';
+import { SITE_URL } from '../../consts';
+import {
+  allCategoriesSorted,
+  getCategory,
+  subcategoriesFor,
+  toolsForCategoryPage,
+  PRICING_MODELS,
+  TOOL_STATUSES,
+  USE_CASES,
+  publishableUseCases,
+  formatMonthYear
+} from '../../lib/tools';
 
-export function getStaticPaths(){
-  return data.categories.map(c => ({ params: { slug: c.slug } }));
+export function getStaticPaths() {
+  return allCategoriesSorted().map((c) => ({ params: { slug: c.slug } }));
 }
 
 const { slug } = Astro.params;
-const cat = data.categories.find(c=>c.slug===slug);
+const cat = getCategory(slug as string);
 if (!cat) throw new Error('Category not found: ' + slug);
 
+const tools = toolsForCategoryPage(cat.slug);
+const subs = subcategoriesFor(cat.slug);
 const title = `${cat.name} AI Tools — Directory & Recommendations`;
-const description = `Browse ${cat.name.toLowerCase()} AI tools: pricing, summaries, and practical recommendations.`;
-const canonical = `https://aitoolsdirectory.allkvd.dev/category/${cat.slug}`;
-const tools = data.tools.filter(t=>t.category===cat.slug);
+const description = `${tools.length} ${cat.name.toLowerCase()} AI tools compared on pricing, free plans, and API access. ${cat.desc}`;
+const canonical = `${SITE_URL}/category/${cat.slug}`;
+
+const freeCount = tools.filter((t) => t.freePlan).length;
+const apiCount = tools.filter((t) => t.api).length;
+const useCases = USE_CASES.filter((u) =>
+  tools.some((t) => t.useCases.includes(u.slug))
+).filter((u) => publishableUseCases().some((p) => p.slug === u.slug));
+const bySub = subs
+  .map((s) => ({ sub: s, items: tools.filter((t) => t.subcategory === s.slug) }))
+  .filter((g) => g.items.length > 0);
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[
+    { label: 'Categories', href: '/categories' },
+    { label: cat.name }
+  ]}
+>
+
   <section class="hero">
-    <div class="kicker"><a href="/categories">Categories</a> → {cat.name}</div>
-    <h1>{cat.name}</h1>
-    <p>{cat.desc}</p>
+    <h1>{cat.name} AI tools</h1>
+    <p>{cat.longDesc}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
-      <span class="badge">SEO-friendly category hub</span>
+      <span class="badge">{freeCount} with a free plan</span>
+      <span class="badge">{apiCount} with an API</span>
     </div>
   </section>
 
-  <AdSlot slot="CAT_TOP" />
+  <AdSlot name="CAT_TOP" />
 
-  <table class="table">
-    <thead><tr><th>Tool</th><th>Pricing</th><th>Summary</th></tr></thead>
-    <tbody>
-      {tools.map((t)=>(
-        <tr key={t.slug}>
-          <td><a href={`/tool/${t.slug}`}>{t.name}</a></td>
-          <td>{t.pricing}</td>
-          <td>{t.tagline}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <section class="prose" aria-label="About this category">
+    <h2>How {cat.name.toLowerCase()} AI tools are grouped</h2>
+    {
+      bySub.length > 1 ? (
+        <p>
+          {cat.name} tools split into {bySub.length} groups. Comparing across the
+          whole category is rarely useful, because the groups solve different
+          problems and are rarely substitutes for one another.
+        </p>
+      ) : (
+        <p>
+          Tools are grouped by what they replace, rather than by feature list.
+          That is usually the more useful comparison.
+        </p>
+      )
+    }
+    <ul>
+      {
+        bySub.map((g) => (
+          <li>
+            <strong>{g.sub.name}</strong> — {g.sub.desc}{' '}
+            <span class="muted">({g.items.length})</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
-  <AdSlot slot="CAT_BOTTOM" />
+  <section aria-labelledby="all-heading">
+    <h2 id="all-heading">All {cat.name.toLowerCase()} tools</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Group</th>
+            <th scope="col">Pricing</th>
+            <th scope="col">Free</th>
+            <th scope="col">API</th>
+            <th scope="col">Verified</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            tools.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                  {t.status !== 'active' && (
+                    <span class="status-tag" title={TOOL_STATUSES[t.status].desc}>
+                      {TOOL_STATUSES[t.status].label}
+                    </span>
+                  )}
+                </th>
+                <td>{bySub.find((g) => g.sub.slug === t.subcategory)?.sub.name}</td>
+                <td>{PRICING_MODELS[t.pricing].label}</td>
+                <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                <td>{t.api ? 'Yes' : 'No'}</td>
+                <td>
+                  <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {
+    useCases.length > 0 && (
+      <section aria-labelledby="uc-heading">
+        <h2 id="uc-heading">Related use cases</h2>
+        <p>
+          Looking for something specific? These group {cat.name.toLowerCase()}{' '}
+          tools by the job rather than the category.
+        </p>
+        <nav class="chip-row" aria-label="Use cases">
+          {useCases.map((u) => (
+            <a class="chip" href={`/use-cases/${u.slug}`}>{u.shortName}</a>
+          ))}
+        </nav>
+      </section>
+    )
+  }
+
+  <AdSlot name="CAT_BOTTOM" />
 </BaseLayout>

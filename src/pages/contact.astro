@@ -1,23 +1,107 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const title = "Contact — AI Tools Directory";
-const description = "Contact information for the AI Tools Directory.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/contact";
+import CommunityForm from '../components/CommunityForm.astro';
+import { SITE_URL, AUTHOR, ORGANIZATION } from '../consts';
+
+const title = 'Contact — AI Tools Directory';
+const description =
+  'How to reach the maintainer of AI Tools Directory, which route to use for corrections, submissions, and security reports.';
+const canonical = `${SITE_URL}/contact`;
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Contact' }]}
+>
   <section class="hero">
     <h1>Contact</h1>
-    <p class="kicker">Replace this template with your real details before applying for AdSense.</p>
+    <p>
+      There is one maintainer and no support desk, so please use the route that
+      fits — it is faster than a general email for all four cases.
+    </p>
   </section>
 
-  <div class="card" style="grid-column: span 12">
-    <h3>Template</h3>
-    <p>This page exists to support trust + AdSense review. Update with accurate information.</p>
-    <ul>
-      <li>Contact email</li>
-      <li>Ownership and editorial policy</li>
-      <li>Privacy: cookies, analytics, ads</li>
-      <li>Terms: disclaimers</li>
-    </ul>
+  <div class="prose">
+    <section>
+      <h2>Pick the right route</h2>
+      <ul>
+        <li>
+          <a href="/edit"><strong>Something listed is wrong and you know the correct value</strong></a>{' '}
+          — the fastest route. A factual correction with a source is applied
+          without needing to establish who you are.
+        </li>
+        <li>
+          <a href="/report"><strong>Something is wrong, dead, or should come down</strong></a>{' '}
+          — for problems where you do not know the fix, products that have shut
+          down, and removal requests.
+        </li>
+        <li>
+          <a href="/submit"><strong>Suggest a tool</strong></a> — for products
+          that are not yet listed.
+        </li>
+        <li>
+          <a href="/claim"><strong>You are the vendor behind a listing</strong></a>{' '}
+          — for corrections you can verify, and for requesting removal of your
+          own entry.
+        </li>
+        <li>
+          <a href="https://github.com/kvdhanush06/ai-tools-directory/security" rel="noopener noreferrer">
+            <strong>Report a security issue</strong>
+          </a>{' '}
+          — please use GitHub's private reporting rather than email, and do not
+          publish an exploit publicly first.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Anything else</h2>
+      <p>
+        Email <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a>.
+        Reasonable requests about the site, the data, or the code get a reply.
+      </p>
+    </section>
+
+    <section>
+      <h2>Who you are writing to</h2>
+      <p>
+        {AUTHOR.name}, a software engineer. The site is a personal project
+        published under the <a href={AUTHOR.url}>AllKVD</a> portfolio.
+      </p>
+      <ul>
+        <li><a href={AUTHOR.url}>allkvd.dev</a></li>
+        <li><a href={AUTHOR.portfolio} rel="noopener noreferrer">Portfolio</a></li>
+        <li><a href={AUTHOR.github} rel="noopener noreferrer">GitHub</a></li>
+        <li><a href={AUTHOR.resume} rel="noopener noreferrer">Résumé</a></li>
+      </ul>
+    </section>
   </div>
+
+  <section class="prose" aria-labelledby="expect">
+    <h2 id="expect">What to expect</h2>
+    <p>
+      Corrections to factual errors are applied quickly and do not need a reply
+      first. Everything else is reviewed, and a report that turns out to be
+      wrong is discarded rather than argued with — an unverifiable report tells
+      us nothing about the listing.
+    </p>
+    <p>
+      Listing a product is slower than fixing one, because the work is
+      verification rather than writing, and because a directory that lists
+      whatever is submitted stops being worth reading.
+    </p>
+  </section>
+
+  <CommunityForm name="contact">
+    <label>
+      <span>Your email, if you want a reply</span>
+      <input type="email" name="email" />
+    </label>
+    <label>
+      <span>Message</span>
+      <textarea name="message" required></textarea>
+    </label>
+  </CommunityForm>
 </BaseLayout>

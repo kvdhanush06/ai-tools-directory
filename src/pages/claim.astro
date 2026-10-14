@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommunityForm from '../components/CommunityForm.astro';
+import { SITE_URL } from '../consts';
+import { TOOLS } from '../lib/tools';
+import { collectionPage } from '../lib/schema';
+
+const title = 'Claim a listing — AI Tools Directory';
+const description =
+  'Are you the vendor behind a tool in this directory? Claim the listing so corrections can be verified as coming from you.';
+const canonical = `${SITE_URL}/claim`;
+
+const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Claim a listing' }]}
+>
+  <section class="hero">
+    <h1>Claim a listing</h1>
+    <p>{description}</p>
+  </section>
+
+  <section class="prose" aria-labelledby="process">
+    <h2 id="process">How claiming works, and what we will not do</h2>
+    <p>
+      Claiming exists so that a correction arriving from the vendor can be
+      distinguished from one arriving from anyone. It is not a paid listing, a
+      sponsored placement, or a route to better ranking — the ordering across
+      the directory is an editorial judgement and does not change because a
+      vendor asked.
+    </p>
+    <ul>
+      <li>
+        <strong>We verify before editing.</strong> A request from an address on
+        the product’s own domain is treated as verified. A request from
+        anywhere else needs a link we can check, such as a press release or an
+        official announcement.
+      </li>
+      <li>
+        <strong>Corrections are welcome.</strong> Pricing, features, limits,
+        product status, and anything factually wrong. If our description
+        misrepresents what your product does, say so and we will change it.
+      </li>
+      <li>
+        <strong>Marketing copy is not a correction.</strong> A request to add
+        superlatives, or to remove a limitation because it is unflattering, is
+        declined. Limitations are the most useful thing on these pages.
+      </li>
+      <li>
+        <strong>Removal is separate.</strong> If you want a listing removed
+        rather than corrected, use the
+        <a href="/report">report form</a> and choose the removal option. That
+        path is honoured without needing a claim.
+      </li>
+    </ul>
+  </section>
+
+  <CommunityForm name="claim-listing">
+    <label>
+      <span>Which listing?</span>
+      <select name="tool-slug-field" required>
+        <option value="">Choose a tool</option>
+        {sorted.map((t) => <option value={t.slug}>{t.name}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>Your name</span>
+      <input type="text" name="name" required />
+    </label>
+    <label>
+      <span>Your role at the company</span>
+      <input type="text" name="role" placeholder="Product marketing, founder, support lead..." />
+    </label>
+    <label>
+      <span>Your work email</span>
+      <input type="email" name="email" required />
+    </label>
+    <label>
+      <span>Company website</span>
+      <input type="url" name="company-site" required />
+    </label>
+    <label>
+      <span>What needs correcting?</span>
+      <textarea name="corrections" required></textarea>
+    </label>
+  </CommunityForm>
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [collectionPage('Claim a listing', '/claim', description)]
+    })}
+  />
+</BaseLayout>

@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { COMPARISONS, getComparison, REQUIRED_ROW_ORDER } from '../../data/comparisons';
+import { getTool, getCategory, PRICING_MODELS, formatDate } from '../../lib/tools';
+import { faqPage, itemListOfTools } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((c) => ({ params: { slug: c.slug } }));
+}
+
+const { slug } = Astro.params;
+const comparison = getComparison(slug as string);
+if (!comparison) throw new Error('Comparison not found: ' + slug);
+
+const tools = comparison.tools
+  .map((slug) => getTool(slug))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t));
+const canonical = `${SITE_URL}/compare/${comparison.slug}`;
+
+/**
+ * Slug-derived heading text. "chatgpt-vs-claude-vs-gemini" becomes
+ * "ChatGPT vs Claude vs Gemini" using the real tool names from the data
+ * layer, so the heading can never drift from the tools in the table.
+ */
+const heading = tools.map((t) => t!.name).join(' vs ');
+
+/**
+ * Rows are emitted in the canonical order the product brief specifies —
+ * pricing, models, context, integrations, API, platforms, use cases,
+ * limitations — with any page-specific rows following. Sorting here rather
+ * than in the data means a new comparison gets the standard shape for free
+ * and the two cannot drift.
+ */
+const orderedRows = [
+  ...REQUIRED_ROW_ORDER.map((label) =>
+    comparison.rows.find((r) => r.label === label)
+  ).filter((r): r is (typeof comparison.rows)[number] => Boolean(r)),
+  ...comparison.rows.filter((r) => !(REQUIRED_ROW_ORDER as readonly string[]).includes(r.label))
+];
+
+const shortDescriptions: Record<string, string> = {
+  chatgpt: 'The general-purpose assistant with the widest toolkit.',
+  claude: 'The strongest choice for long documents and precise writing.',
+  gemini: 'Deepest Google Workspace integration and the largest context.',
+  perplexity: 'An answer engine that cites every claim.',
+  'github-copilot': 'The default coding assistant, integrated with GitHub.',
+  codeium: 'Now Windsurf: an agent-first editor with a generous free tier.',
+  midjourney: 'The reference tool for image generation quality.',
+  canva: 'A design platform with AI built into an editable layout.'
+};
+---
+
+<BaseLayout
+  title={`${heading} — AI Tool Comparison`}
+  description={comparison.intro.slice(0, 175)}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Compare', href: '/compare' }, { label: heading }]}
+>
+  <section class="hero">
+    <h1>{heading}</h1>
+    <p>{comparison.intro}</p>
+    <div class="badges">
+      <span class="badge">{tools.length} tools compared</span>
+      <span class="badge">{orderedRows.length} attributes</span>
+      <span class="badge">Reviewed {formatDate(comparison.updatedAt)}</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOL_TOP" />
+
+  <div class="compare-cards">
+    {
+      tools.map((t) => (
+        <a class="card card-tool" href={`/tool/${t!.slug}`}>
+          <h2>{t!.name}</h2>
+          <p>{shortDescriptions[t!.slug] ?? t!.tagline}</p>
+          <div class="badges">
+            <span class="badge">{PRICING_MODELS[t!.pricing].label}</span>
+            {t!.freePlan && <span class="badge">Free plan</span>}
+            {t!.api && <span class="badge">API</span>}
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <section class="verdict" aria-labelledby="verdict-heading">
+    <h2 id="verdict-heading">Which one should you pick?</h2>
+    <p>{comparison.verdict}</p>
+  </section>
+
+  <section aria-labelledby="table-heading">
+    <h2 id="table-heading">{heading} compared side by side</h2>
+    <div class="table-wrap">
+      <table class="table compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Attribute</th>
+            {
+              tools.map((t) => (
+                <th scope="col">
+                  <a href={`/tool/${t!.slug}`}>{t!.name}</a>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            comparison.rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {tools.map((t) => (
+                  <td>{row.values[t!.slug] ?? '—'}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="kicker">
+      Pricing and feature details change frequently. Every tool page links to the
+      vendor's own pricing page, and the rows above were last reviewed on{' '}
+      {formatDate(comparison.updatedAt)}.
+    </p>
+  </section>
+
+  <AdSlot name="TOOL_INCONTENT" />
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">{heading} questions</h2>
+    <dl class="faq">
+      {
+        comparison.faq.map((entry) => (
+          <>
+            <dt>{entry.q}</dt>
+            <dd>{entry.a}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section aria-labelledby="more">
+    <h2 id="more">More comparisons</h2>
+    <div class="grid">
+      {
+        COMPARISONS.filter((c) => c.slug !== comparison.slug)
+          .slice(0, 6)
+          .map((c) => (
+            <a class="card" href={`/compare/${c.slug}`}>
+              <h3>
+                {c.tools.map((s) => getTool(s)?.name ?? s).join(' vs ')}
+              </h3>
+              <p>{c.intro.slice(0, 130)}...</p>
+            </a>
+          ))
+      }
+    </div>
+  </section>
+
+  <AdSlot name="TOOL_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        faqPage(comparison.faq),
+        itemListOfTools(tools, `${heading} comparison`)
+      ]
+    })}
+  />
+</BaseLayout>

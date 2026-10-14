@@ -1,23 +1,142 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const title = "Privacy Policy — AI Tools Directory";
-const description = "Privacy Policy information for the AI Tools Directory.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/privacy";
+import { SITE_URL, ORGANIZATION } from '../consts';
+
+const title = 'Privacy Policy — AI Tools Directory';
+const description =
+  'What AI Tools Directory collects, what it does not, who the third parties are, and how to have data removed.';
+const canonical = `${SITE_URL}/privacy`;
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Privacy' }]}
+>
   <section class="hero">
     <h1>Privacy Policy</h1>
-    <p class="kicker">Replace this template with your real details before applying for AdSense.</p>
+    <p>
+      Last updated 26 September 2026. This site is a static directory: it has no
+      accounts, no login, no comment system, and no database of users.
+    </p>
   </section>
 
-  <div class="card" style="grid-column: span 12">
-    <h3>Template</h3>
-    <p>This page exists to support trust + AdSense review. Update with accurate information.</p>
-    <ul>
-      <li>Contact email</li>
-      <li>Ownership and editorial policy</li>
-      <li>Privacy: cookies, analytics, ads</li>
-      <li>Terms: disclaimers</li>
-    </ul>
+  <div class="prose">
+    <section>
+      <h2>What this site collects</h2>
+      <p>Nothing, directly. There is no user account, no newsletter signup, and no tracking of individuals by this site.</p>
+      <p>
+        The contact and contribution forms collect what you type into them —
+        your email address and your message — so a reply is possible. Those
+        submissions are held in the site's hosting provider's form dashboard
+        and are not sold, shared, or used for anything except responding.
+      </p>
+    </section>
+
+    <section>
+      <h2>Server logs</h2>
+      <p>
+        The site is hosted on Netlify, which records standard request logs
+        including IP address, user agent, and the URL requested, for security
+        and abuse prevention. These are governed by{' '}
+        <a href="https://www.netlify.com/privacy/" rel="noopener noreferrer">
+          Netlify's privacy policy
+        </a>
+        .
+      </p>
+    </section>
+
+    <section>
+      <h2>Third parties</h2>
+      <ul>
+        <li>
+          <strong>Google AdSense.</strong> This site displays advertising.
+          Google and its partners may use cookies or similar technologies to
+          serve and measure ads. Google's use of advertising cookies enables it
+          and its partners to serve ads based on your visits to this and other
+          sites. You can opt out at{' '}
+          <a href="https://www.google.com/settings/ads" rel="noopener noreferrer">
+            Google Ads Settings
+          </a>
+          . See{' '}
+          <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">
+            Google's advertising policies
+          </a>
+          .
+        </li>
+        <li>
+          <strong>Outbound vendor links.</strong> Tool pages link to vendor
+          websites. Following one takes you to a third party with its own
+          privacy policy, which this one does not govern. Several of the vendors
+          listed are large technology companies whose own policies are worth
+          reading if you are sending them anything.
+        </li>
+        <li>
+          <strong>Netlify Forms.</strong> Form submissions are stored by
+          Netlify.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Cookies</h2>
+      <p>
+        This site sets no cookies of its own. Third-party advertising cookies
+        may be set by Google when ads are served, and those are described in
+        Google's documentation linked above.
+      </p>
+    </section>
+
+    <section>
+      <h2>Children</h2>
+      <p>
+        This site is a general-audience reference about software products. It is
+        not directed at children, and it collects no information from anyone.
+      </p>
+    </section>
+
+    <section>
+      <h2>Your rights</h2>
+      <p>
+        You can ask what information is held about you, ask for it to be
+        corrected, or ask for it to be deleted. In practice the only data held
+        about an identified person is what you submitted through a form, and it
+        is deleted on request. Email{' '}
+        <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a> and it
+        will be actioned.
+      </p>
+      <p>
+        If you are in the EEA or UK and want to lodge a complaint with a
+        supervisory authority, you may do so. We would rather you emailed us
+        first, because we can usually resolve it immediately.
+      </p>
+    </section>
+
+    <section>
+      <h2>Data in the listings</h2>
+      <p>
+        Information about the tools listed here — pricing, features, company
+        details — is compiled from public sources and is not personal data about
+        you. Where a change is requested by a vendor, it is recorded as an
+        editorial change rather than as personal data.
+      </p>
+    </section>
+
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>
+        If this policy changes, the date at the top changes with it. Material
+        changes are noted in the site repository, which is public.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a> ·{' '}
+        <a href="/contact">Contact page</a>
+      </p>
+    </section>
   </div>
 </BaseLayout>

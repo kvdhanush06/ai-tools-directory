@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { SITE_URL } from '../../consts';
+import { GUIDES, getGuide, guidesByIntent, INTENT_LABELS } from '../../data/guides';
+import {
+  getTool,
+  getCategory,
+  PRICING_MODELS,
+  formatDate,
+  formatMonthYear
+} from '../../lib/tools';
+import { articleNode, faqPage, collectionPage } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { slug: g.slug } }));
+}
+
+const { slug } = Astro.params;
+const guide = getGuide(slug as string);
+if (!guide) throw new Error('Guide not found: ' + slug);
+
+const picks = guide.picks
+  .map((p) => ({ ...p, tool: getTool(p.toolSlug) }))
+  .filter((p) => Boolean(p.tool));
+
+const canonical = `${SITE_URL}/guides/${guide.slug}`;
+const otherGuides = GUIDES.filter((g) => g.slug !== guide.slug);
+const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0);
+---
+
+<BaseLayout
+  title={guide.metaTitle}
+  description={guide.metaDescription}
+  canonical={canonical}
+  type="article"
+  publishedTime={guide.publishedAt}
+  modifiedTime={guide.updatedAt}
+  breadcrumbs={[{ label: 'Guides', href: '/guides' }, { label: guide.h1 }]}
+>
+  <section class="hero">
+    <h1>{guide.h1}</h1>
+    <p>{guide.intro}</p>
+    <div class="badges">
+      <span class="badge">Published {formatDate(guide.publishedAt)}</span>
+      <span class="badge">Updated {formatMonthYear(guide.updatedAt)}</span>
+      <span class="badge">By Venkata Dhanush Kakarlamudi</span>
+    </div>
+  </section>
+
+  <AdSlot name="GUIDE_TOP" />
+
+  <section aria-labelledby="picks">
+    <h2 id="picks">{guide.picksHeading}</h2>
+    <div class="pick-list">
+      {
+        picks.map(({ tool, reason }, i) => (
+          <article class="card pick">
+            <div class="pick-head">
+              <span class="pick-rank" aria-hidden="true">{i + 1}</span>
+              <ToolLogo name={tool!.name} slug={tool!.slug} logo={tool!.logo} size={36} />
+              <h3>
+                <a href={`/tool/${tool!.slug}`}>{tool!.name}</a>
+              </h3>
+              <div class="badges">
+                <a class="badge badge-link" href={`/category/${tool!.category}`}>
+                  {getCategory(tool!.category)?.name}
+                </a>
+                <span class="badge">{PRICING_MODELS[tool!.pricing].label}</span>
+                {tool!.freePlan && <span class="badge">Free plan</span>}
+              </div>
+            </div>
+            <p>{reason}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="prose">
+    {
+      guide.sections.map((section) => (
+        <section>
+          {section.heading && <h2>{section.heading}</h2>}
+          {section.paragraphs?.map((p) => <p>{p}</p>)}
+          {section.list && (
+            <ul>
+              {section.list.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
+  </div>
+
+  <AdSlot name="GUIDE_INCONTENT" />
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">Frequently asked questions</h2>
+    <dl class="faq">
+      {
+        guide.faq.map((entry) => (
+          <>
+            <dt>{entry.q}</dt>
+            <dd>{entry.a}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section aria-labelledby="more">
+    <h2 id="more">More guides</h2>
+    {
+      groups.map(([intent, gs]) => {
+        const sample = gs.filter((g) => g.slug !== guide.slug).slice(0, 4);
+        if (sample.length === 0) return null;
+        return (
+          <div class="guide-group">
+            <h3>{INTENT_LABELS[intent]}</h3>
+            <div class="grid">
+              {sample.map((g) => (
+                <a class="card" href={`/guides/${g.slug}`}>
+                  <h4>{g.h1}</h4>
+                  <p>{g.intro.slice(0, 120)}...</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })
+    }
+  </section>
+
+  <p class="kicker">
+    This guide was last reviewed on {formatDate(guide.updatedAt)}. Pricing and
+    features change; every tool above links to its own page, which links to the
+    vendor. Corrections are welcome — see <a href="/contact">contact</a>.
+  </p>
+
+  <AdSlot name="GUIDE_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        articleNode({
+          headline: guide.h1,
+          description: guide.metaDescription,
+          path: `/guides/${guide.slug}`,
+          publishedAt: guide.publishedAt,
+          updatedAt: guide.updatedAt
+        }),
+        faqPage(guide.faq),
+        collectionPage(guide.h1, `/guides/${guide.slug}`, guide.metaDescription)
+      ]
+    })}
+  />
+</BaseLayout>

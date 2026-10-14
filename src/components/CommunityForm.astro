@@ -1,0 +1,118 @@
+---
+/**
+ * Netlify form markup.
+ *
+ * The site is a static build on Netlify, so contributions are handled with
+ * Netlify Forms rather than a backend: the form posts to the same origin and
+ * lands in the Netlify dashboard. That means no server, no database, no API
+ * keys, and no third-party script.
+ *
+ * Two details are load-bearing and easy to get wrong:
+ *
+ * 1. A hidden `form-name` input must match the `name` attribute on the form.
+ *    Netlify uses it to pair the submission with the form definition found at
+ *    build time. Without it, submissions fail silently.
+ *
+ * 2. A honeypot field named `bot-field` must be present and left empty. Netlify
+ *    discards any submission where it is filled, which removes most spam
+ *    without a captcha.
+ */
+export interface Props {
+  /** Must be unique per form and stable across builds. */
+  name: string;
+  /** Pre-filled tool slug when arriving from a tool page. */
+  toolSlug?: string;
+  toolName?: string;
+}
+
+const { name, toolSlug = '', toolName = '' } = Astro.props;
+---
+
+<form class="cform" name={name} method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <input type="hidden" name="form-name" value={name} />
+  <p class="honeypot">
+    <label>Do not fill this out if you are human: <input name="bot-field" /></label>
+  </p>
+  {toolSlug && <input type="hidden" name="tool-slug" value={toolSlug} />}
+  {toolName && <input type="hidden" name="tool-name" value={toolName} />}
+  <slot />
+  <p class="form-foot">
+    <button type="submit" class="submit">Send</button>
+    <small>
+      Submissions are reviewed before anything is published. Nothing appears on
+      the site without being checked first.
+    </small>
+  </p>
+</form>
+
+<style>
+  .cform {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(17, 24, 39, 0.6);
+    padding: 18px;
+    margin-top: 18px;
+    max-width: 68ch;
+  }
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform label {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .cform label > span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  .cform input[type='text'],
+  .cform input[type='email'],
+  .cform input[type='url'],
+  .cform select,
+  .cform textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text);
+    font: inherit;
+  }
+  .cform textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+  .cform select {
+    margin-bottom: 14px;
+  }
+  .form-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 4px 0 0;
+  }
+  .submit {
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    background: rgba(96, 165, 250, 0.16);
+    color: var(--text);
+    font: inherit;
+  }
+  .submit:hover {
+    background: rgba(96, 165, 250, 0.26);
+  }
+  .form-foot small {
+    color: var(--muted);
+  }
+</style>

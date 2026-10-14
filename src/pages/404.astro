@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allCategoriesSorted, TOOLS, toolsByRank, publishableUseCases } from '../lib/tools';
+
+const title = 'Page not found — AI Tools Directory';
+const description = 'That page does not exist. Here is the most useful part of the site instead.';
+
+const cats = allCategoriesSorted();
+const popular = toolsByRank().slice(0, 6);
+const useCases = publishableUseCases().slice(0, 8);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={true}
+>
+  <section class="hero">
+    <h1>Page not found</h1>
+    <p>
+      That URL does not exist on this site. It may have moved, or the link
+      that sent you here may be wrong.
+    </p>
+  </section>
+
+  <section class="prose" aria-labelledby="try">
+    <h2 id="try">Try one of these instead</h2>
+    <p>
+      If you were looking for a specific tool,{' '}
+      <a href="/search">search the directory</a> — it filters by category,
+      pricing, free plan, API availability, platform, and use case.
+    </p>
+  </section>
+
+  <nav class="chip-row" aria-label="Sections">
+    <a class="chip" href="/ai-tools">All tools</a>
+    <a class="chip" href="/categories">Categories</a>
+    <a class="chip" href="/use-cases">Use cases</a>
+    <a class="chip" href="/compare">Compare</a>
+    <a class="chip" href="/alternatives">Alternatives</a>
+    <a class="chip" href="/guides">Guides</a>
+    <a class="chip" href="/search">Search</a>
+  </nav>
+
+  <section aria-labelledby="cats" style="margin-top:26px">
+    <h2 id="cats">Categories</h2>
+    <div class="grid">
+      {
+        cats.map((c) => (
+          <a class="card" href={`/category/${c.slug}`}>
+            <h3>{c.name}</h3>
+            <p>{c.desc}</p>
+            <div class="badges">
+              <span class="badge">
+                {TOOLS.filter((t) => t.category === c.slug).length} tools
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="popular" style="margin-top:26px">
+    <h2 id="popular">Most popular tools</h2>
+    <div class="grid">
+      {
+        popular.map((t) => (
+          <a class="card" href={`/tool/${t.slug}`}>
+            <h3>{t.name}</h3>
+            <p>{t.tagline}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="uc" style="margin-top:26px">
+    <h2 id="uc">Browse by use case</h2>
+    <nav class="chip-row" aria-label="Use cases">
+      {useCases.map((u) => <a class="chip" href={`/use-cases/${u.slug}`}>{u.shortName}</a>)}
+    </nav>
+  </section>
+
+  <p class="kicker" style="margin-top:26px">
+    If a link on this site is broken, please{' '}
+    <a href="/report">report it</a> — it helps.
+  </p>
+</BaseLayout>

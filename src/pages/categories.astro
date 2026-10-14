@@ -1,27 +1,80 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import data from '../data/tools.json';
+import { SITE_URL } from '../consts';
+import {
+  allCategoriesSorted,
+  toolsByCategory,
+  subcategoriesFor,
+  PRICING_MODELS
+} from '../lib/tools';
 
-const title = "Categories — AI Tools Directory";
-const description = "Browse AI tools by category: productivity, developer, design, marketing, video, and research.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/categories";
+const title = 'Categories — AI Tools Directory';
+const description =
+  'Browse AI tools by category: research, developer, productivity, design, marketing, and video. Each category explains how the tools subdivide and where the real trade-offs are.';
+const canonical = `${SITE_URL}/categories`;
+
+const cats = allCategoriesSorted();
+const total = cats.reduce((n, c) => n + toolsByCategory(c.slug).length, 0);
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Categories' }]}
+>
+
   <section class="hero">
-    <h1>Categories</h1>
-    <p>{description}</p>
+    <h1>AI tool categories</h1>
+    <p>
+      {total} tools across {cats.length} categories. Each category page explains
+      how the tools subdivide, because comparing a code assistant against an
+      error monitor rarely helps.
+    </p>
   </section>
 
-  <section class="grid">
-    {data.categories.map((c) => (
-      <a class="card" href={`/category/${c.slug}`} key={c.slug}>
-        <h3>{c.name}</h3>
-        <p>{c.desc}</p>
-        <div class="badges">
-          <span class="badge">{data.tools.filter(t=>t.category===c.slug).length} tools</span>
-          <span class="badge">High-intent keywords</span>
-        </div>
-      </a>
-    ))}
+  <section class="stack" aria-label="All categories">
+    {
+      cats.map((c) => {
+        const tools = toolsByCategory(c.slug);
+        const subs = subcategoriesFor(c.slug).filter((s) =>
+          tools.some((t) => t.subcategory === s.slug)
+        );
+        const models = new Set(tools.map((t) => t.pricing));
+        return (
+          <article class="card category-card">
+            <div class="category-head">
+              <h2><a href={`/category/${c.slug}`}>{c.name}</a></h2>
+              <span class="badge">{tools.length} tools</span>
+            </div>
+            <p>{c.desc}</p>
+
+            {subs.length > 0 && (
+              <ul class="sub-list">
+                {subs.map((s) => (
+                  <li>
+                    <span class="sub-name">{s.name}</span>
+                    <span class="muted">{s.desc}</span>
+                    <span class="sub-count">
+                      {tools.filter((t) => t.subcategory === s.slug).length}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div class="badges">
+              <span class="badge">
+                {tools.filter((t) => t.freePlan).length} with a free plan
+              </span>
+              <span class="badge">{tools.filter((t) => t.api).length} with an API</span>
+              {[...models].map((m) => (
+                <span class="badge">{PRICING_MODELS[m].label}</span>
+              ))}
+            </div>
+          </article>
+        );
+      })
+    }
   </section>
 </BaseLayout>

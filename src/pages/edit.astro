@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommunityForm from '../components/CommunityForm.astro';
+import { SITE_URL } from '../consts';
+import { TOOLS } from '../lib/tools';
+import { collectionPage } from '../lib/schema';
+
+const title = 'Suggest an edit — AI Tools Directory';
+const description =
+  'Correct a factual error on a tool listing. Small corrections are applied without ceremony; the form asks for the corrected value and a source so the change can be checked rather than taken on trust.';
+const canonical = `${SITE_URL}/edit`;
+
+const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * The five fields a reader is most likely to have spotted as wrong. Naming
+ * them here does two things: it tells someone with a specific correction where
+ * to put it, and it makes the volume of each category of error visible to us,
+ * which is a signal about which part of the data is going stale first.
+ */
+const EDITABLE_FIELDS = [
+  { value: 'pricing', label: 'Pricing — a tier, price, or limit is wrong' },
+  { value: 'free-plan', label: 'Free plan availability or its limit' },
+  { value: 'description', label: 'Description — what the product does' },
+  { value: 'features', label: 'Features — something added or removed' },
+  { value: 'platforms', label: 'Platforms — where it is available' },
+  { value: 'api', label: 'API availability or access model' },
+  { value: 'integrations', label: 'Integrations' },
+  { value: 'status', label: 'Product status — renamed, acquired, shut down' },
+  { value: 'alternatives', label: 'Alternatives — a better or missing substitute' },
+  { value: 'other', label: 'Something else' }
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Suggest an edit' }]}
+>
+  <section class="hero">
+    <h1>Suggest an edit</h1>
+    <p>{description}</p>
+  </section>
+
+  <section class="prose" aria-labelledby="how">
+    <h2 id="how">How this differs from reporting a problem</h2>
+    <p>
+      Use this form when you know <strong>what the correct value is</strong>.
+      Use <a href="/report">the report form</a> when something is wrong but you
+      do not know the right answer, when a product appears to have shut down, or
+      when you want a listing removed. The distinction is whether the change can
+      be applied without further research.
+    </p>
+    <p>
+      Corrections to factual errors are applied without a conversation first.
+      This form asks for a source so the change can be <em>checked</em> rather
+      than taken on trust, and it does not ask who you are, because there is no
+      reason to gate a correction to a price or a platform list behind
+      identity.
+    </p>
+    <p>
+      If you are the vendor, <a href="/claim">claim the listing</a> instead —
+      that path verifies who you are so a correction can be attributed.
+    </p>
+  </section>
+
+  <CommunityForm name="suggest-edit">
+    <label>
+      <span>Which listing?</span>
+      <select name="tool-slug-field" required>
+        <option value="">Choose a tool</option>
+        {sorted.map((t) => <option value={t.slug}>{t.name}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>What is wrong?</span>
+      <select name="field" required>
+        <option value="">Choose a field</option>
+        {EDITABLE_FIELDS.map((f) => <option value={f.value}>{f.label}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>What does it say now, and what should it say?</span>
+      <textarea
+        name="correction"
+        required
+        placeholder="The pricing table says the free tier is capped at 100 messages a month. The vendor's own page says 200."></textarea>
+    </label>
+    <label>
+      <span>Where did you see the correct value?</span>
+      <input
+        type="url"
+        name="source"
+        placeholder="The vendor's pricing page, if you have it. A link is the difference between a correction being applied and being deferred." />
+    </label>
+    <label>
+      <span>Your email (never published, and only if you want a reply)</span>
+      <input type="email" name="email" />
+    </label>
+  </CommunityForm>
+
+  <p>
+    Something is wrong but you do not know the fix? <a href="/report">Report it</a> ·
+    You are the vendor? <a href="/claim">Claim the listing</a> ·
+    New tool? <a href="/submit">Submit a tool</a>
+  </p>
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [collectionPage('Suggest an edit', '/edit', description)]
+    })}
+  />
+</BaseLayout>

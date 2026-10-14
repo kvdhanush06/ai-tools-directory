@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { publishableAudiences, toolsForAudience } from '../../lib/tools';
+import { collectionPage } from '../../lib/schema';
+
+const title = 'AI tools by audience — AI Tools Directory';
+const description =
+  'AI tools grouped by who they are for: students, developers, designers, marketers, researchers, startups, and more. Each page says what to do first and when not to use them.';
+const canonical = `${SITE_URL}/audiences`;
+
+const audiences = publishableAudiences().map((a) => ({
+  audience: a,
+  count: toolsForAudience(a.slug).length,
+  free: toolsForAudience(a.slug).filter((t) => t.freePlan).length
+}));
+
+/**
+ * The six audiences named in the product brief are surfaced first so the
+ * index answers the obvious queries without a reader scanning for them.
+ */
+const FEATURED = [
+  'students',
+  'developers',
+  'designers',
+  'marketers',
+  'researchers',
+  'startups'
+];
+const featured = audiences.filter((a) => FEATURED.includes(a.audience.slug));
+const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'For who' }]}
+>
+  <section class="hero">
+    <h1>AI tools by audience</h1>
+    <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{audiences.length} audiences</span>
+      <span class="badge">Each page says when not to use the tools</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section class="prose" aria-labelledby="why">
+    <h2 id="why">Why by audience, and not by category</h2>
+    <p>
+      A category answers "what is this product", which is rarely the question
+      someone has. An audience page answers "what am I trying to do, and what
+      should I do first", which is the question that actually brought you here.
+    </p>
+    <p>
+      Every audience page therefore carries three things a tool list does not: a
+      <strong>start here</strong> sequence, a <strong>when not to use
+      these</strong> section, and a side-by-side table. The disqualifiers
+      matter most — a page that only recommends is an advert, and the cases
+      where a tool is the wrong choice apply as often as the cases where it is
+      right.
+    </p>
+  </section>
+
+  <section aria-labelledby="featured">
+    <h2 id="featured">Most searched audiences</h2>
+    <div class="grid">
+      {
+        featured.map(({ audience, count, free }) => (
+          <a class="card category-card" href={`/audiences/${audience.slug}`}>
+            <div class="category-head">
+              <h3>{audience.pageTitle}</h3>
+              <span class="badge">{count} tools</span>
+            </div>
+            <p>{audience.desc}</p>
+            <div class="badges">
+              <span class="badge">{free} with a free plan</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="others">
+    <h2 id="others">Other audiences</h2>
+    <div class="grid">
+      {
+        rest.map(({ audience, count, free }) => (
+          <a class="card category-card" href={`/audiences/${audience.slug}`}>
+            <div class="category-head">
+              <h3>{audience.pageTitle}</h3>
+              <span class="badge">{count} tools</span>
+            </div>
+            <p>{audience.desc}</p>
+            <div class="badges">
+              <span class="badge">{free} with a free plan</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <p>
+    Looking for a task rather than a role? <a href="/use-cases">Use cases</a> ·
+    <a href="/categories">Categories</a> · <a href="/compare">Comparisons</a> ·
+    <a href="/guides">Guides</a>
+  </p>
+
+  <AdSlot name="TOOLS_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage('AI tools by audience', '/audiences', description)
+      ]
+    })}
+  />
+</BaseLayout>

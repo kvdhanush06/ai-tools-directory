@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommunityForm from '../components/CommunityForm.astro';
+import { SITE_URL } from '../consts';
+import { allCategoriesSorted } from '../lib/tools';
+import { collectionPage } from '../lib/schema';
+
+const title = 'Submit an AI tool — AI Tools Directory';
+const description =
+  'Suggest an AI tool for the directory. Every submission is checked against the vendor’s own site before it is published, and told either way.';
+const canonical = `${SITE_URL}/submit`;
+
+const cats = allCategoriesSorted();
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Submit a tool' }]}
+>
+  <section class="hero">
+    <h1>Submit an AI tool</h1>
+    <p>{description}</p>
+  </section>
+
+  <section class="prose" aria-labelledby="criteria">
+    <h2 id="criteria">What gets listed</h2>
+    <p>
+      The directory covers AI products that are publicly available and have a
+      page a reader can visit. A submission is more likely to be accepted if
+      you can tell us:
+    </p>
+    <ul>
+      <li>What the product actually does, in a sentence a non-marketer would understand</li>
+      <li>Whether there is a free plan, and what its limit is</li>
+      <li>Whether there is an API, and how it is billed</li>
+      <li>Which of our categories it belongs in, if you know</li>
+    </ul>
+    <p>
+      We do not list products that exist only to generate text, affiliate
+      pages that are not themselves products, and anything whose vendor does
+      not publish its own pricing. If a product has no pricing page, that is
+      itself worth knowing, so say so in the description rather than omitting
+      it.
+    </p>
+  </section>
+
+  <CommunityForm name="submit-tool">
+    <label>
+      <span>Tool name</span>
+      <input type="text" name="tool-name-field" required />
+    </label>
+    <label>
+      <span>Website</span>
+      <input type="url" name="website" required placeholder="https://" />
+    </label>
+    <label>
+      <span>Pricing page</span>
+      <input type="url" name="pricing-url" placeholder="https://" />
+    </label>
+    <label>
+      <span>Category</span>
+      <select name="category">
+        <option value="">Not sure</option>
+        {cats.map((c) => <option value={c.slug}>{c.name}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>What does it do?</span>
+      <textarea name="description" required></textarea>
+    </label>
+    <label>
+      <span>Pricing model, and whether there is a free plan</span>
+      <input type="text" name="pricing" placeholder="Freemium, free tier capped at 100 messages a month" />
+    </label>
+    <label>
+      <span>Does it have an API?</span>
+      <select name="api">
+        <option value="unknown">Not sure</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </label>
+    <label>
+      <span>Your email (never published)</span>
+      <input type="email" name="email" />
+    </label>
+  </CommunityForm>
+
+  <p>
+    Something listed already that is wrong? <a href="/report">Report it</a> ·
+    Are you the vendor? <a href="/claim">Claim the listing</a>
+  </p>
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [collectionPage('Submit an AI tool', '/submit', description)]
+    })}
+  />
+</BaseLayout>

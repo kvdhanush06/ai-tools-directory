@@ -1,33 +1,101 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
-import data from '../data/tools.json';
+import { SITE_URL } from '../consts';
+import { TOOLS, getCategory, toolsForCategoryPage, PRICING_MODELS, formatMonthYear } from '../lib/tools';
 
-const title = "All AI Tools — AI Tools Directory";
-const description = "A curated list of AI tools with categories, pricing, and summaries.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/ai-tools";
+const title = 'All AI Tools — AI Tools Directory';
+const description = `Browse ${TOOLS.length} AI tools with category, pricing, free plan, API availability, and last-verified dates. Filter by what you actually need.`;
+const canonical = `${SITE_URL}/ai-tools`;
+
+const rows = toolsForCategoryPage('research').concat(
+  TOOLS.filter((t) => t.category !== 'research')
+);
+const byCategory = new Map<string, typeof TOOLS>();
+for (const t of rows) {
+  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
+  byCategory.get(t.category)!.push(t);
+}
+const freeCount = TOOLS.filter((t) => t.freePlan).length;
+const apiCount = TOOLS.filter((t) => t.api).length;
+const verifiedDates = TOOLS.map((t) => t.verifiedAt).sort();
+const oldestVerified = verifiedDates[0];
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'All tools' }]}
+>
+
   <section class="hero">
-    <h1>All tools</h1>
+    <h1>All AI tools</h1>
     <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{TOOLS.length} tools</span>
+      <span class="badge">{freeCount} with a free plan</span>
+      <span class="badge">{apiCount} with an API</span>
+      <span class="badge">Data reviewed {formatMonthYear(oldestVerified)}</span>
+    </div>
   </section>
 
-  <AdSlot slot="TOOLS_TOP" />
+  <nav class="chip-row" aria-label="Jump to category">
+    {[...byCategory.keys()].map((slug) => (
+      <a class="chip" href={`#${slug}`}>{getCategory(slug)?.name}</a>
+    ))}
+  </nav>
 
-  <table class="table">
-    <thead><tr><th>Tool</th><th>Category</th><th>Pricing</th><th>Summary</th></tr></thead>
-    <tbody>
-      {data.tools.map((t) => (
-        <tr key={t.slug}>
-          <td><a href={`/tool/${t.slug}`}>{t.name}</a></td>
-          <td><a href={`/category/${t.category}`}>{data.categories.find(c=>c.slug===t.category)?.name}</a></td>
-          <td>{t.pricing}</td>
-          <td>{t.tagline}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <nav class="chip-row" aria-label="Browse by capability">
+    <a class="chip chip-alt" href="/ai-tools/free">Free AI tools</a>
+    <a class="chip chip-alt" href="/ai-tools/with-api">AI tools with an API</a>
+    <a class="chip chip-alt" href="/ai-tools/open-source">Open source AI tools</a>
+    <a class="chip chip-alt" href="/search">Search and filter</a>
+  </nav>
 
-  <AdSlot slot="TOOLS_BOTTOM" />
+  <AdSlot name="TOOLS_TOP" />
+
+  {
+    [...byCategory.entries()].map(([slug, tools]) => (
+      <section class="listing" id={slug} aria-labelledby={`${slug}-heading`}>
+        <h2 id={`${slug}-heading`}>
+          <a href={`/category/${slug}`}>{getCategory(slug)?.name}</a>
+        </h2>
+        <p class="section-lede">{getCategory(slug)?.desc}</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Pricing</th>
+                <th scope="col">Free plan</th>
+                <th scope="col">API</th>
+                <th scope="col">Last verified</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tools.map((t) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`/tool/${t.slug}`}>{t.name}</a>
+                    {t.status !== 'active' && <span class="status-tag">{t.status}</span>}
+                  </th>
+                  <td>{PRICING_MODELS[t.pricing].label}</td>
+                  <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                  <td>{t.api ? 'Yes' : 'No'}</td>
+                  <td>
+                    <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
+                  </td>
+                  <td>{t.tagline}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <AdSlot name="TOOLS_BOTTOM" />
 </BaseLayout>

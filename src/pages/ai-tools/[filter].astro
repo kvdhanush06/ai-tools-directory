@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { BROWSE_VIEWS, browseResults, getBrowseView } from '../../data/browse';
+import { getCategory, PRICING_MODELS, formatMonthYear } from '../../lib/tools';
+import { collectionPage, itemListOfTools } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return BROWSE_VIEWS.map((v) => ({ params: { filter: v.slug } }));
+}
+
+const { filter } = Astro.params;
+const view = getBrowseView(filter as string);
+if (!view) throw new Error('Unknown browse filter: ' + filter);
+
+const tools = browseResults(view);
+const canonical = `${SITE_URL}/ai-tools/${view.slug}`;
+const byCategory = new Map<string, typeof tools>();
+for (const t of tools) {
+  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
+  byCategory.get(t.category)!.push(t);
+}
+const oldest = tools.map((t) => t.verifiedAt).sort()[0];
+const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
+---
+
+<BaseLayout
+  title={view.metaTitle}
+  description={view.metaDescription}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Tools', href: '/ai-tools' }, { label: view.title }]}
+>
+  <section class="hero">
+    <h1>{view.h1}</h1>
+    <p>{view.intro}</p>
+    <div class="badges">
+      <span class="badge">{tools.length} tools</span>
+      <span class="badge">Reviewed {formatMonthYear(oldest)}</span>
+    </div>
+  </section>
+
+  <nav class="chip-row" aria-label="Other filters">
+    {others.map((v) => <a class="chip" href={`/ai-tools/${v.slug}`}>{v.title}</a>)}
+    <a class="chip chip-alt" href="/search">Search and filter</a>
+  </nav>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section class="prose" aria-labelledby="how-heading">
+    <h2 id="how-heading">How to read this list</h2>
+    <ul>
+      {view.guidance.map((g) => <li>{g}</li>)}
+    </ul>
+    <p class="kicker">{view.facetNote}</p>
+  </section>
+
+  {
+    [...byCategory.entries()].map(([slug, items]) => (
+      <section class="listing" aria-labelledby={`c-${slug}`}>
+        <h2 id={`c-${slug}`}>
+          <a href={`/category/${slug}`}>{getCategory(slug)?.name}</a>
+        </h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Pricing</th>
+                <th scope="col">Free plan</th>
+                <th scope="col">API</th>
+                <th scope="col">Last verified</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((t) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`/tool/${t.slug}`}>{t.name}</a>
+                  </th>
+                  <td>{PRICING_MODELS[t.pricing].label}</td>
+                  <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                  <td>{t.api ? 'Yes' : 'No'}</td>
+                  <td>
+                    <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
+                  </td>
+                  <td>{t.tagline}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <p>
+    <a href="/ai-tools">All tools in the directory</a> ·
+    <a href="/categories">Browse by category</a> · <a href="/guides">Guides</a>
+  </p>
+
+  <AdSlot name="TOOLS_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage(view.title, `/ai-tools/${view.slug}`, view.metaDescription),
+        itemListOfTools(tools, view.title)
+      ]
+    })}
+  />
+</BaseLayout>

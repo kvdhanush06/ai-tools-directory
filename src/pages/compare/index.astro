@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { COMPARISONS } from '../../data/comparisons';
+import { getTool, getCategory } from '../../lib/tools';
+import { collectionPage } from '../../lib/schema';
+
+const title = 'Compare AI tools — AI Tools Directory';
+const description =
+  'Side-by-side AI tool comparisons on pricing, context, API access, integrations, and limitations, with an editorial verdict on which one to pick.';
+const canonical = `${SITE_URL}/compare`;
+
+const pairs = COMPARISONS.map((c) => ({
+  comparison: c,
+  tools: c.tools
+    .map((slug) => getTool(slug))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t))
+}));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Compare' }]}
+>
+  <section class="hero">
+    <h1>Compare AI tools</h1>
+    <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{COMPARISONS.length} comparisons</span>
+      <span class="badge">Hand-written, not generated</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section class="prose" aria-labelledby="why">
+    <h2 id="why">Why these comparisons are written by hand</h2>
+    <p>
+      A comparison page earns its place only if it contains something a reader
+      could not assemble in two clicks. Every page here sets out what the
+      comparison is actually for, attributes each row to the tool it describes,
+      and ends with a judgement rather than a summary. Where a value changes
+      monthly, the page says so instead of printing a number that will be wrong
+      within weeks.
+    </p>
+  </section>
+
+  <section class="stack" aria-label="All comparisons">
+    {
+      pairs.map(({ comparison, tools }) => (
+        <article class="card category-card">
+          <h2>
+            <a href={`/compare/${comparison.slug}`}>
+              {tools.map((t) => t!.name).join(' vs ')}
+            </a>
+          </h2>
+          <p>{comparison.intro}</p>
+          <div class="badges">
+            {tools.map((t) => (
+              <a class="badge badge-link" href={`/tool/${t!.slug}`}>
+                {t!.name}
+              </a>
+            ))}
+            <span class="badge">{comparison.rows.length} attributes</span>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <p>
+    Looking for something else? <a href="/alternatives">Browse alternatives</a> ·
+    <a href="/ai-tools">All tools</a> · <a href="/search">Search and filter</a>
+  </p>
+
+  <AdSlot name="TOOLS_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [collectionPage('Compare AI tools', '/compare', description)]
+    })}
+  />
+</BaseLayout>

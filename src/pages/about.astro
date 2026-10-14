@@ -1,23 +1,151 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const title = "About — AI Tools Directory";
-const description = "About information for the AI Tools Directory.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/about";
+import { SITE_URL, AUTHOR, ORGANIZATION } from '../consts';
+import { TOOLS } from '../lib/tools';
+
+const TOOLS_COUNT = TOOLS.length;
+
+const title = 'About — AI Tools Directory';
+const description =
+  'Who maintains AI Tools Directory, how listings are researched and verified, how corrections are handled, and how the site makes money.';
+const canonical = `${SITE_URL}/about`;
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'About' }]}
+>
   <section class="hero">
-    <h1>About</h1>
-    <p class="kicker">Replace this template with your real details before applying for AdSense.</p>
+    <h1>About AI Tools Directory</h1>
+    <p>{description}</p>
   </section>
 
-  <div class="card" style="grid-column: span 12">
-    <h3>Template</h3>
-    <p>This page exists to support trust + AdSense review. Update with accurate information.</p>
-    <ul>
-      <li>Contact email</li>
-      <li>Ownership and editorial policy</li>
-      <li>Privacy: cookies, analytics, ads</li>
-      <li>Terms: disclaimers</li>
-    </ul>
+  <div class="prose">
+    <section>
+      <h2>What this site is</h2>
+      <p>
+        A directory of {TOOLS_COUNT} AI tools, organised by what each one is
+        for rather than only by category, with the pricing, limitations, and
+        trade-offs recorded on the page. It is a static site, built from data
+        files in a public repository, and every listing links to the vendor’s
+        own site.
+      </p>
+    </section>
+
+    <section>
+      <h2>Who runs it</h2>
+      <p>
+        {AUTHOR.name}, a software engineer. The site is a personal project and
+        one of several published under the{' '}
+        <a href={AUTHOR.url}>AllKVD</a> portfolio.
+      </p>
+      <p>
+        <a href={AUTHOR.url}>allkvd.dev</a> ·
+        <a href={AUTHOR.portfolio} rel="noopener noreferrer">Portfolio</a> ·
+        <a href={AUTHOR.github} rel="noopener noreferrer">GitHub</a> ·
+        <a href={AUTHOR.resume} rel="noopener noreferrer">Résumé</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>How listings are researched</h2>
+      <p>
+        Every listing is written from the vendor’s own documentation, pricing
+        page, and terms. Where a figure could not be verified against a primary
+        source, it is recorded as needing review rather than guessed, and the
+        page says so. Where a value is not confidently known, the pricing table
+        links to the vendor rather than printing a number that will be wrong
+        within weeks.
+      </p>
+      <p>
+        No listing is written by generating text from a model and publishing
+        the result. That produces descriptions that read like marketing copy and
+        limitations that read like apologies, and it produces them at a volume
+        where nobody has checked any of them.
+      </p>
+    </section>
+
+    <section>
+      <h2>How listings are kept current</h2>
+      <p>
+        Every record carries the date it was last checked, shown on the tool
+        page. An automated job re-checks every vendor URL on a schedule and
+        reports anything that stops resolving, which is how the
+        discontinuation of a listing is noticed rather than assumed.
+      </p>
+      <p>
+        A product that has shut down, rebranded, or been acquired is marked with
+        a status rather than silently deleted, so an already-indexed URL does
+        not become an unexplained dead end. One listing currently carries a
+        <em>Discontinued</em> status for exactly that reason.
+      </p>
+    </section>
+
+    <section>
+      <h2>How rankings work</h2>
+      <p>
+        The ordering on category and index pages is an editorial judgement about
+        how widely a product is adopted. It is not a traffic measurement, not a
+        paid placement, and it does not change because a vendor asked. Nothing
+        on this site is sponsored.
+      </p>
+    </section>
+
+    <section>
+      <h2>Corrections and contributions</h2>
+      <p>
+        Anyone can <a href="/submit">suggest a tool</a>,{' '}
+        <a href="/report">report incorrect information</a> or request removal of
+        a listing, and a vendor can <a href="/claim">claim their listing</a> so
+        corrections can be verified. Limitations are not negotiable, because
+        they are the most useful thing on these pages.
+      </p>
+    </section>
+
+    <section>
+      <h2>How it makes money</h2>
+      <p>
+        Advertising, served by Google AdSense, plus nothing else. Advertising
+        placement is kept out of comparison tables and pricing sections for the
+        obvious reason: a paid slot next to a pricing figure is a problem for
+        anyone reading the page to work out what is being compared.
+      </p>
+      <p>
+        This creates an obvious conflict of interest, and it is worth stating
+        plainly rather than leaving for you to infer. The answer is that
+        commercial terms are the thing most likely to be out of date on any AI
+        tool page, and that is exactly what the freshness workflow and the
+        correction process exist to handle. If a listing is wrong,{' '}
+        <a href="/report">say so</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Accuracy, and its limits</h2>
+      <p>
+        AI tooling changes faster than any directory can track, and some
+        information is not publicly available at all. Prices change, free
+        tiers get tightened, products get acquired, and features get
+        deprecated. Nothing here is a warranty, and every page is a snapshot
+        with a date on it.
+      </p>
+      <p>
+        Contact: <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a>{' '}
+        or <a href="/contact">the contact page</a>.
+      </p>
+    </section>
   </div>
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      url: `${SITE_URL}/about`,
+      name: 'About AI Tools Directory',
+      mainEntity: { '@id': AUTHOR.personId }
+    })}
+  />
 </BaseLayout>

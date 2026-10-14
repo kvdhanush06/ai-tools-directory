@@ -1,36 +1,85 @@
 ---
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_LOCALE,
+  AUTHOR,
+  SITE_LLMS_TXT,
+  DEFAULT_OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  absUrl
+} from '../consts';
+
 const {
   title,
   description,
   canonical,
-  ogImage = '/og.png',
-  noindex = false
+  ogImage = DEFAULT_OG_IMAGE,
+  noindex = false,
+  type = 'website',
+  publishedTime,
+  modifiedTime
 } = Astro.props;
 
-const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT || '';
-const shouldLoadAds = Boolean(adsenseClient);
-const canonicalUrl = typeof canonical === 'string'
-  ? canonical.replace('aitoolsdirectory.allkvd.dev', 'aitoolsdirectory.allkvd.dev')
-  : canonical;
+/**
+ * Open Graph and Twitter both require fully-qualified absolute image URLs.
+ * Emitting the root-relative '/og.png' means crawlers cannot resolve the
+ * image, so every social share of every page rendered a card with no
+ * preview.
+ */
+const ogImageUrl = absUrl(ogImage);
+/**
+ * Page titles already carry the site name on the homepage and the guides
+ * index, so prefixing unconditionally produces alt text reading "AI Tools
+ * Directory - AI Tools Directory - Curated AI Tools". Only prefix when the
+ * title does not already identify the site.
+ */
+const ogImageAlt = title.startsWith(SITE_NAME) ? title : `${SITE_NAME} — ${title}`;
+/**
+ * A canonical is omitted rather than emitted when the caller supplies none.
+ * A noindex page's canonical is never consulted by a search engine, and
+ * emitting a self-referential one is worse than emitting nothing.
+ */
+const canonicalUrl = canonical ? absUrl(canonical) : null;
+/** Only meaningful for the bundled default; a caller-supplied image may differ. */
+const isDefaultOgImage = ogImage === DEFAULT_OG_IMAGE;
 ---
+
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="author" content="Venkata Dhanush Kakarlamudi" />
-<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'} />
-<link rel="canonical" href={canonicalUrl} />
-<link rel="llms" href="https://aitoolsdirectory.allkvd.dev/llms.txt" />
-<meta property="og:site_name" content="AI Tools Directory" />
+<meta name="author" content={AUTHOR.name} />
+<meta
+  name="robots"
+  content={noindex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'}
+/>
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+<link rel="llms" href={SITE_LLMS_TXT} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={SITE_LOCALE} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
 <meta property="og:url" content={canonicalUrl} />
-<meta property="og:image" content={ogImage} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content={ogImageAlt} />
+{
+  isDefaultOgImage && (
+    <>
+      <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+      <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+    </>
+  )
+}
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImage} />
-{shouldLoadAds ? (
-  <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`} crossorigin="anonymous"></script>
-) : null}
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — reviews and guides`} href={`${SITE_URL}/rss.xml`} />

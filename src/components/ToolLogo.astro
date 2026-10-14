@@ -1,0 +1,84 @@
+---
+/**
+ * Tool logo.
+ *
+ * Uses a real logo image when a record supplies one. No record does yet,
+ * so every tool currently renders the monogram fallback: initials derived
+ * from the tool name over a colour chosen deterministically from the slug.
+ *
+ * The fallback is deterministic rather than random, so a tool's colour
+ * never changes between builds or between pages. It is decorative, so it
+ * is marked aria-hidden and the accessible name comes from the adjacent
+ * heading rather than from this element.
+ */
+export interface Props {
+  name: string;
+  slug: string;
+  logo?: string;
+  size?: number;
+}
+
+const { name, slug, logo, size = 44 } = Astro.props;
+
+/** Stable 32-bit hash, so the same slug always yields the same hue. */
+function hueFor(value: string): number {
+  let h = 0;
+  for (let i = 0; i < value.length; i++) {
+    h = (h * 31 + value.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h) % 360;
+}
+
+function initialsFor(value: string): string {
+  const words = value.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/);
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+const hue = hueFor(slug);
+const initials = initialsFor(name);
+---
+
+{
+  logo ? (
+    <img
+      class="tool-logo"
+      src={logo}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    <span
+      class="tool-logo tool-logo-fallback"
+      aria-hidden="true"
+      style={`--logo-size:${size}px; --logo-hue:${hue};`}
+    >
+      {initials}
+    </span>
+  )
+}
+
+<style>
+  .tool-logo {
+    width: var(--logo-size, 44px);
+    height: var(--logo-size, 44px);
+    border-radius: 10px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: calc(var(--logo-size, 44px) * 0.4);
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .tool-logo-fallback {
+    background: hsl(var(--logo-hue, 220) 42% 26%);
+    color: hsl(var(--logo-hue, 220) 85% 82%);
+    border: 1px solid hsl(var(--logo-hue, 220) 45% 40%);
+  }
+</style>

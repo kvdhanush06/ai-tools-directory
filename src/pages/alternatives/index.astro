@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { ALTERNATIVES } from '../../data/alternatives';
+import { getTool } from '../../lib/tools';
+import { collectionPage } from '../../lib/schema';
+
+const title = 'AI tool alternatives — AI Tools Directory';
+const description =
+  'Curated alternatives to the major AI tools, with the reason each pick is a substitute and the cases where you should not switch at all.';
+const canonical = `${SITE_URL}/alternatives`;
+
+const sets = ALTERNATIVES.map((a) => ({ set: a, focus: getTool(a.focusTool) })).filter(
+  (x) => Boolean(x.focus)
+);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Alternatives' }]}
+>
+  <section class="hero">
+    <h1>AI tool alternatives</h1>
+    <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{ALTERNATIVES.length} alternatives guides</span>
+      <span class="badge">Each includes when not to switch</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section class="prose" aria-labelledby="why">
+    <h2 id="why">What these pages do differently</h2>
+    <p>
+      Most alternatives pages are a list of products with no reasoning attached,
+      which tells you nothing except that a list exists. Each page here explains
+      why a given tool is a substitute for a specific product rather than merely
+      similar to it, and every one includes a section on when you should not
+      switch. That second part is the part people actually need, and it is the
+      part almost always missing.
+    </p>
+  </section>
+
+  <section class="stack" aria-label="All alternatives guides">
+    {
+      sets.map(({ set, focus }) => (
+        <article class="card category-card">
+          <h2>
+            <a href={`/alternatives/${set.slug}`}>{set.title}</a>
+          </h2>
+          <p>{set.intro}</p>
+          <div class="badges">
+            <span class="badge">{set.picks.length} picks</span>
+            <a class="badge badge-link" href={`/tool/${focus!.slug}`}>
+              {focus!.name}
+            </a>
+            <span class="badge">Reviewed {set.updatedAt}</span>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <p>
+    Want a side-by-side rather than a list? <a href="/compare">Compare tools</a> ·
+    <a href="/ai-tools">All tools</a> · <a href="/guides">Guides</a>
+  </p>
+
+  <AdSlot name="TOOLS_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [collectionPage('AI tool alternatives', '/alternatives', description)]
+    })}
+  />
+</BaseLayout>

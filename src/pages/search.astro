@@ -1,65 +1,197 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import data from '../data/tools.json';
+import { SITE_URL } from '../consts';
+import {
+  TOOLS,
+  allCategoriesSorted,
+  toolsByCategory,
+  toolCounts,
+  formatMonthYear,
+  USE_CASES
+} from '../lib/tools';
 
-const title = "Search — AI Tools Directory";
-const description = "Search the directory by tool name, category, or pricing.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/search";
+const title = 'Search — AI Tools Directory';
+const description = `Search and filter ${TOOLS.length} AI tools by keyword, category, pricing model, free plan, API availability, platform, use case, and open-source licence.`;
+const canonical = `${SITE_URL}/search`;
+
+const cats = allCategoriesSorted();
+const counts = toolCounts();
+const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
+
+/**
+ * The client-side index is generated from the data layer at build time
+ * rather than hand-pasted. The previous implementation carried a second,
+ * hand-maintained copy of the whole dataset inside a script tag, which is
+ * how search results silently drift from the tool pages.
+ */
+const index = TOOLS.map((t) => ({
+  n: t.name,
+  p: t.previousNames ?? [],
+  s: t.slug,
+  c: t.category,
+  sc: t.subcategory,
+  pr: t.pricing,
+  f: t.freePlan,
+  a: t.api,
+  o: t.openSource,
+  os: t.platforms,
+  uc: t.useCases,
+  tu: t.targetUsers,
+  co: t.company,
+  d: t.tagline,
+  st: t.status,
+  v: t.verifiedAt,
+  l: t.launched,
+  r: t.editorRank
+}));
+
+const facets = {
+  categories: cats.map((c) => ({
+    value: c.slug,
+    label: c.name,
+    count: toolsByCategory(c.slug).length
+  })),
+  pricing: [
+    { value: 'free', label: 'Free', count: TOOLS.filter((t) => t.pricing === 'free').length },
+    { value: 'freemium', label: 'Freemium', count: TOOLS.filter((t) => t.pricing === 'freemium').length },
+    { value: 'paid', label: 'Paid', count: TOOLS.filter((t) => t.pricing === 'paid').length },
+    { value: 'usage-based', label: 'Usage-based', count: TOOLS.filter((t) => t.pricing === 'usage-based').length },
+    { value: 'open-source', label: 'Open source', count: TOOLS.filter((t) => t.pricing === 'open-source').length }
+  ],
+  platforms: [
+    { value: 'web', label: 'Web', count: TOOLS.filter((t) => t.platforms.includes('web')).length },
+    { value: 'api', label: 'API', count: TOOLS.filter((t) => t.api).length },
+    { value: 'ios', label: 'iOS', count: TOOLS.filter((t) => t.platforms.includes('ios')).length },
+    { value: 'android', label: 'Android', count: TOOLS.filter((t) => t.platforms.includes('android')).length },
+    { value: 'macos', label: 'macOS', count: TOOLS.filter((t) => t.platforms.includes('macos')).length },
+    { value: 'windows', label: 'Windows', count: TOOLS.filter((t) => t.platforms.includes('windows')).length },
+    { value: 'linux', label: 'Linux', count: TOOLS.filter((t) => t.platforms.includes('linux')).length }
+  ],
+  useCases: Object.fromEntries(
+    USE_CASES.map((u) => [
+      u.slug,
+      { label: u.shortName, count: TOOLS.filter((t) => t.useCases.includes(u.slug)).length }
+    ])
+  ),
+  sorts: [
+    { value: 'relevance', label: 'Relevance' },
+    { value: 'popularity', label: 'Most popular' },
+    { value: 'recently-added', label: 'Recently added' },
+    { value: 'name-asc', label: 'Name (A–Z)' },
+    { value: 'price-asc', label: 'Free first' }
+  ]
+};
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Search' }]}
+>
+
   <section class="hero">
-    <h1>Search</h1>
-    <p>Type a keyword and hit Enter. Results update instantly.</p>
-    <div class="search">
-      <input id="q" placeholder="Try: code, SEO, video, free..." />
-      <button onclick="runSearch()">Search</button>
+    <h1>Search AI tools</h1>
+    <p>{description}</p>
+    <form class="search" id="search-form" role="search" onsubmit="return false;">
+      <label class="sr-only" for="q">Search AI tools</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        placeholder="Try: transcription, SEO, video editing, free, API..."
+        autocomplete="off"
+      />
+      <button type="submit">Search</button>
+    </form>
+    <div class="badges">
+      <span class="badge" id="result-count" aria-live="polite">{counts.total} tools</span>
+      <span class="badge">{counts.free} with a free plan</span>
+      <span class="badge">{counts.api} with an API</span>
+      <span class="badge">{counts.openSource} open source</span>
+      <span class="badge">Reviewed {formatMonthYear(oldestVerified)}</span>
     </div>
   </section>
 
-  <div id="results"></div>
+  <div class="search-layout">
+    <aside class="facets" aria-label="Filters">
+      <div class="facet-group">
+        <h2>Category</h2>
+        <ul id="f-category"></ul>
+      </div>
+      <div class="facet-group">
+        <h2>Pricing model</h2>
+        <ul id="f-pricing"></ul>
+      </div>
+      <div class="facet-group">
+        <h2>Platform</h2>
+        <ul id="f-platform"></ul>
+      </div>
+      <div class="facet-group">
+        <h2>Use case</h2>
+        <ul id="f-usecase"></ul>
+      </div>
+      <div class="facet-group">
+        <h2>Availability</h2>
+        <ul>
+          <li>
+            <label><input type="checkbox" id="f-free" /> Has a free plan</label>
+          </li>
+          <li>
+            <label><input type="checkbox" id="f-api" /> Has an API</label>
+          </li>
+          <li>
+            <label><input type="checkbox" id="f-oss" /> Open source</label>
+          </li>
+        </ul>
+      </div>
+      <div class="facet-group">
+        <h2>Sort by</h2>
+        <label class="sr-only" for="sort">Sort by</label>
+        <select id="sort"></select>
+      </div>
+      <button type="button" id="reset" class="reset">Clear all filters</button>
+    </aside>
 
-  <script type="module">
-    const data = {"categories": [{"slug": "productivity", "name": "Productivity", "desc": "Automation, writing, summarization, and daily workflows."}, {"slug": "developer", "name": "Developer", "desc": "Code assistants, debugging, docs, and DevOps helpers."}, {"slug": "design", "name": "Design", "desc": "UI/UX, assets, image generation, and editing utilities."}, {"slug": "marketing", "name": "Marketing", "desc": "SEO, ads, copywriting, and social scheduling tools."}, {"slug": "video", "name": "Video", "desc": "Editing, captions, avatars, and generation workflows."}, {"slug": "research", "name": "Research", "desc": "Search, summarization, citations, and knowledge management."}], "tools": [{"name": "Notion AI", "slug": "notion-ai", "category": "productivity", "pricing": "Freemium", "website": "https://www.notion.so/product/ai", "tagline": "Notes + AI writing inside Notion workspaces.", "updated": "2025-12-01"}, {"name": "Zapier", "slug": "zapier", "category": "productivity", "pricing": "Paid", "website": "https://zapier.com", "tagline": "Connect apps and automate workflows without code.", "updated": "2025-12-01"}, {"name": "ChatGPT", "slug": "chatgpt", "category": "research", "pricing": "Freemium", "website": "https://chat.openai.com", "tagline": "General-purpose AI assistant for writing, coding, and analysis.", "updated": "2025-12-01"}, {"name": "Perplexity", "slug": "perplexity", "category": "research", "pricing": "Freemium", "website": "https://www.perplexity.ai", "tagline": "Answer engine with web sources and research mode.", "updated": "2025-12-01"}, {"name": "GitHub Copilot", "slug": "github-copilot", "category": "developer", "pricing": "Paid", "website": "https://github.com/features/copilot", "tagline": "AI pair programmer inside your IDE.", "updated": "2025-12-01"}, {"name": "Codeium", "slug": "codeium", "category": "developer", "pricing": "Freemium", "website": "https://codeium.com", "tagline": "Code completion and chat assistant for developers.", "updated": "2025-12-01"}, {"name": "Figma", "slug": "figma", "category": "design", "pricing": "Freemium", "website": "https://www.figma.com", "tagline": "Collaborative design with plugins and AI features.", "updated": "2025-12-01"}, {"name": "Canva", "slug": "canva", "category": "design", "pricing": "Freemium", "website": "https://www.canva.com", "tagline": "Design suite with templates and AI-assisted creation.", "updated": "2025-12-01"}, {"name": "Semrush", "slug": "semrush", "category": "marketing", "pricing": "Paid", "website": "https://www.semrush.com", "tagline": "SEO toolkit for keyword research and site audits.", "updated": "2025-12-01"}, {"name": "Ahrefs", "slug": "ahrefs", "category": "marketing", "pricing": "Paid", "website": "https://ahrefs.com", "tagline": "Backlink and SEO research suite.", "updated": "2025-12-01"}, {"name": "Descript", "slug": "descript", "category": "video", "pricing": "Freemium", "website": "https://www.descript.com", "tagline": "Edit audio/video by editing text; transcription and more.", "updated": "2025-12-01"}, {"name": "CapCut", "slug": "capcut", "category": "video", "pricing": "Freemium", "website": "https://www.capcut.com", "tagline": "Video editor with templates and AI-powered features.", "updated": "2025-12-01"}, {"name": "Claude", "slug": "claude", "category": "research", "pricing": "Freemium", "website": "https://claude.ai", "tagline": "AI assistant focused on writing and reasoning.", "updated": "2025-12-01"}, {"name": "Tome", "slug": "tome", "category": "design", "pricing": "Freemium", "website": "https://tome.app", "tagline": "AI-native presentations and storytelling.", "updated": "2025-12-01"}, {"name": "Framer", "slug": "framer", "category": "design", "pricing": "Freemium", "website": "https://www.framer.com", "tagline": "Website builder with fast publishing and AI help.", "updated": "2025-12-01"}, {"name": "Jasper", "slug": "jasper", "category": "marketing", "pricing": "Paid", "website": "https://www.jasper.ai", "tagline": "Marketing copy and brand-aligned writing.", "updated": "2025-12-01"}, {"name": "Copy.ai", "slug": "copy-ai", "category": "marketing", "pricing": "Freemium", "website": "https://www.copy.ai", "tagline": "Copywriting and workflow automation for GTM teams.", "updated": "2025-12-01"}, {"name": "Hugging Face", "slug": "hugging-face", "category": "developer", "pricing": "Freemium", "website": "https://huggingface.co", "tagline": "Models, datasets, and inference APIs.", "updated": "2025-12-01"}, {"name": "Vercel AI SDK", "slug": "vercel-ai-sdk", "category": "developer", "pricing": "Free", "website": "https://sdk.vercel.ai", "tagline": "Tooling for building AI apps with streaming.", "updated": "2025-12-01"}, {"name": "LangChain", "slug": "langchain", "category": "developer", "pricing": "Free", "website": "https://www.langchain.com", "tagline": "Framework to build LLM-powered apps.", "updated": "2025-12-01"}, {"name": "Midjourney", "slug": "midjourney", "category": "design", "pricing": "Paid", "website": "https://www.midjourney.com", "tagline": "Text-to-image generation via Discord.", "updated": "2025-12-01"}, {"name": "Runway", "slug": "runway", "category": "video", "pricing": "Paid", "website": "https://runwayml.com", "tagline": "Video generation and editing suite.", "updated": "2025-12-01"}, {"name": "Grammarly", "slug": "grammarly", "category": "productivity", "pricing": "Freemium", "website": "https://www.grammarly.com", "tagline": "Writing assistant for clarity and correctness.", "updated": "2025-12-01"}, {"name": "Otter.ai", "slug": "otter-ai", "category": "productivity", "pricing": "Freemium", "website": "https://otter.ai", "tagline": "Meeting notes, transcription, and summaries.", "updated": "2025-12-01"}, {"name": "Miro", "slug": "miro", "category": "productivity", "pricing": "Freemium", "website": "https://miro.com", "tagline": "Online whiteboard for brainstorming and planning.", "updated": "2025-12-01"}, {"name": "Sentry", "slug": "sentry", "category": "developer", "pricing": "Freemium", "website": "https://sentry.io", "tagline": "Error monitoring and performance insights.", "updated": "2025-12-01"}, {"name": "Postman", "slug": "postman", "category": "developer", "pricing": "Freemium", "website": "https://www.postman.com", "tagline": "API development and testing platform.", "updated": "2025-12-01"}, {"name": "Loom", "slug": "loom", "category": "productivity", "pricing": "Freemium", "website": "https://www.loom.com", "tagline": "Screen recording for async communication.", "updated": "2025-12-01"}, {"name": "SurferSEO", "slug": "surferseo", "category": "marketing", "pricing": "Paid", "website": "https://surferseo.com", "tagline": "Content optimization for rankings.", "updated": "2025-12-01"}, {"name": "Buffer", "slug": "buffer", "category": "marketing", "pricing": "Freemium", "website": "https://buffer.com", "tagline": "Social scheduling and analytics.", "updated": "2025-12-01"}, {"name": "ElevenLabs", "slug": "elevenlabs", "category": "video", "pricing": "Freemium", "website": "https://elevenlabs.io", "tagline": "AI voice generation and dubbing.", "updated": "2025-12-01"}, {"name": "VEED", "slug": "veed", "category": "video", "pricing": "Freemium", "website": "https://www.veed.io", "tagline": "Online video editor with AI tools.", "updated": "2025-12-01"}]};
-    function esc(s){ return (s||'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function getQ(){
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('q') || '').trim();
-    }
-    window.runSearch = function(){
-      const q = (document.getElementById('q').value || '').trim();
-      const url = new URL(window.location.href);
-      if(q) url.searchParams.set('q', q); else url.searchParams.delete('q');
-      window.history.replaceState({}, '', url);
-      render(q);
-    }
-    function render(q){
-      document.getElementById('q').value = q;
-      const ql = q.toLowerCase();
-      const matches = !ql ? [] : data.tools.filter(t => {
-        const cat = data.categories.find(c=>c.slug===t.category)?.name || '';
-        return [t.name, t.tagline, t.pricing, t.category, cat].some(x => (x||'').toLowerCase().includes(ql));
-      }).slice(0, 50);
+    <section aria-live="polite" aria-label="Search results">
+      <div id="results"></div>
+    </section>
+  </div>
 
-      const el = document.getElementById('results');
-      if(!ql){ el.innerHTML = '<p class="kicker">Enter a keyword to search.</p>'; return; }
-      if(!matches.length){ el.innerHTML = '<p class="kicker">No matches found. Try a different keyword.</p>'; return; }
-      el.innerHTML = `
-        <table class="table">
-          <thead><tr><th>Tool</th><th>Category</th><th>Pricing</th><th>Summary</th></tr></thead>
-          <tbody>
-            ${matches.map(t => `
-              <tr>
-                <td><a href="/tool/${esc(t.slug)}">${esc(t.name)}</a></td>
-                <td><a href="/category/${esc(t.category)}">${esc(t.category)}</a></td>
-                <td>${esc(t.pricing)}</td>
-                <td>${esc(t.tagline)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-    document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter') window.runSearch(); });
-    render(getQ());
+  <noscript>
+    <p>
+      Search needs JavaScript. Without it, browse the
+      <a href="/ai-tools">full tool directory</a> or the
+      <a href="/categories">category index</a>.
+    </p>
+  </noscript>
+
+  <section class="prose" aria-labelledby="fallback-heading">
+    <h2 id="fallback-heading">Browse the directory without searching</h2>
+    <p>
+      {counts.total} tools are listed across {cats.length} categories. If search
+      above is not working, these are the same tools.
+    </p>
+    <ul>
+      {
+        cats.map((c) => (
+          <li>
+            <a href={`/category/${c.slug}`}>{c.name}</a> — {toolsByCategory(c.slug).length}{' '}
+            tools
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      <a href="/ai-tools">All tools in one table</a> ·
+      <a href="/guides">Guides</a>
+    </p>
+  </section>
+
+  <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+  <script type="application/json" id="search-facets" set:html={JSON.stringify(facets)} />
+
+  <script>
+    import '../scripts/search.js';
   </script>
 </BaseLayout>

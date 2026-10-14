@@ -1,2 +1,5 @@
-# Replace ca-pub-XXXXXXXXXXXXXXXX after AdSense approval.
-google.com, ca-pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# No monetization during this development phase.
+#
+# This file is reserved for a future ads.txt entry if the site ever
+# enables advertising. Until then, publishing an ads.txt that points at
+# a real AdSense publisher ID would be premature.

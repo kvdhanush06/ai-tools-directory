@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { SITE_URL } from '../../consts';
+import { GUIDE_SUMMARIES } from '../../data/guides';
+import {
+  publishableAudiences,
+  audienceBySlug,
+  toolsForAudience,
+  getCategory,
+  PRICING_MODELS,
+  formatMonthYear
+} from '../../lib/tools';
+import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return publishableAudiences().map((a) => ({ params: { slug: a.slug } }));
+}
+
+const { slug } = Astro.params;
+const audience = audienceBySlug(slug as string);
+if (!audience) throw new Error('Audience not found: ' + slug);
+
+const tools = toolsForAudience(audience.slug);
+const canonical = `${SITE_URL}/audiences/${audience.slug}`;
+const oldest = tools.map((t) => t.verifiedAt).sort()[0];
+
+const byCategory = new Map<string, typeof tools>();
+for (const t of tools) {
+  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
+  byCategory.get(t.category)!.push(t);
+}
+
+/**
+ * Guides written for this audience. Derived from the guides' own picks, so a
+ * guide cannot claim an audience it does not recommend for, and an audience
+ * page cannot link a guide that does not mention its tools.
+ */
+const relatedGuides = Object.entries(GUIDE_SUMMARIES)
+  .filter(([guideSlug]) =>
+    ['ai-tools-for-research', 'best-ai-tools-for-developers', 'best-ai-tools-for-students', 'best-ai-tools-for-marketing', 'ai-tools-for-designers', 'ai-tools-for-content-creators', 'ai-tools-for-customer-support', 'ai-tools-for-product-managers', 'ai-tools-for-startups', 'ai-tools-for-small-business'].includes(guideSlug)
+  )
+  .slice(0, 3);
+
+const faq = [
+  {
+    q: `What is the best AI tool for ${audience.name.toLowerCase()}?`,
+    a: `It depends on which part of the job is hardest rather than on which tool is newest. ${tools
+      .slice(0, 3)
+      .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
+      .join('; ')}. Start with the one whose recorded limitation matters least for your specific work.`
+  },
+  {
+    q: `Is AI worth it for ${audience.name.toLowerCase()}?`,
+    a: `It is worth it for the repetitive part of the work and not worth it for the judgement part. ${audience.startHere[0]} The tools listed here are chosen against that split rather than against a general ranking.`
+  },
+  {
+    q: `Can I start for free?`,
+    a: `${tools.filter((t) => t.freePlan).length} of the ${tools.length} tools here have a durable free plan. The limitation across this category is volume rather than capability, so the useful test is whether you hit a cap more than twice in a week.`
+  }
+];
+---
+
+<BaseLayout
+  title={audience.metaTitle}
+  description={audience.metaDescription}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'For who', href: '/audiences' }, { label: audience.pageTitle }]}
+>
+  <section class="hero">
+    <h1>{audience.pageTitle}</h1>
+    <p>{audience.longDesc}</p>
+    <div class="badges">
+      <span class="badge">{tools.length} tools</span>
+      <span class="badge">{tools.filter((t) => t.freePlan).length} with a free plan</span>
+      <span class="badge">Reviewed {formatMonthYear(oldest)}</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <div class="prose">
+    <section aria-labelledby="start">
+      <h2 id="start">Start here</h2>
+      <ol>
+        {audience.startHere.map((s) => <li>{s}</li>)}
+      </ol>
+    </section>
+  </div>
+
+  <section aria-labelledby="picks">
+    <h2 id="picks">The tools</h2>
+    <p>
+      Ordered by how widely each is adopted, which is an editorial judgement
+      rather than a traffic measurement.
+    </p>
+    <div class="grid">
+      {
+        tools.map((t) => (
+          <a class="card card-tool" href={`/tool/${t.slug}`}>
+            <span class="card-tool-head">
+              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
+              <h3>{t.name}</h3>
+            </span>
+            <p>{t.tagline}</p>
+            <div class="badges">
+              <span class="badge">{getCategory(t.category)?.name}</span>
+              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
+              {t.freePlan && <span class="badge">Free plan</span>}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="prose">
+    <section aria-labelledby="not-for">
+      <h2 id="not-for">When not to use these</h2>
+      <p>
+        An audience page that only recommends is an advert. These are the cases
+        where the tools above are the wrong choice, and they apply as often as
+        the recommendations do.
+      </p>
+      <ul>
+        {audience.notFor.map((n) => <li>{n}</li>)}
+      </ul>
+    </section>
+  </div>
+
+  <section aria-labelledby="table">
+    <h2 id="table">Side by side</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Category</th>
+            <th scope="col">Pricing</th>
+            <th scope="col">Free plan</th>
+            <th scope="col">API</th>
+            <th scope="col">Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            tools.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                </th>
+                <td>
+                  <a href={`/category/${t.category}`}>
+                    {getCategory(t.category)?.name}
+                  </a>
+                </td>
+                <td>{PRICING_MODELS[t.pricing].label}</td>
+                <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                <td>{t.api ? 'Yes' : 'No'}</td>
+                <td>{t.features[0]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {
+    byCategory.size > 1 && (
+      <section aria-labelledby="by-cat">
+        <h2 id="by-cat">Where they sit in the directory</h2>
+        <nav class="chip-row" aria-label="Categories represented">
+          {[...byCategory.keys()].map((c) => (
+            <a class="chip" href={`/category/${c}`}>
+              {getCategory(c)?.name} ({byCategory.get(c)!.length})
+            </a>
+          ))}
+        </nav>
+      </section>
+    )
+  }
+
+  <AdSlot name="TOOL_INCONTENT" />
+
+  {
+    relatedGuides.length > 0 && (
+      <section aria-labelledby="guides">
+        <h2 id="guides">Guides covering this</h2>
+        <div class="grid">
+          {relatedGuides.map(([guideSlug, summary]) => (
+            <a class="card" href={`/guides/${guideSlug}`}>
+              <h3>{guideSlug.replace(/-/g, ' ')}</h3>
+              <p>{summary}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">{audience.pageTitle} questions</h2>
+    <dl class="faq">
+      {faq.map((entry) => (
+        <>
+          <dt>{entry.q}</dt>
+          <dd>{entry.a}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+
+  <p>
+    <a href="/audiences">All audiences</a> · <a href="/use-cases">Tools by task</a> ·
+    <a href="/ai-tools">All tools</a>
+  </p>
+
+  <AdSlot name="TOOL_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage(audience.pageTitle, `/audiences/${audience.slug}`, audience.metaDescription),
+        faqPage(faq),
+        itemListOfTools(tools, audience.pageTitle)
+      ]
+    })}
+  />
+</BaseLayout>

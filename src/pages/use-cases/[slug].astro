@@ -1,0 +1,200 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { SITE_URL } from '../../consts';
+import { publishableUseCases, useCaseBySlug, toolsForUseCase } from '../../lib/tools';
+import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
+import { getCategory, PRICING_MODELS, formatMonthYear } from '../../lib/tools';
+import { GUIDE_SUMMARIES } from '../../data/guides';
+
+export function getStaticPaths() {
+  return publishableUseCases().map((u) => ({ params: { slug: u.slug } }));
+}
+
+const { slug } = Astro.params;
+const useCase = useCaseBySlug(slug as string);
+if (!useCase) throw new Error('Use case not found: ' + slug);
+
+const tools = toolsForUseCase(useCase.slug);
+const canonical = `${SITE_URL}/use-cases/${useCase.slug}`;
+const oldest = tools.map((t) => t.verifiedAt).sort()[0];
+const byCategory = new Map<string, typeof tools>();
+for (const t of tools) {
+  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
+  byCategory.get(t.category)!.push(t);
+}
+
+const guides = useCase.guideSlugs
+  .map((s) => ({ slug: s, summary: GUIDE_SUMMARIES[s] }))
+  .filter((g) => Boolean(g.summary));
+
+/**
+ * Generated from the same tool list rendered below, so the markup cannot
+ * claim an FAQ the page does not show.
+ */
+const faq = [
+  {
+    q: `What is the best AI tool for ${useCase.shortName.toLowerCase()}?`,
+    a: `It depends on which part of the job is hardest. ${tools
+      .slice(0, 3)
+      .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
+      .join('; ')}. Start with the one whose limitation matters least for your specific work.`
+  },
+  {
+    q: `Can ${useCase.shortName.toLowerCase()} AI tools be used for free?`,
+    a: `${tools.filter((t) => t.freePlan).length} of the ${tools.length} tools listed have a durable free plan. The catch across this category is volume rather than capability: free tiers cap usage, and the cap is usually what you hit first.`
+  },
+  {
+    q: `Do I need a paid plan for ${useCase.shortName.toLowerCase()} work?`,
+    a: `Not to evaluate. The free tiers below are enough to test whether a tool fits, and paying before that is premature. The signal to upgrade is hitting a limit more than once a week, not a feature list.`
+  }
+];
+---
+
+<BaseLayout
+  title={`${useCase.name} — ${tools.length} Tools Compared`}
+  description={useCase.desc + ` Compare ${tools.length} tools on pricing, free plans, and API access.`}
+  canonical={canonical}
+  breadcrumbs={[
+    { label: 'Use cases', href: '/use-cases' },
+    { label: useCase.shortName }
+  ]}
+>
+  <section class="hero">
+    <h1>{useCase.name}</h1>
+    <p>{useCase.longDesc}</p>
+    <div class="badges">
+      <span class="badge">{tools.length} tools</span>
+      <span class="badge">{tools.filter((t) => t.freePlan).length} with a free plan</span>
+      <span class="badge">{tools.filter((t) => t.api).length} with an API</span>
+      <span class="badge">Reviewed {formatMonthYear(oldest)}</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section aria-labelledby="picks">
+    <h2 id="picks">The tools</h2>
+    <p>
+      Ordered by how widely each is adopted, which is an editorial judgement
+      rather than a traffic measurement.
+    </p>
+    <div class="grid">
+      {
+        tools.map((t) => (
+          <a class="card card-tool" href={`/tool/${t.slug}`}>
+            <span class="card-tool-head">
+              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
+              <h3>{t.name}</h3>
+            </span>
+            <p>{t.tagline}</p>
+            <div class="badges">
+              <span class="badge">{getCategory(t.category)?.name}</span>
+              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
+              {t.freePlan && <span class="badge">Free plan</span>}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="compare-heading">
+    <h2 id="compare-heading">Side by side</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Pricing</th>
+            <th scope="col">Free plan</th>
+            <th scope="col">API</th>
+            <th scope="col">Open source</th>
+            <th scope="col">Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            tools.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                </th>
+                <td>{PRICING_MODELS[t.pricing].label}</td>
+                <td>{t.freePlan ? 'Yes' : 'No'}</td>
+                <td>{t.api ? 'Yes' : 'No'}</td>
+                <td>{t.openSource ? 'Yes' : 'No'}</td>
+                <td>{t.features[0]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {
+    byCategory.size > 1 && (
+      <section aria-labelledby="by-cat">
+        <h2 id="by-cat">Where they sit in the directory</h2>
+        <nav class="chip-row" aria-label="Categories represented">
+          {[...byCategory.keys()].map((c) => (
+            <a class="chip" href={`/category/${c}`}>
+              {getCategory(c)?.name} ({byCategory.get(c)!.length})
+            </a>
+          ))}
+        </nav>
+      </section>
+    )
+  }
+
+  <AdSlot name="TOOL_INCONTENT" />
+
+  {
+    guides.length > 0 && (
+      <section aria-labelledby="guides">
+        <h2 id="guides">Guides covering this</h2>
+        <div class="grid">
+          {guides.map((g) => (
+            <a class="card" href={`/guides/${g.slug}`}>
+              <h3>{g.slug.replace(/-/g, ' ')}</h3>
+              <p>{g.summary}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">{useCase.shortName} questions</h2>
+    <dl class="faq">
+      {faq.map((entry) => (
+        <>
+          <dt>{entry.q}</dt>
+          <dd>{entry.a}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+
+  <p>
+    <a href="/use-cases">All use cases</a> · <a href="/ai-tools">All tools</a> ·
+    <a href="/search">Search and filter</a>
+  </p>
+
+  <AdSlot name="TOOL_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage(useCase.name, `/use-cases/${useCase.slug}`, useCase.desc),
+        faqPage(faq),
+        itemListOfTools(tools, useCase.name)
+      ]
+    })}
+  />
+</BaseLayout>

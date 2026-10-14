@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_URL } from '../../consts';
+import { publishableUseCases, toolsForUseCase } from '../../lib/tools';
+import { collectionPage } from '../../lib/schema';
+
+const title = 'AI tools by use case — AI Tools Directory';
+const description =
+  'Find AI tools by the job rather than the category. Every use case page compares its tools on pricing, free plans, and API access.';
+const canonical = `${SITE_URL}/use-cases`;
+
+const useCases = publishableUseCases().map((u) => ({
+  useCase: u,
+  count: toolsForUseCase(u.slug).length,
+  free: toolsForUseCase(u.slug).filter((t) => t.freePlan).length
+}));
+
+const total = useCases.reduce((n, u) => n + u.count, 0);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Use cases' }]}
+>
+  <section class="hero">
+    <h1>AI tools by use case</h1>
+    <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{useCases.length} use cases</span>
+      <span class="badge">Grouped by job, not category</span>
+    </div>
+  </section>
+
+  <AdSlot name="TOOLS_TOP" />
+
+  <section class="prose" aria-labelledby="why">
+    <h2 id="why">Why use case, and not category</h2>
+    <p>
+      A category answers the question "what is this product", which is rarely
+      the question someone actually has. A use case answers "what am I trying
+      to do", and a tool that is excellent at one part of a job and useless at
+      the rest will look identical in a category listing.
+    </p>
+    <p>
+      These pages are also scoped so they are not thin. A use case with a
+      single tool in the directory does not get a page, because a page
+      listing one product is thin content dressed up as a landing page. The
+      validator reports those so the gap is visible rather than silently
+      skipped.
+    </p>
+  </section>
+
+  <section class="stack" aria-label="All use cases">
+    {
+      useCases.map(({ useCase, count, free }) => (
+        <article class="card category-card">
+          <div class="category-head">
+            <h2>
+              <a href={`/use-cases/${useCase.slug}`}>{useCase.name}</a>
+            </h2>
+            <span class="badge">{count} tools</span>
+          </div>
+          <p>{useCase.desc}</p>
+          <div class="badges">
+            <span class="badge">{free} with a free plan</span>
+            <span class="badge">
+              {
+                [...new Set(toolsForUseCase(useCase.slug).map((t) => t.category))].length
+              } categories
+            </span>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <p>
+    Prefer to browse by product type? <a href="/categories">Categories</a> ·
+    <a href="/ai-tools">All tools</a> · <a href="/compare">Comparisons</a> ·
+    <a href="/guides">Guides</a>
+  </p>
+
+  <AdSlot name="TOOLS_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage(
+          'AI tools by use case',
+          '/use-cases',
+          'Find AI tools by the job rather than the category.'
+        )
+      ]
+    })}
+  />
+</BaseLayout>

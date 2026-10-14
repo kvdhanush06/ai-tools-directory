@@ -1,31 +1,66 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../consts';
+import { GUIDES, guidesByIntent, INTENT_LABELS } from '../../data/guides';
+import { collectionPage } from '../../lib/schema';
 
-const title = "Guides — AI Tools Directory";
-const description = "Practical guides that target long-tail SEO keywords and convert well for ads.";
-const canonical = "https://aitoolsdirectory.allkvd.dev/guides";
-const guides = [
-  { slug: "best-ai-tools-for-students", title: "Best AI tools for students" },
-  { slug: "best-ai-tools-for-developers", title: "Best AI tools for developers" },
-  { slug: "ai-tools-for-seo", title: "AI tools for SEO" },
-  { slug: "free-ai-tools-worth-using", title: "Free AI tools worth using" },
-];
+const title = 'Guides — AI Tools Directory';
+const description = `Practical AI guides: best tools by job, how-to walkthroughs, and free-tool roundups. All ${GUIDES.length} guides link out to the tool pages they mention.`;
+const canonical = `${SITE_URL}/guides`;
+
+const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0);
+const totalPicks = GUIDES.reduce((n, g) => n + g.picks.length, 0);
 ---
-<BaseLayout title={title} description={description} canonical={canonical}>
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Guides' }]}
+>
   <section class="hero">
-    <h1>Guides</h1>
+    <h1>AI tools guides</h1>
     <p>{description}</p>
+    <div class="badges">
+      <span class="badge">{GUIDES.length} guides</span>
+      <span class="badge">{totalPicks} tool recommendations</span>
+      <span class="badge">Every tool link goes to its review</span>
+    </div>
   </section>
 
-  <section class="grid">
-    {guides.map((g)=>(
-      <a class="card" href={`/guides/${g.slug}`} key={g.slug}>
-        <h3>{g.title}</h3>
-        <p>High-intent topic designed for rankings and ad revenue.</p>
-        <div class="badges"><span class="badge">Long-tail SEO</span><span class="badge">Evergreen</span></div>
-      </a>
-    ))}
+  <section class="prose" aria-labelledby="standard">
+    <h2 id="standard">What these guides do</h2>
+    <p>
+      Each guide groups tools by the job rather than the category, says why
+      each one is on the list, and links to the tool's own review page where
+      the pricing and limitations are recorded. Where a guide cannot verify a
+      specific figure, it links to the vendor rather than printing a number
+      that will be wrong within weeks.
+    </p>
+    <p>
+      They also say when a tool is the wrong choice. A guide that only argues
+      for a product is not advice, and the sections you are most likely to
+      skip are the ones that will save you the purchase.
+    </p>
   </section>
 
-  <p class="kicker">Add 2–3 guides/week to scale traffic predictably.</p>
+  {
+    groups.map(([intent, guides]) => (
+      <section aria-labelledby={`g-${intent}`}>
+        <h2 id={`g-${intent}`}>{INTENT_LABELS[intent]}</h2>
+        <div class="grid">
+          {guides.map((g) => (
+            <a class="card" href={`/guides/${g.slug}`}>
+              <h3>{g.h1}</h3>
+              <p>{g.intro.slice(0, 150)}...</p>
+              <div class="badges">
+                <span class="badge">{g.picks.length} tools</span>
+                <span class="badge">Updated {g.updatedAt.slice(0, 7)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
 </BaseLayout>

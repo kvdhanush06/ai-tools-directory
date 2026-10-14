@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { SITE_URL } from '../../consts';
+import { ALTERNATIVES, getAlternative } from '../../data/alternatives';
+import { comparisonsForTool } from '../../data/comparisons';
+import { getTool, getCategory, PRICING_MODELS, formatDate } from '../../lib/tools';
+import { faqPage, itemListOfTools, collectionPage } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return ALTERNATIVES.map((a) => ({ params: { slug: a.slug } }));
+}
+
+const { slug } = Astro.params;
+const set = getAlternative(slug as string);
+if (!set) throw new Error('Alternative set not found: ' + slug);
+
+const focus = getTool(set.focusTool);
+if (!focus) throw new Error('Focus tool missing: ' + set.focusTool);
+
+const picks = set.picks
+  .map((p) => ({ ...p, tool: getTool(p.toolSlug) }))
+  .filter((p) => Boolean(p.tool));
+
+const comparisons = comparisonsForTool(set.focusTool);
+const canonical = `${SITE_URL}/alternatives/${set.slug}`;
+---
+
+<BaseLayout
+  title={`${set.title} — ${focus.name} Substitutes Reviewed`}
+  description={set.intro.slice(0, 175)}
+  canonical={canonical}
+  breadcrumbs={[
+    { label: 'Alternatives', href: '/alternatives' },
+    { label: set.title }
+  ]}
+>
+  <section class="hero">
+    <h1>{set.title}</h1>
+    <p>{set.intro}</p>
+    <div class="badges">
+      <span class="badge">{picks.length} picks</span>
+      <span class="badge">Reviewed {formatDate(set.updatedAt)}</span>
+      <a class="badge badge-link" href={`/tool/${focus.slug}`}>
+        {focus.name} itself
+      </a>
+    </div>
+  </section>
+
+  <AdSlot name="TOOL_TOP" />
+
+  <section class="prose" aria-labelledby="reasons">
+    <h2 id="reasons">Why each of these</h2>
+    <div class="pick-list">
+      {
+        picks.map(({ tool, reason }, i) => (
+          <article class="card pick">
+            <div class="pick-head">
+              <span class="pick-rank" aria-hidden="true">{i + 1}</span>
+              <ToolLogo name={tool!.name} slug={tool!.slug} logo={tool!.logo} size={36} />
+              <h3>
+                <a href={`/tool/${tool!.slug}`}>{tool!.name}</a>
+              </h3>
+              <div class="badges">
+                <span class="badge">{getCategory(tool!.category)?.name}</span>
+                <span class="badge">{PRICING_MODELS[tool!.pricing].label}</span>
+                {tool!.freePlan && <span class="badge">Free plan</span>}
+              </div>
+            </div>
+            <p>{reason}</p>
+            <p class="kicker">
+              <a href={`/tool/${tool!.slug}`}>Read the full {tool!.name} review</a>
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="verdict" aria-labelledby="when-not">
+    <h2 id="when-not">When you should not switch</h2>
+    <p>
+      An alternatives page that only argues for switching is not useful. These
+      are the cases where staying is the better decision.
+    </p>
+    <ul>
+      {set.whenNotToSwitch.map((w) => <li>{w}</li>)}
+    </ul>
+  </section>
+
+  <AdSlot name="TOOL_INCONTENT" />
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">{set.title} questions</h2>
+    <dl class="faq">
+      {
+        set.faq.map((entry) => (
+          <>
+            <dt>{entry.q}</dt>
+            <dd>{entry.a}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    comparisons.length > 0 && (
+      <section aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Side-by-side comparisons</h2>
+        <p>
+          An alternatives list says who else exists. A comparison says how they
+          actually differ.
+        </p>
+        <div class="grid">
+          {comparisons.map((c) => (
+            <a class="card" href={`/compare/${c.slug}`}>
+              <h3>{c.tools.map((s) => getTool(s)?.name ?? s).join(' vs ')}</h3>
+              <p>{c.intro.slice(0, 130)}...</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="other-sets">
+    <h2 id="other-sets">Other alternatives guides</h2>
+    <div class="grid">
+      {
+        ALTERNATIVES.filter((a) => a.slug !== set.slug)
+          .slice(0, 6)
+          .map((a) => (
+            <a class="card" href={`/alternatives/${a.slug}`}>
+              <h3>{a.title}</h3>
+              <p>{a.intro.slice(0, 120)}...</p>
+            </a>
+          ))
+      }
+    </div>
+  </section>
+
+  <AdSlot name="TOOL_BOTTOM" />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        collectionPage(set.title, `/alternatives/${set.slug}`, set.intro.slice(0, 175)),
+        faqPage(set.faq),
+        itemListOfTools(
+          picks.map((p) => p.tool!),
+          set.title
+        )
+      ]
+    })}
+  />
+</BaseLayout>
