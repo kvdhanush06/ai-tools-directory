@@ -1,4 +1,5 @@
 ---
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
@@ -7,7 +8,6 @@ import { toolSoftwareApplication, faqPage, itemListOfTools } from '../../lib/sch
 import { comparisonsForTool } from '../../data/comparisons';
 import { alternativesForTool } from '../../data/alternatives';
 import {
-  TOOLS,
   getTool,
   getCategory,
   subcategoryFor,
@@ -25,13 +25,14 @@ import {
   formatDate
 } from '../../lib/tools';
 
-export function getStaticPaths() {
-  return TOOLS.map((t) => ({ params: { slug: t.slug } }));
+export async function getStaticPaths() {
+  return (await getCollection('tools')).map(({ id }) => ({ params: { slug: id } }));
 }
 
 const { slug } = Astro.params;
-const tool = getTool(slug as string);
-if (!tool) throw new Error('Tool not found: ' + slug);
+const entry = slug ? await getEntry('tools', slug) : undefined;
+if (!entry) throw new Error('Tool not found: ' + slug);
+const tool = entry.data;
 
 const cat = getCategory(tool.category);
 const sub = subcategoryFor(tool);

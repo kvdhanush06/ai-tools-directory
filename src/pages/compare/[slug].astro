@@ -1,18 +1,20 @@
 ---
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
-import { COMPARISONS, getComparison, REQUIRED_ROW_ORDER } from '../../data/comparisons';
+import { COMPARISONS, REQUIRED_ROW_ORDER } from '../../data/comparisons';
 import { getTool, getCategory, PRICING_MODELS, formatDate } from '../../lib/tools';
 import { faqPage, itemListOfTools } from '../../lib/schema';
 
-export function getStaticPaths() {
-  return COMPARISONS.map((c) => ({ params: { slug: c.slug } }));
+export async function getStaticPaths() {
+  return (await getCollection('comparisons')).map(({ id }) => ({ params: { slug: id } }));
 }
 
 const { slug } = Astro.params;
-const comparison = getComparison(slug as string);
-if (!comparison) throw new Error('Comparison not found: ' + slug);
+const entry = slug ? await getEntry('comparisons', slug) : undefined;
+if (!entry) throw new Error('Comparison not found: ' + slug);
+const comparison = entry.data;
 
 const tools = comparison.tools
   .map((slug) => getTool(slug))

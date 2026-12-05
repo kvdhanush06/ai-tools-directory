@@ -1,166 +1,44 @@
-export type ToolStatus =
-  | 'active'
-  | 'acquired'
-  | 'renamed'
-  | 'pivoted'
-  | 'beta'
-  | 'discontinued';
+import type { z } from 'astro/zod';
+import type {
+  AlternativeSchema,
+  AudienceSchema,
+  CategorySchema,
+  ClaimEvidenceSchema,
+  ComparisonRowSchema,
+  ComparisonSchema,
+  FieldClaimSchema,
+  GovernanceDisclosureSchema,
+  GuideBlockSchema,
+  GuidePickSchema,
+  GuideSchema,
+  InteroperabilityClaimSchema,
+  PlatformSchema,
+  PricingModelSchema,
+  PricingTierSchema,
+  SubcategorySchema,
+  ToolSchema,
+  ToolStatusSchema,
+  UseCaseSchema,
+  VerificationStatusSchema
+} from './schema.ts';
 
-export type PricingModel =
-  | 'free'
-  | 'freemium'
-  | 'paid'
-  | 'usage-based'
-  | 'open-source';
-
-export type Platform =
-  | 'web'
-  | 'ios'
-  | 'android'
-  | 'macos'
-  | 'windows'
-  | 'linux'
-  | 'api';
-
-export interface Category {
-  slug: string;
-  name: string;
-  desc: string;
-  longDesc: string;
-  schemaCategory: string;
-  order: number;
-}
-
-export interface Subcategory {
-  slug: string;
-  category: string;
-  name: string;
-  desc: string;
-}
-
-export interface PricingTier {
-  name: string;
-  price: string;
-  period: 'month' | 'year' | 'one-time' | 'custom';
-  highlights: string[];
-  limits?: string;
-}
-
-export interface Tool {
-  slug: string;
-  name: string;
-  previousNames?: string[];
-  logo?: string;
-  website: string;
-  pricingUrl?: string;
-  description: string;
-  tagline: string;
-  category: string;
-  subcategory: string;
-  useCases: string[];
-  pricing: PricingModel;
-  pricingNote: string;
-  pricingTiers: PricingTier[];
-  freePlan: boolean;
-  freePlanNote: string;
-  trial: boolean;
-  trialNote: string;
-  platforms: Platform[];
-  api: boolean;
-  apiNote: string;
-  integrations: string[];
-  targetUsers: string[];
-  features: string[];
-  alternatives: string[];
-  competitors?: string[];
-  pros: string[];
-  limitations: string[];
-  company: string;
-  country: string;
-  launched: string;
-  openSource: boolean;
-  screenshots?: string[];
-  status: ToolStatus;
-  statusNote?: string;
-  editorRank: number;
-  verifiedAt: string;
-  needsVerification: boolean;
-}
-
-export interface UseCase {
-  slug: string;
-  name: string;
-  shortName: string;
-  desc: string;
-  longDesc: string;
-  guideSlugs: string[];
-}
-
-export interface Audience {
-  slug: string;
-  name: string;
-  pageTitle: string;
-  metaTitle: string;
-  metaDescription: string;
-  desc: string;
-  longDesc: string;
-  notFor: string[];
-  startHere: string[];
-}
-
-export interface ComparisonRow {
-  label: string;
-  values: Record<string, string>;
-}
-
-export interface Comparison {
-  slug: string;
-  title: string;
-  tools: string[];
-  intro: string;
-  verdict: string;
-  rows: ComparisonRow[];
-  faq: Array<{ q: string; a: string }>;
-  updatedAt: string;
-}
-
-export interface Alternative {
-  slug: string;
-  title: string;
-  focusTool: string;
-  intro: string;
-  picks: Array<{
-    toolSlug: string;
-    reason: string;
-  }>;
-  whenNotToSwitch: string[];
-  faq: Array<{ q: string; a: string }>;
-  updatedAt: string;
-}
-
-export interface GuideBlock {
-  heading?: string;
-  paragraphs?: string[];
-  list?: string[];
-}
-
-export interface GuidePick {
-  toolSlug: string;
-  reason: string;
-}
-
-export interface Guide {
-  slug: string;
-  title: string;
-  intent: 'best' | 'how-to' | 'vs' | 'free' | 'tutorial' | 'use-case';
-  h1: string;
-  metaTitle: string;
-  metaDescription: string;
-  intro: string;
-  picksHeading: string;
-  picks: GuidePick[];
-  sections: GuideBlock[];
-  faq: Array<{ q: string; a: string }>;
-  publishedAt: string;
-  updatedAt: string;
-}
+export type ToolStatus = z.infer<typeof ToolStatusSchema>;
+export type PricingModel = z.infer<typeof PricingModelSchema>;
+export type Platform = z.infer<typeof PlatformSchema>;
+export type Category = z.infer<typeof CategorySchema>;
+export type Subcategory = z.infer<typeof SubcategorySchema>;
+export type PricingTier = z.infer<typeof PricingTierSchema>;
+export type Tool = z.infer<typeof ToolSchema>;
+export type UseCase = z.infer<typeof UseCaseSchema>;
+export type Audience = z.infer<typeof AudienceSchema>;
+export type ComparisonRow = z.infer<typeof ComparisonRowSchema>;
+export type Comparison = z.infer<typeof ComparisonSchema>;
+export type Alternative = z.infer<typeof AlternativeSchema>;
+export type GuideBlock = z.infer<typeof GuideBlockSchema>;
+export type GuidePick = z.infer<typeof GuidePickSchema>;
+export type Guide = z.infer<typeof GuideSchema>;
+export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
+export type ClaimEvidence = z.infer<typeof ClaimEvidenceSchema>;
+export type FieldClaim = z.infer<typeof FieldClaimSchema>;
+export type InteroperabilityClaim = z.infer<typeof InteroperabilityClaimSchema>;
+export type GovernanceDisclosure = z.infer<typeof GovernanceDisclosureSchema>;

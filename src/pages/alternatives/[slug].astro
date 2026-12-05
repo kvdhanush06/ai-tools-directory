@@ -1,20 +1,22 @@
 ---
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
-import { ALTERNATIVES, getAlternative } from '../../data/alternatives';
+import { ALTERNATIVES } from '../../data/alternatives';
 import { comparisonsForTool } from '../../data/comparisons';
 import { getTool, getCategory, PRICING_MODELS, formatDate } from '../../lib/tools';
 import { faqPage, itemListOfTools, collectionPage } from '../../lib/schema';
 
-export function getStaticPaths() {
-  return ALTERNATIVES.map((a) => ({ params: { slug: a.slug } }));
+export async function getStaticPaths() {
+  return (await getCollection('alternatives')).map(({ id }) => ({ params: { slug: id } }));
 }
 
 const { slug } = Astro.params;
-const set = getAlternative(slug as string);
-if (!set) throw new Error('Alternative set not found: ' + slug);
+const entry = slug ? await getEntry('alternatives', slug) : undefined;
+if (!entry) throw new Error('Alternative set not found: ' + slug);
+const set = entry.data;
 
 const focus = getTool(set.focusTool);
 if (!focus) throw new Error('Focus tool missing: ' + set.focusTool);

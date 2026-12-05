@@ -1,9 +1,10 @@
 ---
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
-import { GUIDES, getGuide, guidesByIntent, INTENT_LABELS } from '../../data/guides';
+import { GUIDES, guidesByIntent, INTENT_LABELS } from '../../data/guides';
 import {
   getTool,
   getCategory,
@@ -13,13 +14,14 @@ import {
 } from '../../lib/tools';
 import { articleNode, faqPage, collectionPage } from '../../lib/schema';
 
-export function getStaticPaths() {
-  return GUIDES.map((g) => ({ params: { slug: g.slug } }));
+export async function getStaticPaths() {
+  return (await getCollection('guides')).map(({ id }) => ({ params: { slug: id } }));
 }
 
 const { slug } = Astro.params;
-const guide = getGuide(slug as string);
-if (!guide) throw new Error('Guide not found: ' + slug);
+const entry = slug ? await getEntry('guides', slug) : undefined;
+if (!entry) throw new Error('Guide not found: ' + slug);
+const guide = entry.data;
 
 const picks = guide.picks
   .map((p) => ({ ...p, tool: getTool(p.toolSlug) }))
