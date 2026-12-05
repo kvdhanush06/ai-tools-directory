@@ -32,6 +32,9 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     sort: 'relevance'
   };
 
+  const normalize = (value) => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+
   const esc = (s) =>
     String(s ?? '').replace(
       /[&<>"']/g,
@@ -42,7 +45,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     [
       t.n,
       ...t.p,
-      t.d,
+      t.d, t.ds, t.fn.join(' '), t.it.join(' '), t.pn,
       catNames[t.c] || '',
       t.c,
       t.sc.replace(/-/g, ' '),
@@ -52,22 +55,22 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
       t.tu.join(' '),
       t.os.join(' ')
     ]
-      .join(' ')
-      .toLowerCase();
+      .map(normalize).join(' ');
 
   function score(t) {
-    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const name = t.n.toLowerCase();
-    const previous = t.p.join(' ').toLowerCase();
-    const sub = t.sc.replace(/-/g, ' ');
+    const query = normalize(state.q);
+    const terms = query.split(' ').filter(Boolean);
+    const name = normalize(t.n);
+    const previous = normalize(t.p.join(' '));
     const body = corpus(t);
-    let total = 0;
+    if (!terms.every((term) => body.includes(term))) return 0;
+    let total = name === query ? 1000 : name.startsWith(query) ? 500 : name.includes(query) ? 250 : 0;
     for (const term of terms) {
-      if (name.startsWith(term)) total += 12;
-      else if (name.includes(term)) total += 8;
-      if (previous.includes(term)) total += 10;
-      if (sub.includes(term)) total += 4;
-      if (body.includes(term)) total += 2;
+      if (name.split(' ').includes(term)) total += 100;
+      else if (name.includes(term)) total += 60;
+      if (previous.split(' ').includes(term)) total += 45;
+      if (t.fn.some((f) => normalize(f).split(' ').includes(term))) total += 30;
+      total += 5;
     }
     return total;
   }
@@ -93,7 +96,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     p.delete('openSource');
     p.delete('sort');
     if (state.q) p.set('q', state.q);
-    for (const g of groups) if (state[g].size) p.set(g, [...state[g]].join(','));
+    for (const g of groups) for (const value of state[g]) p.append(g, value);
     if (state.free) p.set('free', '1');
     if (state.api) p.set('api', '1');
     if (state.oss) p.set('openSource', '1');
@@ -104,7 +107,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
   function readUrl() {
     const p = new URLSearchParams(window.location.search);
     state.q = p.get('q') || '';
-    for (const g of groups) state[g] = new Set((p.get(g) || '').split(',').filter(Boolean));
+    for (const g of groups) state[g] = new Set(p.getAll(g).flatMap((v) => v.split(',')).map((x) => x.trim()).filter(Boolean));
     state.free = p.get('free') === '1';
     state.api = p.get('api') === '1';
     state.oss = p.get('openSource') === '1';
@@ -128,14 +131,16 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
       rows = rows
         .map((t) => ({ t, s: score(t) }))
         .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s || a.t.r - b.t.r)
+        .sort((a, b) => b.s - a.s || a.t.n.localeCompare(b.t.n) || a.t.s.localeCompare(b.t.s))
         .map((x) => x.t);
     } else {
       rows.sort((a, b) => a.r - b.r);
     }
     if (state.sort === 'name-asc') rows.sort((a, b) => a.n.localeCompare(b.n));
+    if (state.sort === 'name-desc') rows.sort((a, b) => b.n.localeCompare(a.n));
     if (state.sort === 'recently-added') rows.sort((a, b) => b.l.localeCompare(a.l));
     if (state.sort === 'price-asc') rows.sort((a, b) => Number(b.f) - Number(a.f) || a.r - b.r);
+    if (state.sort === 'editorial' || (!state.q.trim() && state.sort === 'relevance')) rows.sort((a, b) => a.r - b.r || a.n.localeCompare(b.n));
 
     const active =
       groups.reduce((n, g) => n + state[g].size, 0) +
@@ -148,8 +153,8 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     countEl.textContent = `${rows.length} of ${index.length} tools${suffix}`;
 
     if (!rows.length) {
-      resultsEl.innerHTML =
-        '<p class="kicker">No tools match these filters. Remove one, or <a href="/ai-tools">browse the full directory</a>.</p>';
+      resultsEl.innerHTML = `<div class="kicker"><p>No tools match ${state.q.trim() ? `“${esc(state.q)}”` : 'these filters'}.</p><p>Try a broader query, clear filters, or browse a category:</p><ul>${facets.categories.slice(0, 8).map((c) => `<li><a href="/category/${esc(c.value)}">${esc(c.label)}</a></li>`).join('')}</ul><button type="button" id="zero-reset">Clear all filters</button><p><a href="/ai-tools">Browse the full directory</a></p></div>`;
+      document.getElementById('zero-reset')?.addEventListener('click', () => document.getElementById('reset').click());
       return;
     }
 
@@ -279,6 +284,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     writeUrl();
     render();
   });
+  window.addEventListener('popstate', () => { readUrl(); render(); });
 
   render();
 }

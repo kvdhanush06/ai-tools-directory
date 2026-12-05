@@ -40,7 +40,7 @@ export interface ToolFilters {
 
 export type ToolSort =
   | 'relevance'
-  | 'popularity'
+  | 'editorial'
   | 'recently-added'
   | 'name-asc'
   | 'name-desc'
@@ -48,7 +48,7 @@ export type ToolSort =
 
 export const TOOL_SORTS: Array<{ value: ToolSort; label: string }> = [
   { value: 'relevance', label: 'Relevance' },
-  { value: 'popularity', label: 'Most popular' },
+  { value: 'editorial', label: 'Editorial order' },
   { value: 'name-asc', label: 'Name (A–Z)' },
   { value: 'name-desc', label: 'Name (Z–A)' },
   { value: 'price-asc', label: 'Free first' }
@@ -61,6 +61,11 @@ export const TOOL_SORTS: Array<{ value: ToolSort; label: string }> = [
  * labels are folded in so a search for "transcription" or "students" reaches
  * the right tools without matching on prose.
  */
+export function normalizeSearchText(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+}
+
 function searchCorpus(tool: Tool): string {
   const sub = tool.subcategory.replace(/-/g, ' ');
   const cat = getCategory(tool.category)?.name ?? tool.category;
@@ -75,6 +80,7 @@ function searchCorpus(tool: Tool): string {
     tool.name,
     ...(tool.previousNames ?? []),
     tool.tagline,
+    tool.description,
     cat,
     sub,
     tool.company,
@@ -84,20 +90,37 @@ function searchCorpus(tool: Tool): string {
     ...audienceLabels,
     tool.features.join(' '),
     tool.integrations.join(' ')
-  ]
-    .join(' ')
-    .toLowerCase();
+  ].map((v) => normalizeSearchText(v)).join(' ');
 }
 
 const searchIndex = new Map<string, string>(
   TOOLS.map((t) => [t.slug, searchCorpus(t)])
 );
 
-function matchesQuery(tool: Tool, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
+export function scoreToolQuery(tool: Tool, query: string): number {
+  const needle = normalizeSearchText(query);
+  if (!needle) return 0;
+  const terms = needle.split(' ');
+  const name = normalizeSearchText(tool.name);
+  const previous = normalizeSearchText((tool.previousNames ?? []).join(' '));
   const corpus = searchIndex.get(tool.slug) ?? '';
-  return needle.split(/\s+/).every((term) => corpus.includes(term));
+  if (!terms.every((term) => corpus.includes(term))) return 0;
+  let score = 0;
+  if (name === needle) score += 1000;
+  else if (name.startsWith(needle)) score += 500;
+  else if (name.includes(needle)) score += 250;
+  for (const term of terms) {
+    if (name.split(' ').includes(term)) score += 100;
+    else if (name.includes(term)) score += 60;
+    if (previous.split(' ').includes(term)) score += 45;
+    if (tool.features.some((f) => normalizeSearchText(f).split(' ').includes(term))) score += 30;
+    if (corpus.includes(term)) score += 5;
+  }
+  return score;
+}
+
+function matchesQuery(tool: Tool, query: string): boolean {
+  return scoreToolQuery(tool, query) > 0;
 }
 
 function sortTools(tools: Tool[], sort: ToolSort, query?: string): Tool[] {
@@ -112,36 +135,18 @@ function sortTools(tools: Tool[], sort: ToolSort, query?: string): Tool[] {
         const freeDelta = Number(b.freePlan) - Number(a.freePlan);
         return freeDelta !== 0 ? freeDelta : a.editorRank - b.editorRank;
       });
-    case 'popularity':
+    case 'editorial':
       return out.sort((a, b) => a.editorRank - b.editorRank);
     case 'recently-added':
       return out.sort((a, b) => b.launched.localeCompare(a.launched));
     case 'relevance':
     default: {
-      const needle = query?.trim().toLowerCase() ?? '';
-      if (!needle) return out.sort((a, b) => a.editorRank - b.editorRank);
-      const terms = needle.split(/\s+/);
-      const score = (t: Tool) => {
-        const name = t.name.toLowerCase();
-        const previous = (t.previousNames ?? []).join(' ').toLowerCase();
-        const sub = t.subcategory.replace(/-/g, ' ');
-        let total = 0;
-        for (const term of terms) {
-          if (name.startsWith(term)) total += 12;
-          else if (name.includes(term)) total += 8;
-          if (previous.includes(term)) total += 10;
-          if (sub.includes(term)) total += 4;
-          if (t.useCases.some((u) => u.includes(term) || (USE_CASES.find((x) => x.slug === u)?.name.toLowerCase().includes(term) ?? false))) {
-            total += 3;
-          }
-          if ((searchIndex.get(t.slug) ?? '').includes(term)) total += 2;
-        }
-        return total;
-      };
+      const needle = normalizeSearchText(query ?? '');
+      if (!needle) return out.sort((a, b) => a.editorRank - b.editorRank || a.name.localeCompare(b.name));
       return out
-        .map((t) => ({ t, s: score(t) }))
+        .map((t) => ({ t, s: scoreToolQuery(t, needle) }))
         .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s || a.t.editorRank - b.t.editorRank)
+        .sort((a, b) => b.s - a.s || a.t.name.localeCompare(b.t.name) || a.t.slug.localeCompare(b.t.slug))
         .map((x) => x.t);
     }
   }
@@ -184,7 +189,7 @@ export function filterTools(filters: ToolFilters = {}): Tool[] {
       query
     );
   }
-  return sortTools(matched, sort === 'relevance' ? 'popularity' : sort);
+  return sortTools(matched, sort === 'relevance' ? 'editorial' : sort);
 }
 
 export function searchTools(query: string, sort: ToolSort = 'relevance'): Tool[] {

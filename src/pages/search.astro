@@ -39,6 +39,10 @@ const index = TOOLS.map((t) => ({
   tu: t.targetUsers,
   co: t.company,
   d: t.tagline,
+  ds: t.description,
+  fn: t.features,
+  it: t.integrations,
+  pn: t.pricingNote,
   st: t.status,
   v: t.verifiedAt,
   l: t.launched,
@@ -75,7 +79,7 @@ const facets = {
   ),
   sorts: [
     { value: 'relevance', label: 'Relevance' },
-    { value: 'popularity', label: 'Most popular' },
+    { value: 'editorial', label: 'Editorial order' },
     { value: 'recently-added', label: 'Recently added' },
     { value: 'name-asc', label: 'Name (A–Z)' },
     { value: 'price-asc', label: 'Free first' }
@@ -101,6 +105,7 @@ const facets = {
         type="search"
         placeholder="Try: transcription, SEO, video editing, free, API..."
         autocomplete="off"
+        aria-controls="results"
       />
       <button type="submit">Search</button>
     </form>
