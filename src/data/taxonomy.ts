@@ -16,26 +16,35 @@ export const PRICING_MODELS: Record<
     desc: 'Usable at no cost, with no paid tier required for core features.',
     order: 1
   },
+  'free-tier': { label: 'Free tier', desc: 'A no-cost tier with documented limits.', order: 2 },
+  'free-trial': { label: 'Free trial', desc: 'Temporary trial access; ongoing free use is not implied.', order: 3 },
   'freemium': {
     label: 'Freemium',
     desc: 'A usable free plan with paid tiers that unlock higher limits or features.',
-    order: 2
+    order: 4
   },
   paid: {
     label: 'Paid',
     desc: 'A paid subscription is required to use the product.',
-    order: 3
+    order: 5
   },
   'usage-based': {
     label: 'Usage-based',
     desc: 'Billed per token, request, minute, or credit rather than by seat.',
-    order: 4
+    order: 6
   },
   'open-source': {
     label: 'Open source',
     desc: 'The core product is published under an open-source licence.',
-    order: 5
-  }
+    order: 7
+  },
+  'credit-based': { label: 'Credit-based', desc: 'Usage is purchased or consumed as credits.', order: 8 },
+  'seat-based': { label: 'Seat-based', desc: 'Pricing is based on user seats.', order: 9 },
+  'one-time': { label: 'One-time purchase', desc: 'A one-time license or purchase is described.', order: 10 },
+  enterprise: { label: 'Enterprise', desc: 'Enterprise pricing is available; terms may require a quote.', order: 11 },
+  'contact-sales': { label: 'Contact sales', desc: 'Pricing requires contacting the vendor.', order: 12 },
+  unknown: { label: 'Pricing unknown', desc: 'Pricing has not been verified.', order: 13 },
+  'not-disclosed': { label: 'Pricing not disclosed', desc: 'The vendor does not publicly disclose pricing.', order: 14 }
 };
 
 export const PLATFORMS: Record<Platform, { label: string; order: number }> = {

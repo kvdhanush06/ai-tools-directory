@@ -33,7 +33,11 @@ const LaunchDateSchema = z.string().refine((value) => {
 }, 'Expected a valid YYYY-MM or YYYY-MM-DD date');
 
 export const ToolStatusSchema = z.enum(['active', 'acquired', 'renamed', 'pivoted', 'beta', 'discontinued']);
-export const PricingModelSchema = z.enum(['free', 'freemium', 'paid', 'usage-based', 'open-source']);
+export const PricingModelSchema = z.enum([
+  'free', 'free-tier', 'free-trial', 'freemium', 'paid', 'usage-based',
+  'credit-based', 'seat-based', 'one-time', 'open-source', 'enterprise', 'contact-sales',
+  'unknown', 'not-disclosed'
+]);
 export const PlatformSchema = z.enum(['web', 'ios', 'android', 'macos', 'windows', 'linux', 'api']);
 
 export const VerificationStatusSchema = z.enum([
@@ -124,6 +128,17 @@ export const GovernanceDisclosureSchema = z.strictObject({
 export const PricingTierSchema = z.strictObject({
   name: NonBlankStringSchema,
   price: NonBlankStringSchema,
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
+  billingInterval: z.enum(['month', 'year', 'one-time', 'usage', 'custom']).optional(),
+  unit: NonBlankStringSchema.optional(),
+  includedUsage: NonBlankStringSchema.optional(),
+  overagePrice: NonBlankStringSchema.optional(),
+  trialDuration: NonBlankStringSchema.optional(),
+  freeTierLimits: NonBlankStringSchema.optional(),
+  billingRequirements: TextListSchema.optional(),
+  creditCardRequired: z.boolean().optional(),
+  regionalCaveat: NonBlankStringSchema.optional(),
+  priceExpiresAt: DateStringSchema.optional(),
   period: z.enum(['month', 'year', 'one-time', 'custom']),
   highlights: TextListSchema,
   limits: z.string().optional()
@@ -144,6 +159,7 @@ const ToolRecordSchema = z.strictObject({
   pricing: PricingModelSchema,
   pricingNote: z.string(),
   pricingTiers: z.array(PricingTierSchema).min(1),
+  pricingAvailability: z.enum(['available', 'waitlist', 'beta', 'discontinued', 'unknown', 'not-disclosed']).optional(),
   freePlan: z.boolean(),
   freePlanNote: z.string(),
   trial: z.boolean(),

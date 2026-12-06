@@ -73,14 +73,23 @@ export function pricingRows(tool: Tool, today: string) {
     const priceCheck = tierField('price');
     const periodCheck = tierField('period');
     const limitCheck = tierField('limits');
-    if (![nameCheck, priceCheck, periodCheck, limitCheck].some(({ showValue }) => showValue)) return [];
+    const extraFields = ['currency', 'unit', 'includedUsage', 'overagePrice', 'trialDuration', 'freeTierLimits',
+      'billingRequirements', 'creditCardRequired', 'regionalCaveat', 'priceExpiresAt'] as const;
+    const extras = Object.fromEntries(extraFields.map((field) => [field, {
+      check: tierField(field), value: (tier as unknown as Record<string, unknown>)[field]
+    }])) as Record<(typeof extraFields)[number], { check: FieldPresentation; value: unknown }>;
+    if (Array.isArray(extras.billingRequirements.value)) extras.billingRequirements.value = (extras.billingRequirements.value as string[]).join(', ');
+    if (![nameCheck, priceCheck, periodCheck, limitCheck, ...Object.values(extras).map(({ check }) => check)]
+      .some(({ showValue }) => showValue)) return [];
     return [{
       index, nameCheck, priceCheck, periodCheck, limitCheck,
       rowCheck, rowExact,
       name: nameCheck.showValue ? tier.name : '',
       price: priceCheck.showValue ? tier.price : '',
       period: periodCheck.showValue ? tier.period : undefined,
-      limits: limitCheck.showValue ? tier.limits : undefined
+      limits: limitCheck.showValue ? tier.limits : undefined,
+      extras: Object.fromEntries(Object.entries(extras).map(([field, { check, value }]) =>
+        [field, check.showValue ? value : undefined]))
     }];
   });
 }
