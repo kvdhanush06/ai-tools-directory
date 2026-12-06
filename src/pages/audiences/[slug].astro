@@ -11,6 +11,7 @@ import {
   PRICING_MODELS
 } from '../../lib/tools';
 import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
+import { fieldPresentation } from '../../lib/tool-facts';
 
 export function getStaticPaths() {
   return publishableAudiences().map((a) => ({ params: { slug: a.slug } }));
@@ -21,6 +22,12 @@ const audience = audienceBySlug(slug as string);
 if (!audience) throw new Error('Audience not found: ' + slug);
 
 const tools = toolsForAudience(audience.slug);
+const today = new Date().toISOString().slice(0, 10);
+const visible = (tool: (typeof tools)[number], path: string) => {
+  const fact = fieldPresentation(tool, path, today);
+  return fact.showValue && !fact.stale && fact.label !== 'Disputed';
+};
+const evidenceBackedFreeCount = tools.filter((tool) => visible(tool, 'freePlan') && tool.freePlan).length;
 const canonical = `${SITE_URL}/audiences/${audience.slug}`;
 
 const byCategory = new Map<string, typeof tools>();
@@ -44,9 +51,10 @@ const faq = [
   {
     q: `What is the best AI tool for ${audience.name.toLowerCase()}?`,
     a: `It depends on which part of the job is hardest rather than on which tool is newest. ${tools
+      .filter((tool) => visible(tool, 'tagline'))
       .slice(0, 3)
       .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
-      .join('; ')}. Start with the one whose recorded limitation matters least for your specific work.`
+      .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose recorded limitation matters least for your specific work.`
   },
   {
     q: `Is AI worth it for ${audience.name.toLowerCase()}?`,
@@ -54,7 +62,7 @@ const faq = [
   },
   {
     q: `Can I start for free?`,
-    a: `${tools.filter((t) => t.freePlan).length} of the ${tools.length} tools here have a durable free plan. The limitation across this category is volume rather than capability, so the useful test is whether you hit a cap more than twice in a week.`
+    a: `${evidenceBackedFreeCount} of the ${tools.length} listed tools have current field evidence supporting a free plan. Check the linked sources and limits before relying on the plan details.`
   }
 ];
 ---
@@ -70,7 +78,7 @@ const faq = [
     <p>{audience.longDesc}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
-      <span class="badge">{tools.filter((t) => t.freePlan).length} with a free plan</span>
+      <span class="badge">{evidenceBackedFreeCount} with evidence-backed free plans</span>
       <span class="badge">Field evidence is shown per result</span>
     </div>
   </section>
@@ -87,8 +95,7 @@ const faq = [
   <section aria-labelledby="picks">
     <h2 id="picks">The tools</h2>
     <p>
-      Ordered by how widely each is adopted, which is an editorial judgement
-      rather than a traffic measurement.
+      Listed in editorial order. Product details appear only when the relevant field has current supporting evidence.
     </p>
     <div class="grid">
       {
@@ -98,11 +105,11 @@ const faq = [
               <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
               <h3>{t.name}</h3>
             </span>
-            <p>{t.tagline}</p>
+            <p>{visible(t, 'tagline') ? t.tagline : 'No current field evidence provided for this description.'}</p>
             <div class="badges">
               <span class="badge">{getCategory(t.category)?.name}</span>
-              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
-              {t.freePlan && <span class="badge">Free plan</span>}
+              <span class="badge">{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Pricing not independently verified'}</span>
+              {visible(t, 'freePlan') && <span class="badge">{t.freePlan ? 'Free plan' : 'No free plan'}</span>}
             </div>
           </a>
         ))
@@ -150,10 +157,10 @@ const faq = [
                     {getCategory(t.category)?.name}
                   </a>
                 </td>
-                <td>{PRICING_MODELS[t.pricing].label}</td>
-                <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                <td>{t.api ? 'Yes' : 'No'}</td>
-                <td>{t.features[0]}</td>
+                <td>{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
+                <td>{visible(t, 'freePlan') ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{visible(t, 'api') ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{visible(t, 'features.0') ? t.features[0] : 'Not independently verified'}</td>
               </tr>
             ))
           }

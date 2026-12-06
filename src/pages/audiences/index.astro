@@ -3,16 +3,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_URL } from '../../consts';
 import { publishableAudiences, toolsForAudience } from '../../lib/tools';
 import { collectionPage } from '../../lib/schema';
+import { fieldPresentation } from '../../lib/tool-facts';
 
 const title = 'AI tools by audience — AI Tools Directory';
 const description =
   'AI tools grouped by who they are for: students, developers, designers, marketers, researchers, startups, and more. Each page says what to do first and when not to use them.';
 const canonical = `${SITE_URL}/audiences`;
+const today = new Date().toISOString().slice(0, 10);
+const hasCurrentEvidence = (tool: ReturnType<typeof toolsForAudience>[number], path: string) => {
+  const check = fieldPresentation(tool, path, today);
+  return check.showValue && !check.stale && check.label !== 'Disputed';
+};
 
 const audiences = publishableAudiences().map((a) => ({
   audience: a,
   count: toolsForAudience(a.slug).length,
-  free: toolsForAudience(a.slug).filter((t) => t.freePlan).length
+  free: toolsForAudience(a.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
 }));
 
 /**
@@ -75,7 +81,7 @@ const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
             </div>
             <p>{audience.desc}</p>
             <div class="badges">
-              <span class="badge">{free} with a free plan</span>
+              <span class="badge">{free} with evidence-backed free plans</span>
             </div>
           </a>
         ))
@@ -95,7 +101,7 @@ const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
             </div>
             <p>{audience.desc}</p>
             <div class="badges">
-              <span class="badge">{free} with a free plan</span>
+              <span class="badge">{free} with evidence-backed free plans</span>
             </div>
           </a>
         ))

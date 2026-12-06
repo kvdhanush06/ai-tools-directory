@@ -3,16 +3,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_URL } from '../../consts';
 import { publishableUseCases, toolsForUseCase } from '../../lib/tools';
 import { collectionPage } from '../../lib/schema';
+import { fieldPresentation } from '../../lib/tool-facts';
 
 const title = 'AI tools by use case — AI Tools Directory';
 const description =
   'Find AI tools by the job rather than the category. Every use case page compares its tools on pricing, free plans, and API access.';
 const canonical = `${SITE_URL}/use-cases`;
+const today = new Date().toISOString().slice(0, 10);
+const hasCurrentEvidence = (tool: ReturnType<typeof toolsForUseCase>[number], path: string) => {
+  const check = fieldPresentation(tool, path, today);
+  return check.showValue && !check.stale && check.label !== 'Disputed';
+};
 
 const useCases = publishableUseCases().map((u) => ({
   useCase: u,
   count: toolsForUseCase(u.slug).length,
-  free: toolsForUseCase(u.slug).filter((t) => t.freePlan).length
+  free: toolsForUseCase(u.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
 }));
 
 ---
@@ -61,7 +67,7 @@ const useCases = publishableUseCases().map((u) => ({
           </div>
           <p>{useCase.desc}</p>
           <div class="badges">
-            <span class="badge">{free} with a free plan</span>
+            <span class="badge">{free} with evidence-backed free plans</span>
             <span class="badge">
               {
                 [...new Set(toolsForUseCase(useCase.slug).map((t) => t.category))].length

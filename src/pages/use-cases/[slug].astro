@@ -6,6 +6,7 @@ import { publishableUseCases, useCaseBySlug, toolsForUseCase } from '../../lib/t
 import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
 import { getCategory, PRICING_MODELS } from '../../lib/tools';
 import { GUIDE_SUMMARIES } from '../../data/guides';
+import { fieldPresentation } from '../../lib/tool-facts';
 
 export function getStaticPaths() {
   return publishableUseCases().map((u) => ({ params: { slug: u.slug } }));
@@ -16,6 +17,13 @@ const useCase = useCaseBySlug(slug as string);
 if (!useCase) throw new Error('Use case not found: ' + slug);
 
 const tools = toolsForUseCase(useCase.slug);
+const today = new Date().toISOString().slice(0, 10);
+const visible = (tool: (typeof tools)[number], path: string) => {
+  const fact = fieldPresentation(tool, path, today);
+  return fact.showValue && !fact.stale && fact.label !== 'Disputed';
+};
+const verifiedCount = (path: string, predicate: (tool: (typeof tools)[number]) => boolean) =>
+  tools.filter((tool) => visible(tool, path) && predicate(tool)).length;
 const canonical = `${SITE_URL}/use-cases/${useCase.slug}`;
 const byCategory = new Map<string, typeof tools>();
 for (const t of tools) {
@@ -35,17 +43,18 @@ const faq = [
   {
     q: `What is the best AI tool for ${useCase.shortName.toLowerCase()}?`,
     a: `It depends on which part of the job is hardest. ${tools
+      .filter((tool) => visible(tool, 'tagline'))
       .slice(0, 3)
       .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
-      .join('; ')}. Start with the one whose limitation matters least for your specific work.`
+      .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose limitation matters least for your specific work.`
   },
   {
     q: `Can ${useCase.shortName.toLowerCase()} AI tools be used for free?`,
-    a: `${tools.filter((t) => t.freePlan).length} of the ${tools.length} tools listed have a durable free plan. The catch across this category is volume rather than capability: free tiers cap usage, and the cap is usually what you hit first.`
+    a: `${verifiedCount('freePlan', (tool) => tool.freePlan)} of the ${tools.length} listed tools have current field evidence for a free plan. Check each listing's source and limits before relying on the plan details.`
   },
   {
     q: `Do I need a paid plan for ${useCase.shortName.toLowerCase()} work?`,
-    a: `Not to evaluate. The free tiers below are enough to test whether a tool fits, and paying before that is premature. The signal to upgrade is hitting a limit more than once a week, not a feature list.`
+    a: `Not necessarily. Compare current plan evidence and free-plan limits below before deciding whether a paid plan is needed for your work.`
   }
 ];
 ---
@@ -64,8 +73,8 @@ const faq = [
     <p>{useCase.longDesc}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
-      <span class="badge">{tools.filter((t) => t.freePlan).length} with a free plan</span>
-      <span class="badge">{tools.filter((t) => t.api).length} with an API</span>
+      <span class="badge">{verifiedCount('freePlan', (tool) => tool.freePlan)} with evidence-backed free plans</span>
+      <span class="badge">{verifiedCount('api', (tool) => tool.api)} with evidence-backed APIs</span>
       <span class="badge">Field evidence is shown per result</span>
     </div>
   </section>
@@ -73,8 +82,7 @@ const faq = [
   <section aria-labelledby="picks">
     <h2 id="picks">The tools</h2>
     <p>
-      Ordered by how widely each is adopted, which is an editorial judgement
-      rather than a traffic measurement.
+      Listed in editorial order. Product details appear only when the relevant field has current supporting evidence.
     </p>
     <div class="grid">
       {
@@ -84,11 +92,11 @@ const faq = [
               <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
               <h3>{t.name}</h3>
             </span>
-            <p>{t.tagline}</p>
+            <p>{visible(t, 'tagline') ? t.tagline : 'No current field evidence provided for this description.'}</p>
             <div class="badges">
               <span class="badge">{getCategory(t.category)?.name}</span>
-              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
-              {t.freePlan && <span class="badge">Free plan</span>}
+              <span class="badge">{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Pricing not independently verified'}</span>
+              {visible(t, 'freePlan') && <span class="badge">{t.freePlan ? 'Free plan' : 'No free plan'}</span>}
             </div>
           </a>
         ))
@@ -117,11 +125,11 @@ const faq = [
                 <th scope="row">
                   <a href={`/tool/${t.slug}`}>{t.name}</a>
                 </th>
-                <td>{PRICING_MODELS[t.pricing].label}</td>
-                <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                <td>{t.api ? 'Yes' : 'No'}</td>
-                <td>{t.openSource ? 'Yes' : 'No'}</td>
-                <td>{t.features[0]}</td>
+                <td>{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
+                <td>{visible(t, 'freePlan') ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{visible(t, 'api') ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{visible(t, 'openSource') ? (t.openSource ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{visible(t, 'features.0') ? t.features[0] : 'Not independently verified'}</td>
               </tr>
             ))
           }
