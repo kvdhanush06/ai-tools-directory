@@ -151,6 +151,9 @@ const ToolRecordSchema = z.strictObject({
   logo: AssetUrlSchema.optional(),
   website: HttpsUrlSchema,
   pricingUrl: HttpsUrlSchema.optional(),
+  documentationUrl: HttpsUrlSchema.optional(),
+  changelogUrl: HttpsUrlSchema.optional(),
+  apiDocsUrl: HttpsUrlSchema.optional(),
   description: NonBlankStringSchema,
   tagline: NonBlankStringSchema,
   category: SlugSchema,
@@ -231,18 +234,30 @@ export function toolFieldPathInSchema(fieldPath: string): boolean {
 }
 
 export const ToolSchema = ToolRecordSchema.superRefine((tool, context) => {
+  const fieldPaths = new Set<string>();
+  const evidenceIds = new Set<string>();
   for (const [index, claim] of (tool.fieldClaims ?? []).entries()) {
+    if (fieldPaths.has(claim.fieldPath)) {
+      context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'fieldPath'], message: 'Expected one claim per field path' });
+    }
+    fieldPaths.add(claim.fieldPath);
+
     if (!toolFieldPathExists(tool, claim.fieldPath)) {
       context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'fieldPath'], message: 'Field path does not match tool data' });
       continue;
     }
-    if (requiresClaimEvidence(claim.status)) {
-      const actual = fieldValue(tool, claim.fieldPath);
-      for (const [sourceIndex, source] of claim.evidence.entries()) {
-        if (evidenceSupportsStatus(claim.status, source) && !evidenceMatchesValue(source, actual)) {
-          context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'observedValue'],
-            message: 'Supporting observations must match the exact field value' });
-        }
+    const requiresEvidence = requiresClaimEvidence(claim.status);
+    const actual = requiresEvidence ? fieldValue(tool, claim.fieldPath) : undefined;
+    for (const [sourceIndex, source] of claim.evidence.entries()) {
+      if (evidenceIds.has(source.id)) {
+        context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'id'],
+          message: 'Expected a unique evidence ID within the tool record' });
+      }
+      evidenceIds.add(source.id);
+
+      if (requiresEvidence && evidenceSupportsStatus(claim.status, source) && !evidenceMatchesValue(source, actual)) {
+        context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'observedValue'],
+          message: 'Supporting observations must match the exact field value' });
       }
     }
   }

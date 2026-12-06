@@ -62,6 +62,14 @@ const statusCheck = verificationFor('status');
 const statusNoteCheck = verificationFor('statusNote');
 const websiteCheck = verificationFor('website');
 const pricingUrlCheck = verificationFor('pricingUrl');
+const referenceLinks = ([
+  ['documentationUrl', 'Product documentation'],
+  ['changelogUrl', 'Changelog'],
+  ['apiDocsUrl', 'API documentation']
+] as const).flatMap(([fieldPath, label]) => {
+  const url = tool[fieldPath];
+  return url ? [{ url, label, check: verificationFor(fieldPath) }] : [];
+});
 const taglineCheck = verificationFor('tagline');
 const overviewCheck = verificationFor('description');
 const previousNamesCheck = verificationFor('previousNames');
@@ -189,6 +197,20 @@ const breadcrumbs = [
     {overviewCheck.showValue && <p class="lede-paragraph">{tool.description}</p>}
     <FieldVerification check={overviewCheck} />
   </div>
+
+  {referenceLinks.length > 0 && (
+    <section class="prose" aria-labelledby="tool-references">
+      <h2 id="tool-references">Documentation and release notes</h2>
+      <ul>
+        {referenceLinks.map(({ url, label, check }) => (
+          <li>
+            {check.showValue ? <a href={url} rel="nofollow noopener" target="_blank">{label}</a> : label}
+            <FieldVerification check={check} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <div class="tool-layout">
     <div class="tool-main">
