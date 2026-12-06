@@ -8,21 +8,15 @@ export interface Crumb {
 
 const { items } = Astro.props as { items: Crumb[] };
 
-/**
- * The visible trail and the BreadcrumbList markup are generated from the
- * same array, so the structured data can never claim a hierarchy the page
- * does not render. The final crumb is the current page: it is rendered as
- * plain text with aria-current, and is deliberately excluded from the trail
- * of prior positions.
- */
+/** Shared by visible breadcrumbs and JSON-LD so both describe one trail. */
 const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...items];
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: trail.map((crumb, i) => ({
+  itemListElement: trail.map((crumb, index) => ({
     '@type': 'ListItem',
-    position: i + 1,
+    position: index + 1,
     name: crumb.label,
     ...(crumb.href ? { item: `${SITE_URL}${crumb.href}` } : {})
   }))
@@ -31,11 +25,11 @@ const jsonLd = {
 
 <nav class="breadcrumbs" aria-label="Breadcrumb">
   {
-    trail.map((crumb, i) => {
-      const isLast = i === trail.length - 1;
+    trail.map((crumb, index) => {
+      const isLast = index === trail.length - 1;
       return (
         <>
-          {i > 0 && <span aria-hidden="true">/</span>}
+          {index > 0 && <span aria-hidden="true">/</span>}
           {crumb.href && !isLast ? (
             <a href={crumb.href}>{crumb.label}</a>
           ) : (

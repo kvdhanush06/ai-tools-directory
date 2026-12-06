@@ -1,12 +1,5 @@
 /**
- * Shared sitemap helpers.
- *
- * The site is split across several sitemaps because a single file cannot
- * express which sections change at different rates, and because per-section
- * files make it obvious at a glance whether a section is being maintained.
- * Each section gets a changefreq that matches how often it actually changes:
- * tool pages carry a real lastmod from the freshness workflow, guides carry
- * their editorial review date, and the static pages barely move at all.
+ * Shared XML response and sitemap builders.
  */
 
 export const SITEMAP_CONTENT_TYPE = 'application/xml; charset=utf-8';
@@ -30,11 +23,11 @@ export function sitemapResponse(xml: string): Response {
 export function urlset(entries: SitemapEntry[]): string {
   const body = entries
     .map((entry) => {
-      const parts = [`    <loc>${entry.loc}</loc>`];
-      if (entry.lastmod) parts.push(`    <lastmod>${entry.lastmod}</lastmod>`);
-      if (entry.changefreq) parts.push(`    <changefreq>${entry.changefreq}</changefreq>`);
-      if (entry.priority) parts.push(`    <priority>${entry.priority}</priority>`);
-      return `  <url>\n${parts.join('\n')}\n  </url>`;
+      const elements = [`    <loc>${entry.loc}</loc>`];
+      if (entry.lastmod) elements.push(`    <lastmod>${entry.lastmod}</lastmod>`);
+      if (entry.changefreq) elements.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+      if (entry.priority) elements.push(`    <priority>${entry.priority}</priority>`);
+      return `  <url>\n${elements.join('\n')}\n  </url>`;
     })
     .join('\n');
 
@@ -52,9 +45,9 @@ export function sitemapIndex(
 ): string {
   const body = entries
     .map((entry) => {
-      const parts = [`    <loc>${entry.loc}</loc>`];
-      if (lastmod) parts.push(`    <lastmod>${lastmod}</lastmod>`);
-      return `  <sitemap>\n${parts.join('\n')}\n  </sitemap>`;
+      const elements = [`    <loc>${entry.loc}</loc>`];
+      if (lastmod) elements.push(`    <lastmod>${lastmod}</lastmod>`);
+      return `  <sitemap>\n${elements.join('\n')}\n  </sitemap>`;
     })
     .join('\n');
 

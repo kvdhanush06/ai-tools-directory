@@ -1,22 +1,5 @@
 ---
-/**
- * Netlify form markup.
- *
- * The site is a static build on Netlify, so contributions are handled with
- * Netlify Forms rather than a backend: the form posts to the same origin and
- * lands in the Netlify dashboard. That means no server, no database, no API
- * keys, and no third-party script.
- *
- * Two details are load-bearing and easy to get wrong:
- *
- * 1. A hidden `form-name` input must match the `name` attribute on the form.
- *    Netlify uses it to pair the submission with the form definition found at
- *    build time. Without it, submissions fail silently.
- *
- * 2. A honeypot field named `bot-field` must be present and left empty. Netlify
- *    discards any submission where it is filled, which removes most spam
- *    without a captcha.
- */
+/** Netlify matches the hidden form name at build time and drops filled honeypots. */
 export interface Props {
   /** Must be unique per form and stable across builds. */
   name: string;

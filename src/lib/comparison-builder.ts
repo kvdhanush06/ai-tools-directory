@@ -20,15 +20,15 @@ const scalarFields = [
   ['Status', 'status']
 ] as const;
 
-function cell(tool: Tool, path: string, rawValue: unknown, today: string): ComparisonCell {
-  const check = fieldPresentation(tool, path, today);
-  const value = check.sources.length > 0 && !check.stale
+function comparisonCell(tool: Tool, fieldPath: string, rawValue: unknown, today: string): ComparisonCell {
+  const verification = fieldPresentation(tool, fieldPath, today);
+  const value = verification.sources.length > 0 && !verification.stale
     ? typeof rawValue === 'boolean' ? (rawValue ? 'Yes' : 'No') : String(rawValue)
     : 'Not independently verified';
   return {
     value,
-    status: check.text,
-    sources: check.sources.map(({ sourceTitle, sourceUrl, lastCheckedAt }) => ({
+    status: verification.text,
+    sources: verification.sources.map(({ sourceTitle, sourceUrl, lastCheckedAt }) => ({
       title: sourceTitle, url: sourceUrl, checkedAt: lastCheckedAt
     }))
   };
@@ -36,9 +36,9 @@ function cell(tool: Tool, path: string, rawValue: unknown, today: string): Compa
 
 /** Build only from field-specific, non-stale evidence; legacy record dates do not verify comparison cells. */
 export function buildComparisonFacts(tools: readonly Tool[], today: string): ComparisonFact[] {
-  const facts: ComparisonFact[] = scalarFields.map(([label, path]) => ({
+  const facts: ComparisonFact[] = scalarFields.map(([label, fieldPath]) => ({
     label,
-    cells: Object.fromEntries(tools.map((tool) => [tool.slug, cell(tool, path, tool[path], today)]))
+    cells: Object.fromEntries(tools.map((tool) => [tool.slug, comparisonCell(tool, fieldPath, tool[fieldPath], today)]))
   }));
 
   facts.push({

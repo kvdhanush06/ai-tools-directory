@@ -22,25 +22,8 @@ const {
   modifiedTime
 } = Astro.props;
 
-/**
- * Open Graph and Twitter both require fully-qualified absolute image URLs.
- * Emitting the root-relative '/og.png' means crawlers cannot resolve the
- * image, so every social share of every page rendered a card with no
- * preview.
- */
 const ogImageUrl = absUrl(ogImage);
-/**
- * Page titles already carry the site name on the homepage and the guides
- * index, so prefixing unconditionally produces alt text reading "AI Tools
- * Directory - AI Tools Directory - Curated AI Tools". Only prefix when the
- * title does not already identify the site.
- */
 const ogImageAlt = title.startsWith(SITE_NAME) ? title : `${SITE_NAME} — ${title}`;
-/**
- * A canonical is omitted rather than emitted when the caller supplies none.
- * A noindex page's canonical is never consulted by a search engine, and
- * emitting a self-referential one is worse than emitting nothing.
- */
 const canonicalUrl = canonical ? absUrl(canonical) : null;
 /** Only meaningful for the bundled default; a caller-supplied image may differ. */
 const isDefaultOgImage = ogImage === DEFAULT_OG_IMAGE;

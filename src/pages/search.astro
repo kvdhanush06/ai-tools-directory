@@ -15,17 +15,17 @@ const title = 'Search — AI Tools Directory';
 const description = `Search ${TOOLS.length} AI tool listings by name, category, and evidence-backed product details. Unverified legacy facts are marked clearly.`;
 const canonical = `${SITE_URL}/search`;
 
-const cats = allCategoriesSorted();
+const categories = allCategoriesSorted();
 const counts = toolCounts();
 const today = new Date().toISOString().slice(0, 10);
-const factIsSupported = (tool: Tool, fieldPath: string): boolean => {
-  const claim = fieldVerification(tool, fieldPath, today);
-  return !claim.stale && ['verified', 'partially-verified', 'vendor-stated', 'independently-tested'].includes(claim.status);
+const hasCurrentEvidence = (tool: Tool, fieldPath: string): boolean => {
+  const verification = fieldVerification(tool, fieldPath, today);
+  return !verification.stale && ['verified', 'partially-verified', 'vendor-stated', 'independently-tested'].includes(verification.status);
 };
-const verifiedCount = (path: string, predicate: (tool: Tool) => boolean): number => TOOLS.filter((tool) => factIsSupported(tool, path) && predicate(tool)).length;
+const verifiedCount = (fieldPath: string, predicate: (tool: Tool) => boolean): number => TOOLS.filter((tool) => hasCurrentEvidence(tool, fieldPath) && predicate(tool)).length;
 const sourcesFor = (tool: Tool, fieldPath: string) => {
-  const check = fieldVerification(tool, fieldPath, today);
-  return check.stale ? [] : check.evidence.map(({ sourceUrl, sourceTitle, lastCheckedAt }) => ({
+  const verification = fieldVerification(tool, fieldPath, today);
+  return verification.stale ? [] : verification.evidence.map(({ sourceUrl, sourceTitle, lastCheckedAt }) => ({
     url: sourceUrl, title: sourceTitle, checkedAt: lastCheckedAt
   }));
 };
@@ -36,60 +36,73 @@ const sourcesFor = (tool: Tool, fieldPath: string) => {
  * hand-maintained copy of the whole dataset inside a script tag, which is
  * how search results silently drift from the tool pages.
  */
-const index = TOOLS.map((t) => ({
-  n: t.name,
-  p: (t.previousNames ?? []).filter((_, i) => factIsSupported(t, `previousNames.${i}`)),
-  s: t.slug,
-  c: t.category,
-  sc: t.subcategory,
-  pr: factIsSupported(t, 'pricing') ? t.pricing : null,
-  f: factIsSupported(t, 'freePlan') ? t.freePlan : null,
-  a: factIsSupported(t, 'api') ? t.api : null,
-  o: factIsSupported(t, 'openSource') ? t.openSource : null,
-  os: [...t.platforms.filter((_, i) => factIsSupported(t, `platforms.${i}`)), ...(factIsSupported(t, 'api') && t.api && !t.platforms.includes('api') ? ['api'] : [])],
-  uc: t.useCases.filter((_, i) => factIsSupported(t, `useCases.${i}`)),
-  tu: t.targetUsers.filter((_, i) => factIsSupported(t, `targetUsers.${i}`)),
-  d: factIsSupported(t, 'description') ? t.description : '',
-  ds: factIsSupported(t, 'description') ? t.description : '',
-  fn: t.features.filter((_, i) => factIsSupported(t, `features.${i}`)),
-  it: t.integrations.filter((_, i) => factIsSupported(t, `integrations.${i}`)),
-  pn: factIsSupported(t, 'pricingNote') ? t.pricingNote : '',
-  known: {
-    pricing: factIsSupported(t, 'pricing'),
-    free: factIsSupported(t, 'freePlan'),
-    api: factIsSupported(t, 'api'),
-    openSource: factIsSupported(t, 'openSource')
+const searchIndex = TOOLS.map((tool) => ({
+  name: tool.name,
+  previousNames: (tool.previousNames ?? []).filter((_, index) => hasCurrentEvidence(tool, `previousNames.${index}`)),
+  slug: tool.slug,
+  category: tool.category,
+  subcategory: tool.subcategory,
+  pricing: hasCurrentEvidence(tool, 'pricing') ? tool.pricing : null,
+  freePlan: hasCurrentEvidence(tool, 'freePlan') ? tool.freePlan : null,
+  api: hasCurrentEvidence(tool, 'api') ? tool.api : null,
+  openSource: hasCurrentEvidence(tool, 'openSource') ? tool.openSource : null,
+  platforms: [
+    ...tool.platforms.filter((_, index) => hasCurrentEvidence(tool, `platforms.${index}`)),
+    ...(hasCurrentEvidence(tool, 'api') && tool.api && !tool.platforms.includes('api') ? ['api'] : [])
+  ],
+  useCases: tool.useCases.filter((_, index) => hasCurrentEvidence(tool, `useCases.${index}`)),
+  targetUsers: tool.targetUsers.filter((_, index) => hasCurrentEvidence(tool, `targetUsers.${index}`)),
+  description: hasCurrentEvidence(tool, 'description') ? tool.description : '',
+  displayDescription: hasCurrentEvidence(tool, 'description') ? tool.description : '',
+  features: tool.features.filter((_, index) => hasCurrentEvidence(tool, `features.${index}`)),
+  integrations: tool.integrations.filter((_, index) => hasCurrentEvidence(tool, `integrations.${index}`)),
+  pricingNote: hasCurrentEvidence(tool, 'pricingNote') ? tool.pricingNote : '',
+  verified: {
+    pricing: hasCurrentEvidence(tool, 'pricing'),
+    freePlan: hasCurrentEvidence(tool, 'freePlan'),
+    api: hasCurrentEvidence(tool, 'api'),
+    openSource: hasCurrentEvidence(tool, 'openSource')
   },
   evidence: {
-    pricing: sourcesFor(t, 'pricing'),
-    free: sourcesFor(t, 'freePlan'),
-    api: sourcesFor(t, 'api'),
-    description: sourcesFor(t, 'tagline')
+    pricing: sourcesFor(tool, 'pricing'),
+    freePlan: sourcesFor(tool, 'freePlan'),
+    api: sourcesFor(tool, 'api'),
+    description: sourcesFor(tool, 'tagline')
   },
-  st: t.status,
-  r: t.editorRank
+  status: tool.status,
+  editorRank: tool.editorRank
 }));
 
 const facets = {
-  categories: cats.map((c) => ({
-    value: c.slug,
-    label: c.name,
-    count: toolsByCategory(c.slug).length
+  categories: categories.map((category) => ({
+    value: category.slug,
+    label: category.name,
+    count: toolsByCategory(category.slug).length
   })),
   pricing: [
-    { value: 'free', label: 'Free', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'free').length },
-    { value: 'freemium', label: 'Freemium', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'freemium').length },
-    { value: 'paid', label: 'Paid', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'paid').length },
-    { value: 'usage-based', label: 'Usage-based', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'usage-based').length },
-    { value: 'open-source', label: 'Open source', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'open-source').length }
+    { value: 'free', label: 'Free', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'free').length },
+    { value: 'freemium', label: 'Freemium', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'freemium').length },
+    { value: 'paid', label: 'Paid', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'paid').length },
+    { value: 'usage-based', label: 'Usage-based', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'usage-based').length },
+    { value: 'open-source', label: 'Open source', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'open-source').length }
   ],
   platforms: [
-    ...['web', 'ios', 'android', 'macos', 'windows', 'linux', 'api'].map((platform) => ({ value: platform, label: platform === 'ios' ? 'iOS' : platform === 'macos' ? 'macOS' : platform === 'api' ? 'API' : platform[0].toUpperCase() + platform.slice(1), count: TOOLS.filter((t) => (platform === 'api' && factIsSupported(t, 'api') && t.api) || t.platforms.some((value, i) => value === platform && factIsSupported(t, `platforms.${i}`))).length }))
+    ...['web', 'ios', 'android', 'macos', 'windows', 'linux', 'api'].map((platform) => {
+      const label = platform === 'ios' ? 'iOS'
+        : platform === 'macos' ? 'macOS'
+          : platform === 'api' ? 'API'
+            : platform[0].toUpperCase() + platform.slice(1);
+      const count = TOOLS.filter((tool) =>
+        (platform === 'api' && hasCurrentEvidence(tool, 'api') && tool.api)
+        || tool.platforms.some((value, index) => value === platform && hasCurrentEvidence(tool, `platforms.${index}`))
+      ).length;
+      return { value: platform, label, count };
+    })
   ],
   useCases: Object.fromEntries(
-    USE_CASES.map((u) => [
-      u.slug,
-      { label: u.shortName, count: TOOLS.filter((t) => t.useCases.some((value, i) => value === u.slug && factIsSupported(t, `useCases.${i}`))).length }
+    USE_CASES.map((useCase) => [
+      useCase.slug,
+      { label: useCase.shortName, count: TOOLS.filter((tool) => tool.useCases.some((value, index) => value === useCase.slug && hasCurrentEvidence(tool, `useCases.${index}`))).length }
     ])
   ),
   sorts: [
@@ -151,13 +164,13 @@ const facets = {
         <h2>Availability</h2>
         <ul>
           <li>
-            <label><input type="checkbox" id="f-free" disabled={verifiedCount('freePlan', (t) => t.freePlan) === 0} /> Has a free plan (evidence-backed listings)</label>
+            <label><input type="checkbox" id="f-free" disabled={verifiedCount('freePlan', (tool) => tool.freePlan) === 0} /> Has a free plan (evidence-backed listings)</label>
           </li>
           <li>
-            <label><input type="checkbox" id="f-api" disabled={verifiedCount('api', (t) => t.api) === 0} /> Has an API (evidence-backed listings)</label>
+            <label><input type="checkbox" id="f-api" disabled={verifiedCount('api', (tool) => tool.api) === 0} /> Has an API (evidence-backed listings)</label>
           </li>
           <li>
-            <label><input type="checkbox" id="f-oss" disabled={verifiedCount('openSource', (t) => t.openSource) === 0} /> Open source (evidence-backed listings)</label>
+            <label><input type="checkbox" id="f-oss" disabled={verifiedCount('openSource', (tool) => tool.openSource) === 0} /> Open source (evidence-backed listings)</label>
           </li>
         </ul>
       </div>
@@ -185,14 +198,14 @@ const facets = {
   <section class="prose" aria-labelledby="fallback-heading">
     <h2 id="fallback-heading">Browse the directory without searching</h2>
     <p>
-      {counts.total} tools are listed across {cats.length} categories. If search
+      {counts.total} tools are listed across {categories.length} categories. If search
       above is not working, these are the same tools.
     </p>
     <ul>
       {
-        cats.map((c) => (
+        categories.map((category) => (
           <li>
-            <a href={`/category/${c.slug}`}>{c.name}</a> — {toolsByCategory(c.slug).length}{' '}
+            <a href={`/category/${category.slug}`}>{category.name}</a> — {toolsByCategory(category.slug).length}{' '}
             tools
           </li>
         ))
@@ -204,7 +217,7 @@ const facets = {
     </p>
   </section>
 
-  <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+  <script type="application/json" id="search-index" set:html={JSON.stringify(searchIndex)} />
   <script type="application/json" id="search-facets" set:html={JSON.stringify(facets)} />
 
   <script>
