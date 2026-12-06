@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { SITE_URL } from '../consts';
 import { TOOLS, getCategory, toolsForCategoryPage, PRICING_MODELS, formatMonthYear } from '../lib/tools';
+import { fieldPresentation } from '../lib/tool-facts';
 
 const title = 'All AI Tools — AI Tools Directory';
 const description = `Browse ${TOOLS.length} AI tools with category, pricing, free plan, API availability, and last-verified dates. Filter by what you actually need.`;
@@ -20,6 +21,7 @@ const freeCount = TOOLS.filter((t) => t.freePlan).length;
 const apiCount = TOOLS.filter((t) => t.api).length;
 const verifiedDates = TOOLS.map((t) => t.verifiedAt).sort();
 const oldestVerified = verifiedDates[0];
+const today = new Date().toISOString().slice(0, 10);
 ---
 
 <BaseLayout
@@ -75,21 +77,26 @@ const oldestVerified = verifiedDates[0];
               </tr>
             </thead>
             <tbody>
-              {tools.map((t) => (
+              {tools.map((t) => {
+                const pricing = fieldPresentation(t, 'pricing', today);
+                const freePlan = fieldPresentation(t, 'freePlan', today);
+                const api = fieldPresentation(t, 'api', today);
+                const tagline = fieldPresentation(t, 'tagline', today);
+                return (
                 <tr>
                   <th scope="row">
                     <a href={`/tool/${t.slug}`}>{t.name}</a>
                     {t.status !== 'active' && <span class="status-tag">{t.status}</span>}
                   </th>
-                  <td>{PRICING_MODELS[t.pricing].label}</td>
-                  <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                  <td>{t.api ? 'Yes' : 'No'}</td>
+                  <td>{pricing.showValue ? PRICING_MODELS[t.pricing].label : 'Pricing not verified'}</td>
+                  <td>{freePlan.showValue ? (t.freePlan ? 'Yes' : 'No') : 'Unknown'}</td>
+                  <td>{api.showValue ? (t.api ? 'Yes' : 'No') : 'Unknown'}</td>
                   <td>
-                    <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
+                    <span>Field evidence pending</span>
                   </td>
-                  <td>{t.tagline}</td>
+                  <td>{tagline.showValue ? t.tagline : 'Description not independently verified'}</td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         </div>

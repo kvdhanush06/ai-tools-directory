@@ -275,19 +275,19 @@ const breadcrumbs = [
                       {tier.limits && <span class="tier-limits">{tier.limits}</span>}
                       <FieldVerification check={tier.limitCheck} />
                     </>}
-                    {tier.extras.unit && <span class="tier-limits">Unit: {tier.extras.unit}</span>}
-                    {tier.extras.includedUsage && <span class="tier-limits">Included: {tier.extras.includedUsage}</span>}
-                    {tier.extras.freeTierLimits && <span class="tier-limits">Free tier limits: {tier.extras.freeTierLimits}</span>}
-                    {tier.extras.trialDuration && <span class="tier-limits">Trial: {tier.extras.trialDuration}</span>}
-                    {tier.extras.overagePrice && <span class="tier-limits">Overage: {tier.extras.overagePrice}</span>}
-                    {tier.extras.billingRequirements && <span class="tier-limits">Billing: {tier.extras.billingRequirements}</span>}
-                    {tier.extras.creditCardRequired !== undefined && <span class="tier-limits">Credit card required: {tier.extras.creditCardRequired ? 'Yes' : 'No'}</span>}
-                    {tier.extras.regionalCaveat && <span class="tier-limits">{tier.extras.regionalCaveat}</span>}
-                    {tier.extras.priceExpiresAt && <span class="tier-limits">Advertised through {tier.extras.priceExpiresAt}</span>}
+                    {tier.extras.unit && <><span class="tier-limits">Unit: {tier.extras.unit}</span><FieldVerification check={tier.extraChecks.unit} /></>}
+                    {tier.extras.includedUsage && <><span class="tier-limits">Included: {tier.extras.includedUsage}</span><FieldVerification check={tier.extraChecks.includedUsage} /></>}
+                    {tier.extras.freeTierLimits && <><span class="tier-limits">Free tier limits: {tier.extras.freeTierLimits}</span><FieldVerification check={tier.extraChecks.freeTierLimits} /></>}
+                    {tier.extras.trialDuration && <><span class="tier-limits">Trial: {tier.extras.trialDuration}</span><FieldVerification check={tier.extraChecks.trialDuration} /></>}
+                    {tier.extras.overagePrice && <><span class="tier-limits">Overage: {tier.extras.overagePrice}</span><FieldVerification check={tier.extraChecks.overagePrice} /></>}
+                    {tier.extras.billingRequirements && <><span class="tier-limits">Billing: {tier.extras.billingRequirements}</span><FieldVerification check={tier.extraChecks.billingRequirements} /></>}
+                    {tier.extras.creditCardRequired !== undefined && <><span class="tier-limits">Credit card required: {tier.extras.creditCardRequired ? 'Yes' : 'No'}</span><FieldVerification check={tier.extraChecks.creditCardRequired} /></>}
+                    {tier.extras.regionalCaveat && <><span class="tier-limits">{tier.extras.regionalCaveat}</span><FieldVerification check={tier.extraChecks.regionalCaveat} /></>}
+                    {tier.extras.priceExpiresAt && <><span class="tier-limits">Advertised through {tier.extras.priceExpiresAt}</span><FieldVerification check={tier.extraChecks.priceExpiresAt} /></>}
                   </th>
                   <td>
                     {tier.price}
-                    {tier.extras.currency && <span class="per">{tier.extras.currency}</span>}
+                    {tier.extras.currency && <><span class="per">{tier.extras.currency}</span><FieldVerification check={tier.extraChecks.currency} /></>}
                     <FieldVerification check={tier.priceCheck} />
                     {tier.period && tier.period !== 'custom' && <span class="per">
                       {tier.period === 'one-time' ? 'One-time' : `Per ${tier.period}`}
