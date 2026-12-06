@@ -4,8 +4,6 @@ dist/
 .netlify/
 .vercel/
 .output/
-test-results/
-playwright-report/
 
 .env
 .env.*
