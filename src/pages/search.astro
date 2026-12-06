@@ -6,17 +6,29 @@ import {
   allCategoriesSorted,
   toolsByCategory,
   toolCounts,
-  formatMonthYear,
   USE_CASES
 } from '../lib/tools';
+import { fieldVerification } from '../lib/evidence';
+import type { Tool } from '../data/types';
 
 const title = 'Search — AI Tools Directory';
-const description = `Search and filter ${TOOLS.length} AI tools by keyword, category, pricing model, free plan, API availability, platform, use case, and open-source licence.`;
+const description = `Search ${TOOLS.length} AI tool listings by name, category, and evidence-backed product details. Unverified legacy facts are marked clearly.`;
 const canonical = `${SITE_URL}/search`;
 
 const cats = allCategoriesSorted();
 const counts = toolCounts();
-const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
+const today = new Date().toISOString().slice(0, 10);
+const factIsSupported = (tool: Tool, fieldPath: string): boolean => {
+  const claim = fieldVerification(tool, fieldPath, today);
+  return !claim.stale && ['verified', 'partially-verified', 'vendor-stated', 'independently-tested'].includes(claim.status);
+};
+const verifiedCount = (path: string, predicate: (tool: Tool) => boolean): number => TOOLS.filter((tool) => factIsSupported(tool, path) && predicate(tool)).length;
+const evidenceLinks = (tool: Tool): Array<{ url: string; title: string }> => [...new Map((tool.fieldClaims ?? [])
+  .flatMap((claim) => {
+    const verification = fieldVerification(tool, claim.fieldPath, today);
+    return verification.stale ? [] : verification.evidence;
+  })
+  .map((source) => [source.sourceUrl, { url: source.sourceUrl, title: source.sourceTitle }])).values()];
 
 /**
  * The client-side index is generated from the data layer at build time
@@ -26,23 +38,29 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
  */
 const index = TOOLS.map((t) => ({
   n: t.name,
-  p: t.previousNames ?? [],
+  p: (t.previousNames ?? []).filter((_, i) => factIsSupported(t, `previousNames.${i}`)),
   s: t.slug,
   c: t.category,
   sc: t.subcategory,
-  pr: t.pricing,
-  f: t.freePlan,
-  a: t.api,
-  o: t.openSource,
-  os: t.platforms,
-  uc: t.useCases,
-  tu: t.targetUsers,
-  co: t.company,
-  d: t.tagline,
-  ds: t.description,
-  fn: t.features,
-  it: t.integrations,
-  pn: t.pricingNote,
+  pr: factIsSupported(t, 'pricing') ? t.pricing : null,
+  f: factIsSupported(t, 'freePlan') ? t.freePlan : null,
+  a: factIsSupported(t, 'api') ? t.api : null,
+  o: factIsSupported(t, 'openSource') ? t.openSource : null,
+  os: [...t.platforms.filter((_, i) => factIsSupported(t, `platforms.${i}`)), ...(factIsSupported(t, 'api') && t.api && !t.platforms.includes('api') ? ['api'] : [])],
+  uc: t.useCases.filter((_, i) => factIsSupported(t, `useCases.${i}`)),
+  tu: t.targetUsers.filter((_, i) => factIsSupported(t, `targetUsers.${i}`)),
+  d: factIsSupported(t, 'tagline') ? t.tagline : '',
+  ds: factIsSupported(t, 'description') ? t.description : '',
+  fn: t.features.filter((_, i) => factIsSupported(t, `features.${i}`)),
+  it: t.integrations.filter((_, i) => factIsSupported(t, `integrations.${i}`)),
+  pn: factIsSupported(t, 'pricingNote') ? t.pricingNote : '',
+  known: {
+    pricing: factIsSupported(t, 'pricing'),
+    free: factIsSupported(t, 'freePlan'),
+    api: factIsSupported(t, 'api'),
+    openSource: factIsSupported(t, 'openSource')
+  },
+  evidence: evidenceLinks(t),
   st: t.status,
   v: t.verifiedAt,
   l: t.launched,
@@ -56,25 +74,19 @@ const facets = {
     count: toolsByCategory(c.slug).length
   })),
   pricing: [
-    { value: 'free', label: 'Free', count: TOOLS.filter((t) => t.pricing === 'free').length },
-    { value: 'freemium', label: 'Freemium', count: TOOLS.filter((t) => t.pricing === 'freemium').length },
-    { value: 'paid', label: 'Paid', count: TOOLS.filter((t) => t.pricing === 'paid').length },
-    { value: 'usage-based', label: 'Usage-based', count: TOOLS.filter((t) => t.pricing === 'usage-based').length },
-    { value: 'open-source', label: 'Open source', count: TOOLS.filter((t) => t.pricing === 'open-source').length }
+    { value: 'free', label: 'Free', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'free').length },
+    { value: 'freemium', label: 'Freemium', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'freemium').length },
+    { value: 'paid', label: 'Paid', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'paid').length },
+    { value: 'usage-based', label: 'Usage-based', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'usage-based').length },
+    { value: 'open-source', label: 'Open source', count: TOOLS.filter((t) => factIsSupported(t, 'pricing') && t.pricing === 'open-source').length }
   ],
   platforms: [
-    { value: 'web', label: 'Web', count: TOOLS.filter((t) => t.platforms.includes('web')).length },
-    { value: 'api', label: 'API', count: TOOLS.filter((t) => t.api).length },
-    { value: 'ios', label: 'iOS', count: TOOLS.filter((t) => t.platforms.includes('ios')).length },
-    { value: 'android', label: 'Android', count: TOOLS.filter((t) => t.platforms.includes('android')).length },
-    { value: 'macos', label: 'macOS', count: TOOLS.filter((t) => t.platforms.includes('macos')).length },
-    { value: 'windows', label: 'Windows', count: TOOLS.filter((t) => t.platforms.includes('windows')).length },
-    { value: 'linux', label: 'Linux', count: TOOLS.filter((t) => t.platforms.includes('linux')).length }
+    ...['web', 'ios', 'android', 'macos', 'windows', 'linux', 'api'].map((platform) => ({ value: platform, label: platform === 'ios' ? 'iOS' : platform === 'macos' ? 'macOS' : platform === 'api' ? 'API' : platform[0].toUpperCase() + platform.slice(1), count: TOOLS.filter((t) => (platform === 'api' && factIsSupported(t, 'api') && t.api) || t.platforms.some((value, i) => value === platform && factIsSupported(t, `platforms.${i}`))).length }))
   ],
   useCases: Object.fromEntries(
     USE_CASES.map((u) => [
       u.slug,
-      { label: u.shortName, count: TOOLS.filter((t) => t.useCases.includes(u.slug)).length }
+      { label: u.shortName, count: TOOLS.filter((t) => t.useCases.some((value, i) => value === u.slug && factIsSupported(t, `useCases.${i}`))).length }
     ])
   ),
   sorts: [
@@ -103,7 +115,7 @@ const facets = {
         id="q"
         name="q"
         type="search"
-        placeholder="Try: transcription, SEO, video editing, free, API..."
+        placeholder="Try a tool name, feature, or category..."
         autocomplete="off"
         aria-controls="results"
       />
@@ -111,10 +123,7 @@ const facets = {
     </form>
     <div class="badges">
       <span class="badge" id="result-count" aria-live="polite">{counts.total} tools</span>
-      <span class="badge">{counts.free} with a free plan</span>
-      <span class="badge">{counts.api} with an API</span>
-      <span class="badge">{counts.openSource} open source</span>
-      <span class="badge">Reviewed {formatMonthYear(oldestVerified)}</span>
+      <span class="badge">Legacy facts without field evidence are marked “Not verified”</span>
     </div>
   </section>
 
@@ -140,13 +149,13 @@ const facets = {
         <h2>Availability</h2>
         <ul>
           <li>
-            <label><input type="checkbox" id="f-free" /> Has a free plan</label>
+            <label><input type="checkbox" id="f-free" disabled={verifiedCount('freePlan', (t) => t.freePlan) === 0} /> Has a free plan (evidence-backed listings)</label>
           </li>
           <li>
-            <label><input type="checkbox" id="f-api" /> Has an API</label>
+            <label><input type="checkbox" id="f-api" disabled={verifiedCount('api', (t) => t.api) === 0} /> Has an API (evidence-backed listings)</label>
           </li>
           <li>
-            <label><input type="checkbox" id="f-oss" /> Open source</label>
+            <label><input type="checkbox" id="f-oss" disabled={verifiedCount('openSource', (t) => t.openSource) === 0} /> Open source (evidence-backed listings)</label>
           </li>
         </ul>
       </div>

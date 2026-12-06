@@ -7,12 +7,24 @@
  * and syntax-checked by the editor.
  */
 
-const indexEl = document.getElementById('search-index');
-const facetsEl = document.getElementById('search-facets');
-const resultsEl = document.getElementById('results');
-const countEl = document.getElementById('result-count');
-const queryEl = document.getElementById('q');
-const formEl = document.getElementById('search-form');
+export function isKnownFact(tool, key) {
+  const field = key === 'free' ? 'f' : key === 'api' ? 'a' : key === 'openSource' ? 'o' : 'pr';
+  return Boolean(tool?.known?.[key]) && tool[field] !== null && tool[field] !== undefined;
+}
+
+export function factLabel(tool, key) {
+  if (!isKnownFact(tool, key)) return 'Not verified';
+  const value = tool[key === 'free' ? 'f' : key === 'api' ? 'a' : key === 'openSource' ? 'o' : 'pr'];
+  if (key === 'pricing') return value;
+  return value ? 'Yes' : 'No';
+}
+
+const indexEl = typeof document === 'undefined' ? null : document.getElementById('search-index');
+const facetsEl = typeof document === 'undefined' ? null : document.getElementById('search-facets');
+const resultsEl = typeof document === 'undefined' ? null : document.getElementById('results');
+const countEl = typeof document === 'undefined' ? null : document.getElementById('result-count');
+const queryEl = typeof document === 'undefined' ? null : document.getElementById('q');
+const formEl = typeof document === 'undefined' ? null : document.getElementById('search-form');
 
 if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
   const index = JSON.parse(indexEl.textContent);
@@ -49,8 +61,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
       catNames[t.c] || '',
       t.c,
       t.sc.replace(/-/g, ' '),
-      t.co,
-      t.pr,
+      t.known.pricing ? t.pr : '',
       t.uc.join(' '),
       t.tu.join(' '),
       t.os.join(' ')
@@ -77,12 +88,12 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
 
   function matches(t) {
     if (state.category.size && !state.category.has(t.c)) return false;
-    if (state.pricing.size && !state.pricing.has(t.pr)) return false;
+    if (state.pricing.size && (!isKnownFact(t, 'pricing') || !state.pricing.has(t.pr))) return false;
     if (state.platform.size && !state.platform.some((p) => t.os.includes(p))) return false;
     if (state.useCase.size && !state.useCase.some((u) => t.uc.includes(u))) return false;
-    if (state.free && !t.f) return false;
-    if (state.api && !t.a) return false;
-    if (state.oss && !t.o) return false;
+    if (state.free && (!isKnownFact(t, 'free') || !t.f)) return false;
+    if (state.api && (!isKnownFact(t, 'api') || !t.a)) return false;
+    if (state.oss && (!isKnownFact(t, 'openSource') || !t.o)) return false;
     return true;
   }
 
@@ -168,7 +179,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
               <th scope="col">Pricing</th>
               <th scope="col">Free</th>
               <th scope="col">API</th>
-              <th scope="col">Verified</th>
+              <th scope="col">Evidence</th>
               <th scope="col">What it does</th>
             </tr>
           </thead>
@@ -182,11 +193,11 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
                       : ''
                   }</th>
                   <td><a href="/category/${esc(t.c)}">${esc(catNames[t.c] || t.c)}</a></td>
-                  <td>${esc(t.pr)}</td>
-                  <td>${t.f ? 'Yes' : 'No'}</td>
-                  <td>${t.a ? 'Yes' : 'No'}</td>
-                  <td><time datetime="${esc(t.v)}">${esc(t.v)}</time></td>
-                  <td>${esc(t.d)}</td>
+                  <td>${esc(factLabel(t, 'pricing'))}</td>
+                  <td>${esc(factLabel(t, 'free'))}</td>
+                  <td>${esc(factLabel(t, 'api'))}</td>
+                  <td>${t.evidence?.length ? t.evidence.slice(0, 3).map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>`).join('<br>') : 'No field evidence provided'}</td>
+                  <td>${esc(t.d || 'No field evidence provided')}</td>
                 </tr>`
               )
               .join('')}
@@ -203,7 +214,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
           (i) =>
             `<li><label><input type="checkbox" data-group="${group}" value="${esc(
               i.value
-            )}"> ${esc(i.label)} <span class="muted">(${i.count})</span></label></li>`
+            )}" ${i.count === 0 ? 'disabled' : ''}> ${esc(i.label)} <span class="muted">(${i.count})</span></label></li>`
         )
         .join('');
     };
