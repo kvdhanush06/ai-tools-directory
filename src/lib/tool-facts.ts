@@ -45,6 +45,13 @@ export function fieldPresentation(tool: Tool, fieldPath: string, today: string):
   return presentClaim(fieldVerification(tool, fieldPath, today));
 }
 
+export function interoperabilityPresentation(tool: Tool, today: string) {
+  return (tool.interoperability ?? []).map((claim, index) => ({
+    ...claim,
+    check: fieldPresentation(tool, `interoperability.${index}`, today)
+  })).filter(({ check }) => check.showValue && check.sources.length > 0);
+}
+
 function hasExactClaim(tool: Tool, fieldPath: string): boolean {
   return tool.fieldClaims?.some((claim) => claim.fieldPath === fieldPath) ?? false;
 }

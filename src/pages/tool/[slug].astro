@@ -5,7 +5,7 @@ import ToolLogo from '../../components/ToolLogo.astro';
 import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
 import { toolSoftwareApplicationPresentation, faqPage, itemListOfTools } from '../../lib/schema';
-import { fieldPresentation, governancePresentation, listItemPresentation, pricingRows, toolFaq } from '../../lib/tool-facts';
+import { fieldPresentation, governancePresentation, interoperabilityPresentation, listItemPresentation, pricingRows, toolFaq } from '../../lib/tool-facts';
 import { comparisonsForTool } from '../../data/comparisons';
 import { alternativesForTool } from '../../data/alternatives';
 import {
@@ -83,10 +83,7 @@ const features = listItemPresentation(tool, 'features', today).filter(({ value, 
 const pros = listItemPresentation(tool, 'pros', today).filter(({ value, exact }) => value || exact);
 const limitations = listItemPresentation(tool, 'limitations', today).filter(({ value, exact }) => value || exact);
 const integrations = listItemPresentation(tool, 'integrations', today).filter(({ value, exact }) => value || exact);
-const interoperabilityItems = (tool.interoperability ?? []).map((claim, index) => ({
-  ...claim,
-  check: fieldPresentation(tool, `interoperability.${index}`, today)
-})).filter(({ check }) => check.showValue);
+const interoperabilityItems = interoperabilityPresentation(tool, today);
 const screenshots = listItemPresentation(tool, 'screenshots', today).filter(({ value, exact }) => value || exact);
 const previousNames = listItemPresentation(tool, 'previousNames', today).filter(({ value, exact }) => value || exact);
 const audienceItems = listItemPresentation(tool, 'targetUsers', today).filter(({ value, exact }) => value || exact);
