@@ -72,16 +72,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Do I need a paid coding assistant?',
-        a: 'Not to start. The free tiers on GitHub Copilot and Windsurf are both enough to evaluate whether an assistant fits your editor and language. The honest test is whether it survives a week of real work, not whether a demo impressed you. Buy when you hit a limit more than once a week.'
+        question: 'Do I need a paid coding assistant?',
+        answer: 'Not to start. The free tiers on GitHub Copilot and Windsurf are both enough to evaluate whether an assistant fits your editor and language. The honest test is whether it survives a week of real work, not whether a demo impressed you. Buy when you hit a limit more than once a week.'
       },
       {
-        q: 'Is a general chat assistant good enough for coding?',
-        a: 'For three things, yes: reasoning about a design before implementing it, explaining code you have inherited, and writing tests. For producing the code itself, an in-editor assistant is faster because it already has the context.'
+        question: 'Is a general chat assistant good enough for coding?',
+        answer: 'For three things, yes: reasoning about a design before implementing it, explaining code you have inherited, and writing tests. For producing the code itself, an in-editor assistant is faster because it already has the context.'
       },
       {
-        q: 'What about sending proprietary code to a hosted assistant?',
-        a: 'It is a real consideration. Enterprise tiers offer contractual guarantees about training on your data, and some assistants offer a privacy mode. For code that cannot leave your infrastructure, a local model is the only answer, and it is a genuine trade-off against capability rather than a free upgrade.'
+        question: 'What about sending proprietary code to a hosted assistant?',
+        answer: 'It is a real consideration. Enterprise tiers offer contractual guarantees about training on your data, and some assistants offer a privacy mode. For code that cannot leave your infrastructure, a local model is the only answer, and it is a genuine trade-off against capability rather than a free upgrade.'
       }
     ]
   },
@@ -165,16 +165,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will using AI get me expelled?',
-        a: 'Usually not, and the risk is not what students assume. Detection tools are unreliable, and institutions that care generally address the behaviour through the module tutor rather than through detection. The real risk is that you submit work you do not understand and fail the follow-up examination, which is a far more common outcome than any disciplinary process.'
+        question: 'Will using AI get me expelled?',
+        answer: 'Usually not, and the risk is not what students assume. Detection tools are unreliable, and institutions that care generally address the behaviour through the module tutor rather than through detection. The real risk is that you submit work you do not understand and fail the follow-up examination, which is a far more common outcome than any disciplinary process.'
       },
       {
-        q: 'Which AI tool is best for research?',
-        a: 'The one that cites its sources, so you can check them. That points to an answer engine rather than a general assistant. A general assistant will produce a confident, well-written paragraph that is quietly wrong, and that is the more dangerous failure mode for a student.'
+        question: 'Which AI tool is best for research?',
+        answer: 'The one that cites its sources, so you can check them. That points to an answer engine rather than a general assistant. A general assistant will produce a confident, well-written paragraph that is quietly wrong, and that is the more dangerous failure mode for a student.'
       },
       {
-        q: 'Can I use AI to learn a language?',
-        a: 'Yes, and it is one of the better uses, provided you are checking its output rather than accepting it. Ask for corrections, ask why a construction is idiomatic, and be suspicious of fluency you do not yet possess.'
+        question: 'Can I use AI to learn a language?',
+        answer: 'Yes, and it is one of the better uses, provided you are checking its output rather than accepting it. Ask for corrections, ask why a construction is idiomatic, and be suspicious of fluency you do not yet possess.'
       }
     ]
   },
@@ -245,16 +245,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will Google penalise AI-written content?',
-        a: 'Not for being AI-written. The official position is that they care about content being people-first and useful, regardless of how it was produced. The practical risk is different: a low-quality page written at scale is bad for the brand whether or not a model drafted it, and thin scaled content tends to get filtered out for lack of value rather than method.'
+        question: 'Will Google penalise AI-written content?',
+        answer: 'Not for being AI-written. The official position is that they care about content being people-first and useful, regardless of how it was produced. The practical risk is different: a low-quality page written at scale is bad for the brand whether or not a model drafted it, and thin scaled content tends to get filtered out for lack of value rather than method.'
       },
       {
-        q: 'Is a dedicated copywriting tool worth it over a general assistant?',
-        a: 'Only when brand voice is your bottleneck. If you can write a style guide and paste it into a general assistant, the dedicated tool is saving you effort you may not need. If output keeps coming back sounding generic despite a style guide, the dedicated tool is the fix, because it holds brand context as a structured input rather than hoping it lands.'
+        question: 'Is a dedicated copywriting tool worth it over a general assistant?',
+        answer: 'Only when brand voice is your bottleneck. If you can write a style guide and paste it into a general assistant, the dedicated tool is saving you effort you may not need. If output keeps coming back sounding generic despite a style guide, the dedicated tool is the fix, because it holds brand context as a structured input rather than hoping it lands.'
       },
       {
-        q: 'How do I stop my team publishing unedited AI text?',
-        a: 'Process, not tooling. Require a named human to be accountable for anything published, and make the review step visible. Teams that skip review do so because it is invisible work; the ones that do not, review.'
+        question: 'How do I stop my team publishing unedited AI text?',
+        answer: 'Process, not tooling. Require a named human to be accountable for anything published, and make the review step visible. Teams that skip review do so because it is invisible work; the ones that do not, review.'
       }
     ]
   },
@@ -320,16 +320,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is CapCut really free?',
-        a: 'The core editor is, including auto-captions and background removal, which is unusual in this category. Some assets and effects are watermarked without payment, and CapCut is published by ByteDance, so if data jurisdiction matters to you, read the current terms rather than assuming.'
+        question: 'Is CapCut really free?',
+        answer: 'The core editor is, including auto-captions and background removal, which is unusual in this category. Some assets and effects are watermarked without payment, and CapCut is published by ByteDance, so if data jurisdiction matters to you, read the current terms rather than assuming.'
       },
       {
-        q: 'Is transcript-based editing better than a timeline?',
-        a: 'For spoken content, yes, substantially. For anything visual, no — you still need a timeline. Most editors end up using both, cutting the dialogue in the transcript and assembling the pieces on a timeline.'
+        question: 'Is transcript-based editing better than a timeline?',
+        answer: 'For spoken content, yes, substantially. For anything visual, no — you still need a timeline. Most editors end up using both, cutting the dialogue in the transcript and assembling the pieces on a timeline.'
       },
       {
-        q: 'How accurate are automatic captions?',
-        a: 'Good on clean audio with one speaker, and poor with crosstalk, accents, and background noise. Always review before publishing, particularly for names and technical terms, which is where the errors concentrate.'
+        question: 'How accurate are automatic captions?',
+        answer: 'Good on clean audio with one speaker, and poor with crosstalk, accents, and background noise. Always review before publishing, particularly for names and technical terms, which is where the errors concentrate.'
       }
     ]
   },
@@ -403,16 +403,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will these free tiers still exist next year?',
-        a: 'Probably, and it is worth assuming they get more restricted rather than less — the economics of free inference are not improving for vendors. If your workflow depends on a free tier, keep the option of paying for it in mind rather than building a dependency you cannot afford.'
+        question: 'Will these free tiers still exist next year?',
+        answer: 'Probably, and it is worth assuming they get more restricted rather than less — the economics of free inference are not improving for vendors. If your workflow depends on a free tier, keep the option of paying for it in mind rather than building a dependency you cannot afford.'
       },
       {
-        q: 'Are free tiers the same models as paid?',
-        a: 'For the major assistants, usually the same or nearly the same models with lower caps. For some products the free tier routes to a smaller model, so test the output quality on work you care about before assuming equivalence.'
+        question: 'Are free tiers the same models as paid?',
+        answer: 'For the major assistants, usually the same or nearly the same models with lower caps. For some products the free tier routes to a smaller model, so test the output quality on work you care about before assuming equivalence.'
       },
       {
-        q: 'Is there a free AI tool that is actually as good as a paid one?',
-        a: 'For a great deal of work, yes. The free tiers of the major assistants are usable without payment and have improved steadily. The gap opens when you need volume, an API, or contractual guarantees about your data — those are the three things worth paying for.'
+        question: 'Is there a free AI tool that is actually as good as a paid one?',
+        answer: 'For a great deal of work, yes. The free tiers of the major assistants are usable without payment and have improved steadily. The gap opens when you need volume, an API, or contractual guarantees about your data — those are the three things worth paying for.'
       }
     ]
   },
@@ -482,16 +482,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Can I use AI for a literature review?',
-        a: 'For orientation, yes. For a review you are submitting, treat the output as a map rather than a source: use it to find what has been written, then read the primary literature. Publishing a review assembled without reading the sources is both academically weak and increasingly detectable.'
+        question: 'Can I use AI for a literature review?',
+        answer: 'For orientation, yes. For a review you are submitting, treat the output as a map rather than a source: use it to find what has been written, then read the primary literature. Publishing a review assembled without reading the sources is both academically weak and increasingly detectable.'
       },
       {
-        q: 'Which tool is best for a systematic review?',
-        a: 'None of them, on their own. A systematic review needs reproducible inclusion criteria and a defensible search strategy, which is a database and a protocol rather than a language model. A tool can help you execute the search; it cannot define the method for you.'
+        question: 'Which tool is best for a systematic review?',
+        answer: 'None of them, on their own. A systematic review needs reproducible inclusion criteria and a defensible search strategy, which is a database and a protocol rather than a language model. A tool can help you execute the search; it cannot define the method for you.'
       },
       {
-        q: 'How do I check whether a citation is real?',
-        a: 'Open it. This sounds obvious and is the step people skip most often, particularly for citations that look plausible. A fabricated citation in a generated bibliography is common, and the model will often produce a real-looking author list attached to a paper that does not exist.'
+        question: 'How do I check whether a citation is real?',
+        answer: 'Open it. This sounds obvious and is the step people skip most often, particularly for citations that look plausible. A fabricated citation in a generated bibliography is common, and the model will often produce a real-looking author list attached to a paper that does not exist.'
       }
     ]
   },
@@ -556,16 +556,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Does AI content hurt rankings?',
-        a: 'Being AI-written is not itself a penalty. Scaled thin content is a problem because it has no value for a reader, regardless of who or what drafted it. The useful question is whether the page would exist if you had not used AI, and if the answer is no, that is the problem.'
+        question: 'Does AI content hurt rankings?',
+        answer: 'Being AI-written is not itself a penalty. Scaled thin content is a problem because it has no value for a reader, regardless of who or what drafted it. The useful question is whether the page would exist if you had not used AI, and if the answer is no, that is the problem.'
       },
       {
-        q: 'Is a free SEO tool enough?',
-        a: 'For a small site, yes. Both Ahrefs and Semrush have free tiers tied to a Search Console account, and those are sufficient to understand where your traffic comes from. Paid tiers earn their cost when you are actively trying to displace a competitor.'
+        question: 'Is a free SEO tool enough?',
+        answer: 'For a small site, yes. Both Ahrefs and Semrush have free tiers tied to a Search Console account, and those are sufficient to understand where your traffic comes from. Paid tiers earn their cost when you are actively trying to displace a competitor.'
       },
       {
-        q: 'How accurate are keyword volume estimates?',
-        a: 'They are modelled estimates, not measurements, and they are most reliable for high-volume head terms and least reliable in the long tail. Treat the numbers as an ordering rather than a forecast, which is how they are useful.'
+        question: 'How accurate are keyword volume estimates?',
+        answer: 'They are modelled estimates, not measurements, and they are most reliable for high-volume head terms and least reliable in the long tail. Treat the numbers as an ordering rather than a forecast, which is how they are useful.'
       }
     ]
   },
@@ -641,16 +641,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Are AI-generated presentations bad?',
-        a: 'The output is a starting point, and the problem is that starting points get presented as finished work. A generated deck that has been rewritten by a person who owns the argument is fine. A generated deck that has been lightly edited is worse than no deck, because it looks credible while saying nothing.'
+        question: 'Are AI-generated presentations bad?',
+        answer: 'The output is a starting point, and the problem is that starting points get presented as finished work. A generated deck that has been rewritten by a person who owns the argument is fine. A generated deck that has been lightly edited is worse than no deck, because it looks credible while saying nothing.'
       },
       {
-        q: 'Should I use one for an investor or client meeting?',
-        a: 'Use one to draft the structure, then rewrite the content yourself. In those settings the audience is judging your thinking, and a generic argument is a worse signal than an imperfect one.'
+        question: 'Should I use one for an investor or client meeting?',
+        answer: 'Use one to draft the structure, then rewrite the content yourself. In those settings the audience is judging your thinking, and a generic argument is a worse signal than an imperfect one.'
       },
       {
-        q: 'Do presentation generators work offline?',
-        a: 'The generation itself is a cloud service, so no. Some products now cache layouts locally, but the model call is not something you can run on a laptop.'
+        question: 'Do presentation generators work offline?',
+        answer: 'The generation itself is a cloud service, so no. Some products now cache layouts locally, but the model call is not something you can run on a laptop.'
       }
     ]
   },
@@ -715,16 +715,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Are meeting summaries worth it?',
-        a: 'Only if they follow a structure you control and only if someone reads them. The default summary format is generic enough to be useless. Configure it to extract the decisions and the owners, and the same tool becomes worth paying for.'
+        question: 'Are meeting summaries worth it?',
+        answer: 'Only if they follow a structure you control and only if someone reads them. The default summary format is generic enough to be useless. Configure it to extract the decisions and the owners, and the same tool becomes worth paying for.'
       },
       {
-        q: 'Do I need consent to record a meeting?',
-        a: 'In many jurisdictions, yes, and the requirements vary. Treat explicit announcement at the start of the call as the minimum, keep a written policy, and check the law that applies where you are rather than assuming the vendor has covered it.'
+        question: 'Do I need consent to record a meeting?',
+        answer: 'In many jurisdictions, yes, and the requirements vary. Treat explicit announcement at the start of the call as the minimum, keep a written policy, and check the law that applies where you are rather than assuming the vendor has covered it.'
       },
       {
-        q: 'Is Otter the same as Otter.ai?',
-        a: 'It is the same product, rebranded from Otter.ai to Otter. The old domain still works, but the current name is Otter.'
+        question: 'Is Otter the same as Otter.ai?',
+        answer: 'It is the same product, rebranded from Otter.ai to Otter. The old domain still works, but the current name is Otter.'
       }
     ]
   },
@@ -791,16 +791,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will AI replace designers?',
-        a: 'It has replaced part of the production work — resizing, first-pass variations, background removal — which is real. The parts that remain are the ones requiring a decision: what the product should be, which trade-off to accept, why this direction over that one. That is a smaller, higher-value job than the one it was.'
+        question: 'Will AI replace designers?',
+        answer: 'It has replaced part of the production work — resizing, first-pass variations, background removal — which is real. The parts that remain are the ones requiring a decision: what the product should be, which trade-off to accept, why this direction over that one. That is a smaller, higher-value job than the one it was.'
       },
       {
-        q: 'Is generated imagery usable commercially?',
-        a: 'Usually, and it depends on the plan you bought rather than the tool. Free tiers frequently restrict commercial use, and the terms change. Read the licence for the tier you are on rather than assuming the tool is fine because the images are good.'
+        question: 'Is generated imagery usable commercially?',
+        answer: 'Usually, and it depends on the plan you bought rather than the tool. Free tiers frequently restrict commercial use, and the terms change. Read the licence for the tier you are on rather than assuming the tool is fine because the images are good.'
       },
       {
-        q: 'Should I learn one of these tools?',
-        a: 'Learn the one nearest your actual work — Canva if you produce marketing assets, Figma if you work in product, Midjourney if you need imagery. Learning all of them is a worse use of time than getting better at the problem you are being paid to solve.'
+        question: 'Should I learn one of these tools?',
+        answer: 'Learn the one nearest your actual work — Canva if you produce marketing assets, Figma if you work in product, Midjourney if you need imagery. Learning all of them is a worse use of time than getting better at the problem you are being paid to solve.'
       }
     ]
   },
@@ -875,16 +875,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Should creators disclose AI use?',
-        a: 'For generated imagery or voice, disclosure is often both a legal requirement and an audience expectation, and check the platform rules. For using AI to edit your own footage or tighten your own script, disclosure is generally not expected. The line is between assistance and substitution.'
+        question: 'Should creators disclose AI use?',
+        answer: 'For generated imagery or voice, disclosure is often both a legal requirement and an audience expectation, and check the platform rules. For using AI to edit your own footage or tighten your own script, disclosure is generally not expected. The line is between assistance and substitution.'
       },
       {
-        q: 'Is auto-captioning accurate enough to publish?',
-        a: 'For accessibility, far better than no captions. For accuracy, review it — errors concentrate on names and technical terms, which is exactly where captions matter most to a deaf viewer.'
+        question: 'Is auto-captioning accurate enough to publish?',
+        answer: 'For accessibility, far better than no captions. For accuracy, review it — errors concentrate on names and technical terms, which is exactly where captions matter most to a deaf viewer.'
       },
       {
-        q: 'What is the best free tool for a new creator?',
-        a: 'CapCut, without qualification. The core editor is genuinely free including captions and background removal, and auto-reframe removes the most tedious part of going from one format to several.'
+        question: 'What is the best free tool for a new creator?',
+        answer: 'CapCut, without qualification. The core editor is genuinely free including captions and background removal, and auto-reframe removes the most tedious part of going from one format to several.'
       }
     ]
   },
@@ -950,16 +950,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will AI replace support agents?',
-        a: 'It removes the mechanical work — routing, lookups, first drafts, summarising history — which is a large share of queue volume and a small share of what makes a good agent good. Teams get smaller, the remaining work is harder, and the job becomes more about the cases that actually need judgement.'
+        question: 'Will AI replace support agents?',
+        answer: 'It removes the mechanical work — routing, lookups, first drafts, summarising history — which is a large share of queue volume and a small share of what makes a good agent good. Teams get smaller, the remaining work is harder, and the job becomes more about the cases that actually need judgement.'
       },
       {
-        q: 'What deflection rate is good?',
-        a: 'Any specific number is marketing. Measure yours before rollout, measure it at thirty and ninety days, and treat a rise in re-contacts as the counterweight. A number that improves while re-contacts also improve is real; one that improves while re-contacts rise is not.'
+        question: 'What deflection rate is good?',
+        answer: 'Any specific number is marketing. Measure yours before rollout, measure it at thirty and ninety days, and treat a rise in re-contacts as the counterweight. A number that improves while re-contacts also improve is real; one that improves while re-contacts rise is not.'
       },
       {
-        q: 'What about hallucinated answers to customers?',
-        a: 'It is the main risk, and it is a function of your documentation quality rather than the model. Constrain the system to answer only from your own sources, and have a defined escalation path for anything it cannot source.'
+        question: 'What about hallucinated answers to customers?',
+        answer: 'It is the main risk, and it is a function of your documentation quality rather than the model. Constrain the system to answer only from your own sources, and have a defined escalation path for anything it cannot source.'
       }
     ]
   },
@@ -1045,16 +1045,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Can AI prioritise our backlog?',
-        a: 'It can generate a ranking from whatever inputs you give it, and the ranking will be no better than the inputs. Value scoring, effort estimation, and strategic fit are judgements about your situation. Use AI to assemble the evidence, and make the call yourself.'
+        question: 'Can AI prioritise our backlog?',
+        answer: 'It can generate a ranking from whatever inputs you give it, and the ranking will be no better than the inputs. Value scoring, effort estimation, and strategic fit are judgements about your situation. Use AI to assemble the evidence, and make the call yourself.'
       },
       {
-        q: 'How do I stop AI inventing user quotes?',
-        a: 'Never let it write the quote. Have it point to the note where something was said, and transcribe from the recording. Fabricated user quotes in a research document are a serious credibility problem once someone checks.'
+        question: 'How do I stop AI inventing user quotes?',
+        answer: 'Never let it write the quote. Have it point to the note where something was said, and transcribe from the recording. Fabricated user quotes in a research document are a serious credibility problem once someone checks.'
       },
       {
-        q: 'Is a spec-writing tool worth it?',
-        a: 'Marginally, and only once your specs are consistent enough for a generator to imitate them. Generating a first draft of a well-structured template saves an hour; generating a first draft of a spec with a poor structure produces something that needs more work than starting again.'
+        question: 'Is a spec-writing tool worth it?',
+        answer: 'Marginally, and only once your specs are consistent enough for a generator to imitate them. Generating a first draft of a well-structured template saves an hour; generating a first draft of a spec with a poor structure produces something that needs more work than starting again.'
       }
     ]
   },
@@ -1128,16 +1128,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'How many AI tools should a ten-person startup have?',
-        a: 'Fewer than you think. One general assistant, one automation tool, and one specialist for the actual bottleneck. Beyond that the cost of deciding which tool owns which process exceeds the time it saves.'
+        question: 'How many AI tools should a ten-person startup have?',
+        answer: 'Fewer than you think. One general assistant, one automation tool, and one specialist for the actual bottleneck. Beyond that the cost of deciding which tool owns which process exceeds the time it saves.'
       },
       {
-        q: 'Is it worth automating before we know the process?',
-        a: 'No. Run the process manually until it is boring and predictable, then automate it. Automating an unclear process makes the confusion look systematic, which is worse than the original problem.'
+        question: 'Is it worth automating before we know the process?',
+        answer: 'No. Run the process manually until it is boring and predictable, then automate it. Automating an unclear process makes the confusion look systematic, which is worse than the original problem.'
       },
       {
-        q: 'Should we self-host a model to save money?',
-        a: 'Rarely at small scale. The compute cost plus the operational responsibility usually exceeds the API bill, and the capability gap against a frontier model is real. Self-hosting becomes rational when inference volume is high and the data cannot leave your infrastructure.'
+        question: 'Should we self-host a model to save money?',
+        answer: 'Rarely at small scale. The compute cost plus the operational responsibility usually exceeds the API bill, and the capability gap against a frontier model is real. Self-hosting becomes rational when inference volume is high and the data cannot leave your infrastructure.'
       }
     ]
   },
@@ -1207,16 +1207,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is AI worth it for a two-person business?',
-        a: 'For the writing and the research, yes, immediately. For workflow automation, less so at that size: the setup cost exceeds the saving until there are more handoffs than you can hold in your head. Start with the general assistant.'
+        question: 'Is AI worth it for a two-person business?',
+        answer: 'For the writing and the research, yes, immediately. For workflow automation, less so at that size: the setup cost exceeds the saving until there are more handoffs than you can hold in your head. Start with the general assistant.'
       },
       {
-        q: 'Will using AI with customer data cause a problem?',
-        a: 'It can, and the risk depends on the tier. Consumer terms generally permit some use of prompts for improvement, so avoid pasting customer records into them. For a business that cannot risk that, use a tier with contractual guarantees or keep sensitive work out of these tools entirely.'
+        question: 'Will using AI with customer data cause a problem?',
+        answer: 'It can, and the risk depends on the tier. Consumer terms generally permit some use of prompts for improvement, so avoid pasting customer records into them. For a business that cannot risk that, use a tier with contractual guarantees or keep sensitive work out of these tools entirely.'
       },
       {
-        q: 'What should I automate first?',
-        a: 'The handoffs between systems you already pay for. They are invisible work, they are pure glue, and an error there is a delay rather than a decision made wrongly. It is also the easiest automation to verify, because you can see both sides of it.'
+        question: 'What should I automate first?',
+        answer: 'The handoffs between systems you already pay for. They are invisible work, they are pure glue, and an error there is a delay rather than a decision made wrongly. It is also the easiest automation to verify, because you can see both sides of it.'
       }
     ]
   },
@@ -1277,16 +1277,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will people know it was written by AI?',
-        a: 'Often, and the giveaway is not vocabulary but register — uniformly polished, slightly too agreeable, and the same length regardless of how much you actually have to say. Specificity and brevity are what disguise it.'
+        question: 'Will people know it was written by AI?',
+        answer: 'Often, and the giveaway is not vocabulary but register — uniformly polished, slightly too agreeable, and the same length regardless of how much you actually have to say. Specificity and brevity are what disguise it.'
       },
       {
-        q: 'Is a dedicated email tool better than a general assistant?',
-        a: 'For drafting, no. A general assistant has more context to work with. A dedicated tool wins on the mechanical pass and on triage, which is a different job.'
+        question: 'Is a dedicated email tool better than a general assistant?',
+        answer: 'For drafting, no. A general assistant has more context to work with. A dedicated tool wins on the mechanical pass and on triage, which is a different job.'
       },
       {
-        q: 'Should I use AI for cold outreach?',
-        a: 'Technically yes, and it will damage the domain. Volume outreach with generated copy is the pattern that gets a sending reputation destroyed, and the copy is not the part that fixes it.'
+        question: 'Should I use AI for cold outreach?',
+        answer: 'Technically yes, and it will damage the domain. Volume outreach with generated copy is the pattern that gets a sending reputation destroyed, and the copy is not the part that fixes it.'
       }
     ]
   },
@@ -1351,16 +1351,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is Notion AI worth the extra cost?',
-        a: 'Only if your team already lives in Notion and the workspace is maintained. If you have to adopt a platform to get the feature, the migration cost exceeds the benefit for most teams. If you are already there and the wiki is healthy, it is genuinely useful.'
+        question: 'Is Notion AI worth the extra cost?',
+        answer: 'Only if your team already lives in Notion and the workspace is maintained. If you have to adopt a platform to get the feature, the migration cost exceeds the benefit for most teams. If you are already there and the wiki is healthy, it is genuinely useful.'
       },
       {
-        q: 'How do I stop it giving outdated answers?',
-        a: 'You cannot fully, because the model will use whatever it finds. Archive stale pages, put dates on time-sensitive content, and add a review cadence. The alternative is a tool that confidently repeats last year’s decision, which is worse than no answer.'
+        question: 'How do I stop it giving outdated answers?',
+        answer: 'You cannot fully, because the model will use whatever it finds. Archive stale pages, put dates on time-sensitive content, and add a review cadence. The alternative is a tool that confidently repeats last year’s decision, which is worse than no answer.'
       },
       {
-        q: 'Can it write my documentation for me?',
-        a: 'It can draft pages, and that is one of the better uses. What it cannot do is decide what deserves documenting, which is the part that makes documentation worth having.'
+        question: 'Can it write my documentation for me?',
+        answer: 'It can draft pages, and that is one of the better uses. What it cannot do is decide what deserves documenting, which is the part that makes documentation worth having.'
       }
     ]
   },
@@ -1423,16 +1423,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Will recruiters know AI wrote my resume?',
-        a: 'They cannot reliably tell, but they can recognise the register. Uniformly polished, entirely abstract, and the same structure as everyone else’s is now a known pattern, and it reads as low effort rather than as AI.'
+        question: 'Will recruiters know AI wrote my resume?',
+        answer: 'They cannot reliably tell, but they can recognise the register. Uniformly polished, entirely abstract, and the same structure as everyone else’s is now a known pattern, and it reads as low effort rather than as AI.'
       },
       {
-        q: 'Is it dishonest to use AI on a resume?',
-        a: 'Using it to structure and to check your own writing is no more dishonest than using spellcheck. Having it write the content you then submit as your own is a different thing, and it is also the version that does not work.'
+        question: 'Is it dishonest to use AI on a resume?',
+        answer: 'Using it to structure and to check your own writing is no more dishonest than using spellcheck. Having it write the content you then submit as your own is a different thing, and it is also the version that does not work.'
       },
       {
-        q: 'Should every application be different?',
-        a: 'The framing can be the same document, reordered and re-emphasised. A genuinely different resume for every posting is not achievable and produces something inconsistent. Change what leads and what gets cut, not everything.'
+        question: 'Should every application be different?',
+        answer: 'The framing can be the same document, reordered and re-emphasised. A genuinely different resume for every posting is not achievable and produces something inconsistent. Change what leads and what gets cut, not everything.'
       }
     ]
   },
@@ -1501,16 +1501,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Can AI realistically interview me?',
-        a: 'It is a good simulation of the easy questions and a poor simulation of the hard ones. A human interviewer follows up on what you said, and the value of the session comes from being made to think. It is a reasonable rehearsal and not a substitute for a real conversation.'
+        question: 'Can AI realistically interview me?',
+        answer: 'It is a good simulation of the easy questions and a poor simulation of the hard ones. A human interviewer follows up on what you said, and the value of the session comes from being made to think. It is a reasonable rehearsal and not a substitute for a real conversation.'
       },
       {
-        q: 'Is it cheating to use AI to prepare?',
-        a: 'Preparation with AI is preparation, and everyone in a competitive market is doing it. What does not work is memorising generated answers, because the interview tests the thing generated answers bypass.'
+        question: 'Is it cheating to use AI to prepare?',
+        answer: 'Preparation with AI is preparation, and everyone in a competitive market is doing it. What does not work is memorising generated answers, because the interview tests the thing generated answers bypass.'
       },
       {
-        q: 'How long should I prepare?',
-        a: 'Spread over a fortnight rather than the night before, and spend more time on the log of questions you failed than on any topic. The failure log is a better predictor than a syllabus.'
+        question: 'How long should I prepare?',
+        answer: 'Spread over a fortnight rather than the night before, and spend more time on the log of questions you failed than on any topic. The failure log is a better predictor than a syllabus.'
       }
     ]
   },
@@ -1577,16 +1577,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is using AI to learn better or worse than a textbook?',
-        a: 'Worse for acquiring facts, better for acquiring intuition. A textbook gives you the same explanation every time and cannot respond to the specific thing you did not follow. An AI tool can, if you use it in a way that forces the interaction rather than skipping to the answer.'
+        question: 'Is using AI to learn better or worse than a textbook?',
+        answer: 'Worse for acquiring facts, better for acquiring intuition. A textbook gives you the same explanation every time and cannot respond to the specific thing you did not follow. An AI tool can, if you use it in a way that forces the interaction rather than skipping to the answer.'
       },
       {
-        q: 'How do I stop using it as a crutch?',
-        a: 'Commit to an answer before you ask, every time. If you cannot attempt a problem without looking, the crutch is already in use, and the fix is procedural rather than motivational.'
+        question: 'How do I stop using it as a crutch?',
+        answer: 'Commit to an answer before you ask, every time. If you cannot attempt a problem without looking, the crutch is already in use, and the fix is procedural rather than motivational.'
       },
       {
-        q: 'Does using AI hurt my memory?',
-        a: 'It can, in the way any answer source does, and the effect depends entirely on whether you attempted retrieval first. Attempting-then-checking strengthens memory; checking-first replaces it.'
+        question: 'Does using AI hurt my memory?',
+        answer: 'It can, in the way any answer source does, and the effect depends entirely on whether you attempted retrieval first. Attempting-then-checking strengthens memory; checking-first replaces it.'
       }
     ]
   },
@@ -1670,16 +1670,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Should I write the first draft myself?',
-        a: 'It depends on the length and the stakes. For anything you will be publicly associated with, yes — write the argument, and let the model produce the structure and the connective tissue. For routine internal documents, drafting first is faster than briefing well.'
+        question: 'Should I write the first draft myself?',
+        answer: 'It depends on the length and the stakes. For anything you will be publicly associated with, yes — write the argument, and let the model produce the structure and the connective tissue. For routine internal documents, drafting first is faster than briefing well.'
       },
       {
-        q: 'How do I stop the output sounding like every other AI page?',
-        a: 'Feed examples rather than adjectives. Three samples of your own writing convey voice that "professional but friendly" cannot, and asking for less — shorter sentences, one idea per paragraph, no rhetorical questions — does more than asking for more.'
+        question: 'How do I stop the output sounding like every other AI page?',
+        answer: 'Feed examples rather than adjectives. Three samples of your own writing convey voice that "professional but friendly" cannot, and asking for less — shorter sentences, one idea per paragraph, no rhetorical questions — does more than asking for more.'
       },
       {
-        q: 'Is there a risk of being over-reliant on this?',
-        a: 'Yes, and it is concentrated in stages 2 and 3, where the work feels easiest. The mitigation is stage 1: if you write the argument before you touch a tool, you retain the part of writing that is actually yours.'
+        question: 'Is there a risk of being over-reliant on this?',
+        answer: 'Yes, and it is concentrated in stages 2 and 3, where the work feels easiest. The mitigation is stage 1: if you write the argument before you touch a tool, you retain the part of writing that is actually yours.'
       }
     ]
   },
@@ -1763,16 +1763,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Does AI-generated code get me fired?',
-        a: 'The risk is not authorship, it is competence. Codebases now contain large quantities of code nobody fully understands, and the incidents come from that. The teams that are fine are the ones that made review a real gate rather than a formality, and that insist on understanding what they commit.'
+        question: 'Does AI-generated code get me fired?',
+        answer: 'The risk is not authorship, it is competence. Codebases now contain large quantities of code nobody fully understands, and the incidents come from that. The teams that are fine are the ones that made review a real gate rather than a formality, and that insist on understanding what they commit.'
       },
       {
-        q: 'Should I use one assistant or several?',
-        a: 'One. Two completion assistants means you can no longer tell which is helping, both are slower, and the second gets quietly abandoned. Adopting a second tool is the sign the first one was not solving the right problem.'
+        question: 'Should I use one assistant or several?',
+        answer: 'One. Two completion assistants means you can no longer tell which is helping, both are slower, and the second gets quietly abandoned. Adopting a second tool is the sign the first one was not solving the right problem.'
       },
       {
-        q: 'Is it worth it for a small team?',
-        a: 'More than for a large one, because the time saving goes to the constraint you actually have. For a small team, boilerplate removal and test generation are worth it; architecture decisions are still not, because the cost of being wrong is borne by everyone.'
+        question: 'Is it worth it for a small team?',
+        answer: 'More than for a large one, because the time saving goes to the constraint you actually have. For a small team, boilerplate removal and test generation are worth it; architecture decisions are still not, because the cost of being wrong is borne by everyone.'
       }
     ]
   },
@@ -1848,16 +1848,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Is it acceptable to use AI in academic research?',
-        a: 'It depends entirely on your institution and the specific work, and the honest answer is that using it to produce analysis you did not perform is usually not acceptable, while using it to retrieve and organise sources you then read usually is. Check the policy, and do not assume either way.'
+        question: 'Is it acceptable to use AI in academic research?',
+        answer: 'It depends entirely on your institution and the specific work, and the honest answer is that using it to produce analysis you did not perform is usually not acceptable, while using it to retrieve and organise sources you then read usually is. Check the policy, and do not assume either way.'
       },
       {
-        q: 'How do I check a citation quickly?',
-        a: 'Open it, and look for the claim being supported rather than the topic matching. Topic match is what a model produces when it has fabricated a source; a real source on the same topic will contain the specific claim, in context, in a way you can find in under a minute.'
+        question: 'How do I check a citation quickly?',
+        answer: 'Open it, and look for the claim being supported rather than the topic matching. Topic match is what a model produces when it has fabricated a source; a real source on the same topic will contain the specific claim, in context, in a way you can find in under a minute.'
       },
       {
-        q: 'Can I use a general assistant instead of an answer engine?',
-        a: 'For the synthesis stage, yes. For retrieval, an answer engine is better because citation is the point. If you use a general assistant with browsing, check its sources with the same suspicion — citation is a mode rather than the design there, so it is easier to leave switched off by accident.'
+        question: 'Can I use a general assistant instead of an answer engine?',
+        answer: 'For the synthesis stage, yes. For retrieval, an answer engine is better because citation is the point. If you use a general assistant with browsing, check its sources with the same suspicion — citation is a mode rather than the design there, so it is easier to leave switched off by accident.'
       }
     ]
   },
@@ -1933,16 +1933,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'Do I need consent to record a meeting?',
-        a: 'In many jurisdictions yes, and the requirements vary. Treat explicit announcement at the start of the call as the minimum, keep a written policy, and check the law that applies where you are rather than assuming the vendor has covered it for you.'
+        question: 'Do I need consent to record a meeting?',
+        answer: 'In many jurisdictions yes, and the requirements vary. Treat explicit announcement at the start of the call as the minimum, keep a written policy, and check the law that applies where you are rather than assuming the vendor has covered it for you.'
       },
       {
-        q: 'Is a bot in the meeting a good idea?',
-        a: 'It removes the note-taker from the call, which is the real benefit, because the person taking notes is not listening. Pair it with the announcement habit, and decide in advance which meetings are recorded rather than recording everything and regretting it.'
+        question: 'Is a bot in the meeting a good idea?',
+        answer: 'It removes the note-taker from the call, which is the real benefit, because the person taking notes is not listening. Pair it with the announcement habit, and decide in advance which meetings are recorded rather than recording everything and regretting it.'
       },
       {
-        q: 'What about client meetings?',
-        a: 'Get agreement before the meeting rather than at the start of it, and consider whether a client would object to a transcript being retained. Some will, and it is much easier to arrange an alternative than to delete a recording after the fact.'
+        question: 'What about client meetings?',
+        answer: 'Get agreement before the meeting rather than at the start of it, and consider whether a client would object to a transcript being retained. Some will, and it is much easier to arrange an alternative than to delete a recording after the fact.'
       }
     ]
   },
@@ -2015,16 +2015,16 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: 'How many AI tools should I actually pay for?',
-        a: 'One general assistant plus at most one specialist for a specific recurring bottleneck. Beyond that you are maintaining tools rather than using them, and the marginal tool is usually solving a problem you could describe more precisely.'
+        question: 'How many AI tools should I actually pay for?',
+        answer: 'One general assistant plus at most one specialist for a specific recurring bottleneck. Beyond that you are maintaining tools rather than using them, and the marginal tool is usually solving a problem you could describe more precisely.'
       },
       {
-        q: 'Is a general assistant going to be replaced by specialists?',
-        a: 'No, and the two are doing different jobs. General assistants are the interface for varied work; specialists are the tool for one repeated task done well. The overlap is narrow, and it is in the middle where a general assistant is adequate and a specialist is overkill.'
+        question: 'Is a general assistant going to be replaced by specialists?',
+        answer: 'No, and the two are doing different jobs. General assistants are the interface for varied work; specialists are the tool for one repeated task done well. The overlap is narrow, and it is in the middle where a general assistant is adequate and a specialist is overkill.'
       },
       {
-        q: 'How do I find the right specialist?',
-        a: 'Identify the specific step in your work where you are currently working around a limitation — that step is the search term. Category roundups will not find it; describing your actual workflow will.'
+        question: 'How do I find the right specialist?',
+        answer: 'Identify the specific step in your work where you are currently working around a limitation — that step is the search term. Category roundups will not find it; describing your actual workflow will.'
       }
     ]
   }

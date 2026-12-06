@@ -43,16 +43,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Is anything actually better than ChatGPT?',
-        a: 'For general work, no, and the answer changes monthly. Each of these leads on a specific dimension: Claude on long documents, Gemini on Google integration and very large multimodal context, Perplexity on cited research, and the open-weight options on control. Choosing among them is choosing which dimension matters to you.'
+        question: 'Is anything actually better than ChatGPT?',
+        answer: 'For general work, no, and the answer changes monthly. Each of these leads on a specific dimension: Claude on long documents, Gemini on Google integration and very large multimodal context, Perplexity on cited research, and the open-weight options on control. Choosing among them is choosing which dimension matters to you.'
       },
       {
-        q: 'Are free alternatives actually free?',
-        a: 'The free tiers on this list are durable rather than time-boxed, which is unusual. The catch is limits: free tiers across this category cap message volume or search count, and the cap is what you will hit first.'
+        question: 'Are free alternatives actually free?',
+        answer: 'The free tiers on this list are durable rather than time-boxed, which is unusual. The catch is limits: free tiers across this category cap message volume or search count, and the cap is what you will hit first.'
       },
       {
-        q: 'Can I use an open model without any technical skill?',
-        a: 'Not without some. Running an open model means choosing hardware or a host, and accepting responsibility for updates. If you want a chat interface without infrastructure decisions, that is a different category of tool.'
+        question: 'Can I use an open model without any technical skill?',
+        answer: 'Not without some. Running an open model means choosing hardware or a host, and accepting responsibility for updates. If you want a chat interface without infrastructure decisions, that is a different category of tool.'
       }
     ]
   },
@@ -102,16 +102,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Do I need a paid coding assistant?',
-        a: 'Not to start. The free tiers on GitHub Copilot and Windsurf are both sufficient to evaluate whether an assistant fits your editor and language, and the honest test is whether it survives a week of real work, not a demo.'
+        question: 'Do I need a paid coding assistant?',
+        answer: 'Not to start. The free tiers on GitHub Copilot and Windsurf are both sufficient to evaluate whether an assistant fits your editor and language, and the honest test is whether it survives a week of real work, not a demo.'
       },
       {
-        q: 'Is a general assistant ever the right tool for coding?',
-        a: 'Yes, for three things: reasoning about a design before implementing it, explaining code you have inherited, and writing the tests. For producing the code itself, an in-editor assistant is faster.'
+        question: 'Is a general assistant ever the right tool for coding?',
+        answer: 'Yes, for three things: reasoning about a design before implementing it, explaining code you have inherited, and writing the tests. For producing the code itself, an in-editor assistant is faster.'
       },
       {
-        q: 'What about local models for code?',
-        a: 'Viable, and improving, but a small local model will not match a hosted frontier model on multi-file reasoning. The advantage is that nothing leaves your machine, which for some codebases is the entire point.'
+        question: 'What about local models for code?',
+        answer: 'Viable, and improving, but a small local model will not match a hosted frontier model on multi-file reasoning. The advantage is that nothing leaves your machine, which for some codebases is the entire point.'
       }
     ]
   },
@@ -156,16 +156,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Are free alternatives really free, or just less capable?',
-        a: 'Less limited in volume, not in capability. The free tiers of the major assistants generally expose the same or nearly the same models as the paid tiers, with lower message caps. You are trading throughput for cost.'
+        question: 'Are free alternatives really free, or just less capable?',
+        answer: 'Less limited in volume, not in capability. The free tiers of the major assistants generally expose the same or nearly the same models as the paid tiers, with lower message caps. You are trading throughput for cost.'
       },
       {
-        q: 'Will a free tier still exist in a year?',
-        a: 'Probably, and it is worth assuming it will get more restricted rather than less. If your workflow depends on a free tier, keep the option of paying for it in mind.'
+        question: 'Will a free tier still exist in a year?',
+        answer: 'Probably, and it is worth assuming it will get more restricted rather than less. If your workflow depends on a free tier, keep the option of paying for it in mind.'
       },
       {
-        q: 'What is the best free tool for writing?',
-        a: 'Claude and Gemini both have durable free tiers and both write better than they did two years ago. Use whichever you prefer and upgrade only if you hit the cap.'
+        question: 'What is the best free tool for writing?',
+        answer: 'Claude and Gemini both have durable free tiers and both write better than they did two years ago. Use whichever you prefer and upgrade only if you hit the cap.'
       }
     ]
   },
@@ -210,16 +210,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Why would someone leave Claude?',
-        a: 'Most often for one of three reasons: you need image generation, you need built-in web search, or you hit usage limits regularly. None of those are about output quality.'
+        question: 'Why would someone leave Claude?',
+        answer: 'Most often for one of three reasons: you need image generation, you need built-in web search, or you hit usage limits regularly. None of those are about output quality.'
       },
       {
-        q: 'Which Claude alternative is closest?',
-        a: 'ChatGPT, on general capability, and Gemini, on context length. Neither matches Claude on long-document coherence specifically, which is the thing that distinguishes it.'
+        question: 'Which Claude alternative is closest?',
+        answer: 'ChatGPT, on general capability, and Gemini, on context length. Neither matches Claude on long-document coherence specifically, which is the thing that distinguishes it.'
       },
       {
-        q: 'Is Claude worth paying for?',
-        a: 'If you use it for document work daily, yes. If you are using it occasionally, the free tier is close to sufficient and the paid tier buys volume rather than quality.'
+        question: 'Is Claude worth paying for?',
+        answer: 'If you use it for document work daily, yes. If you are using it occasionally, the free tier is close to sufficient and the paid tier buys volume rather than quality.'
       }
     ]
   },
@@ -253,16 +253,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Is Perplexity more accurate than a general assistant?',
-        a: 'Not consistently, but it is easier to catch being wrong, because the citation sits next to the claim. That verifiability is the real difference rather than raw accuracy.'
+        question: 'Is Perplexity more accurate than a general assistant?',
+        answer: 'Not consistently, but it is easier to catch being wrong, because the citation sits next to the claim. That verifiability is the real difference rather than raw accuracy.'
       },
       {
-        q: 'Why did a Perplexity citation lead me somewhere wrong?',
-        a: 'Because it cites where it found something, not that the source supports the claim. Open the citation. This is the single most important habit when using any answer engine.'
+        question: 'Why did a Perplexity citation lead me somewhere wrong?',
+        answer: 'Because it cites where it found something, not that the source supports the claim. Open the citation. This is the single most important habit when using any answer engine.'
       },
       {
-        q: 'Can I use Perplexity instead of a general assistant?',
-        a: 'Only if your use is lookups. It is not built for rewriting, drafting, or analysis, and using it that way wastes the thing that makes it good.'
+        question: 'Can I use Perplexity instead of a general assistant?',
+        answer: 'Only if your use is lookups. It is not built for rewriting, drafting, or analysis, and using it that way wastes the thing that makes it good.'
       }
     ]
   },
@@ -301,16 +301,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Is the free tier of Copilot enough?',
-        a: 'Enough to evaluate properly, with monthly completion and chat quotas. If you exceed those regularly, the paid tier is buying volume, not features you are missing.'
+        question: 'Is the free tier of Copilot enough?',
+        answer: 'Enough to evaluate properly, with monthly completion and chat quotas. If you exceed those regularly, the paid tier is buying volume, not features you are missing.'
       },
       {
-        q: 'Should I use an agentic editor or a plugin?',
-        a: 'A plugin keeps the tool you already know. An agentic editor is a different commitment with a different learning curve. The agentic tools tend to win on multi-file changes; plugins win on everything else.'
+        question: 'Should I use an agentic editor or a plugin?',
+        answer: 'A plugin keeps the tool you already know. An agentic editor is a different commitment with a different learning curve. The agentic tools tend to win on multi-file changes; plugins win on everything else.'
       },
       {
-        q: 'Do these work offline or on private code?',
-        a: 'Hosting assistants send context to a provider, which is a real consideration for proprietary code. Enterprise tiers offer contractual guarantees. For code that cannot leave your infrastructure, a local model is the only answer.'
+        question: 'Do these work offline or on private code?',
+        answer: 'Hosting assistants send context to a provider, which is a real consideration for proprietary code. Enterprise tiers offer contractual guarantees. For code that cannot leave your infrastructure, a local model is the only answer.'
       }
     ]
   },
@@ -344,16 +344,16 @@ export const ALTERNATIVES: Alternative[] = [
     ],
     faq: [
       {
-        q: 'Is Figma a real Canva alternative?',
-        a: 'For designers, yes. For a marketing team producing social posts, no. Figma is a professional canvas and Canva is a production tool, and treating them as substitutes is a category mistake.'
+        question: 'Is Figma a real Canva alternative?',
+        answer: 'For designers, yes. For a marketing team producing social posts, no. Figma is a professional canvas and Canva is a production tool, and treating them as substitutes is a category mistake.'
       },
       {
-        q: 'What is the best free Canva alternative?',
-        a: 'Depends on the task. For layouts, most template-driven editors have comparable free tiers. For images, Midjourney has no permanent free plan, so the free option there is a hosted image generator rather than Midjourney.'
+        question: 'What is the best free Canva alternative?',
+        answer: 'Depends on the task. For layouts, most template-driven editors have comparable free tiers. For images, Midjourney has no permanent free plan, so the free option there is a hosted image generator rather than Midjourney.'
       },
       {
-        q: 'Can I migrate my brand kit?',
-        a: 'Usually, by manual transfer: logos, fonts, and colours. There is no meaningful automatic migration, because the template libraries are not portable. Adobe Express is worth evaluating if your team already lives in the Adobe ecosystem, though it is not listed here.'
+        question: 'Can I migrate my brand kit?',
+        answer: 'Usually, by manual transfer: logos, fonts, and colours. There is no meaningful automatic migration, because the template libraries are not portable. Adobe Express is worth evaluating if your team already lives in the Adobe ecosystem, though it is not listed here.'
       }
     ]
   }

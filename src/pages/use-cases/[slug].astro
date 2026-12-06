@@ -38,20 +38,20 @@ const guides = useCase.guideSlugs
 /** Build FAQ answers from the same tool list rendered on this page. */
 const faq = [
   {
-    q: `What is the best AI tool for ${useCase.shortName.toLowerCase()}?`,
-    a: `It depends on which part of the job is hardest. ${tools
+    question: `What is the best AI tool for ${useCase.shortName.toLowerCase()}?`,
+    answer: `It depends on which part of the job is hardest. ${tools
       .filter((tool) => hasVisibleFieldValue(tool, 'tagline'))
       .slice(0, 3)
       .map((tool) => `${tool.name} (${tool.tagline.toLowerCase()})`)
       .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose limitation matters least for your specific work.`
   },
   {
-    q: `Can ${useCase.shortName.toLowerCase()} AI tools be used for free?`,
-    a: `${verifiedCount('freePlan', (tool) => tool.freePlan)} of the ${tools.length} listed tools have current field evidence for a free plan. Check each listing's source and limits before relying on the plan details.`
+    question: `Can ${useCase.shortName.toLowerCase()} AI tools be used for free?`,
+    answer: `${verifiedCount('freePlan', (tool) => tool.freePlan)} of the ${tools.length} listed tools have current field evidence for a free plan. Check each listing's source and limits before relying on the plan details.`
   },
   {
-    q: `Do I need a paid plan for ${useCase.shortName.toLowerCase()} work?`,
-    a: `Not necessarily. Compare current plan evidence and free-plan limits below before deciding whether a paid plan is needed for your work.`
+    question: `Do I need a paid plan for ${useCase.shortName.toLowerCase()} work?`,
+    answer: `Not necessarily. Compare current plan evidence and free-plan limits below before deciding whether a paid plan is needed for your work.`
   }
 ];
 ---
@@ -171,8 +171,8 @@ const faq = [
     <dl class="faq">
       {faq.map((entry) => (
         <>
-          <dt>{entry.q}</dt>
-          <dd>{entry.a}</dd>
+          <dt>{entry.question}</dt>
+          <dd>{entry.answer}</dd>
         </>
       ))}
     </dl>

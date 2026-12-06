@@ -311,8 +311,8 @@ export const AudienceSchema = NamedTaxonomySchema.extend({
 });
 
 const FaqSchema = z.array(z.strictObject({
-  q: NonBlankStringSchema,
-  a: NonBlankStringSchema
+  question: NonBlankStringSchema,
+  answer: NonBlankStringSchema
 }));
 
 export const GuideBlockSchema = z.strictObject({

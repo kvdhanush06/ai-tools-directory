@@ -4,8 +4,9 @@ import { getCategory, PLATFORMS } from './tools.ts';
 import { fieldPresentation, listItemPresentation, pricingRows } from './tool-facts.ts';
 
 export interface FaqEntry {
-  q: string;
-  a: string;
+  question: string;
+  answer: string;
+  structuredAnswer?: string;
 }
 
 export function toolSoftwareApplication(tool: Tool, today = new Date().toISOString().slice(0, 10)) {
@@ -81,8 +82,8 @@ export function faqPage(faq: FaqEntry[]) {
     '@type': 'FAQPage',
     mainEntity: faq.map((entry) => ({
       '@type': 'Question',
-      name: entry.q,
-      acceptedAnswer: { '@type': 'Answer', text: entry.a }
+      name: entry.question,
+      acceptedAnswer: { '@type': 'Answer', text: entry.structuredAnswer ?? entry.answer }
     }))
   };
 }

@@ -259,7 +259,7 @@ const breadcrumbs = [
         <dl class="faq">
           {faq.map((entry) => (
             <>
-              <dt>{entry.q}</dt>
+              <dt>{entry.question}</dt>
               <dd data-faq-answer>{entry.answer}{entry.checks.map((check) => <>{' '}<FieldVerification check={check} /></>)}</dd>
             </>
           ))}

@@ -45,20 +45,20 @@ const relatedGuides = Object.entries(GUIDE_SUMMARIES)
 
 const faq = [
   {
-    q: `What is the best AI tool for ${audience.name.toLowerCase()}?`,
-    a: `It depends on which part of the job is hardest rather than on which tool is newest. ${tools
+    question: `What is the best AI tool for ${audience.name.toLowerCase()}?`,
+    answer: `It depends on which part of the job is hardest rather than on which tool is newest. ${tools
       .filter((tool) => hasVisibleFieldValue(tool, 'tagline'))
       .slice(0, 3)
       .map((tool) => `${tool.name} (${tool.tagline.toLowerCase()})`)
       .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose recorded limitation matters least for your specific work.`
   },
   {
-    q: `Is AI worth it for ${audience.name.toLowerCase()}?`,
-    a: `It is worth it for the repetitive part of the work and not worth it for the judgement part. ${audience.startHere[0]} The tools listed here are chosen against that split rather than against a general ranking.`
+    question: `Is AI worth it for ${audience.name.toLowerCase()}?`,
+    answer: `It is worth it for the repetitive part of the work and not worth it for the judgement part. ${audience.startHere[0]} The tools listed here are chosen against that split rather than against a general ranking.`
   },
   {
-    q: `Can I start for free?`,
-    a: `${evidenceBackedFreeCount} of the ${tools.length} listed tools have current field evidence supporting a free plan. Check the linked sources and limits before relying on the plan details.`
+    question: `Can I start for free?`,
+    answer: `${evidenceBackedFreeCount} of the ${tools.length} listed tools have current field evidence supporting a free plan. Check the linked sources and limits before relying on the plan details.`
   }
 ];
 ---
@@ -201,8 +201,8 @@ const faq = [
     <dl class="faq">
       {faq.map((entry) => (
         <>
-          <dt>{entry.q}</dt>
-          <dd>{entry.a}</dd>
+          <dt>{entry.question}</dt>
+          <dd>{entry.answer}</dd>
         </>
       ))}
     </dl>

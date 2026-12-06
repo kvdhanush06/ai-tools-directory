@@ -135,26 +135,31 @@ export function toolFaq(tool: Tool, audiences: ReadonlyMap<string, string>, toda
   const checksFor = (field: string, items: readonly { check: FieldPresentation }[]) => items.length
     ? items.map(({ check }) => check) : [fieldPresentation(tool, field, today)];
   const entries = [
-    { q: `Does ${tool.name} have a free plan?`, answer: tool.freePlanNote, paths: ['freePlan', 'freePlanNote'] },
-    { q: `Is there a free trial for ${tool.name}?`, answer: tool.trialNote, paths: ['trial', 'trialNote'] },
-    { q: `Does ${tool.name} have an API?`, answer: tool.apiNote, paths: ['api', 'apiNote'] },
-    { q: `What platforms does ${tool.name} support?`,
+    { question: `Does ${tool.name} have a free plan?`, answer: tool.freePlanNote, paths: ['freePlan', 'freePlanNote'] },
+    { question: `Is there a free trial for ${tool.name}?`, answer: tool.trialNote, paths: ['trial', 'trialNote'] },
+    { question: `Does ${tool.name} have an API?`, answer: tool.apiNote, paths: ['api', 'apiNote'] },
+    { question: `What platforms does ${tool.name} support?`,
       answer: platforms.length ? `${tool.name} is available on ${platforms.join(', ')}.` : '',
       checks: checksFor('platforms', platformItems) },
-    { q: `Who is ${tool.name} built for?`, answer: visibleAudiences.length ? `${tool.name} is aimed at ${visibleAudiences.join(', ')}.` : '',
+    { question: `Who is ${tool.name} built for?`, answer: visibleAudiences.length ? `${tool.name} is aimed at ${visibleAudiences.join(', ')}.` : '',
       checks: checksFor('targetUsers', audienceItems) },
-    { q: `Who makes ${tool.name}?`, answer: `${tool.name} is made by ${tool.company}, based in ${tool.country}. It launched on ${formatDate(tool.launched)}.`,
+    { question: `Who makes ${tool.name}?`, answer: `${tool.name} is made by ${tool.company}, based in ${tool.country}. It launched on ${formatDate(tool.launched)}.`,
       paths: ['company', 'country', 'launched'] },
-    { q: `What are the main limitations of ${tool.name}?`, answer: limitations.join(' '), checks: checksFor('limitations', limitationItems) }
+    { question: `What are the main limitations of ${tool.name}?`, answer: limitations.join(' '), checks: checksFor('limitations', limitationItems) }
   ];
 
-  return entries.map(({ q, answer, paths, checks: itemChecks }) => {
+  return entries.map(({ question, answer, paths, checks: itemChecks }) => {
     const selectedChecks = itemChecks ?? (paths ?? []).map((path) => fieldPresentation(tool, path, today));
     const checksByText = new Map(selectedChecks.map((check) => [check.text, check]));
     const checks = [...checksByText.values()];
     const hiddenChecks = checks.filter((check) => !check.showValue);
     const visibleChecks = !itemChecks && hiddenChecks.length ? hiddenChecks : checks;
     const visibleAnswer = !itemChecks && hiddenChecks.length ? '' : answer;
-    return { q, answer: visibleAnswer, checks: visibleChecks, a: [visibleAnswer, ...visibleChecks.map(({ text }) => text)].filter(Boolean).join(' ') };
+    return {
+      question,
+      answer: visibleAnswer,
+      checks: visibleChecks,
+      structuredAnswer: [visibleAnswer, ...visibleChecks.map(({ text }) => text)].filter(Boolean).join(' ')
+    };
   });
 }

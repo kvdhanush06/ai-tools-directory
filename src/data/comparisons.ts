@@ -118,20 +118,20 @@ export const COMPARISONS: Comparison[] = [
     ],
     faq: [
       {
-        q: 'Is Claude better than ChatGPT for coding?',
-        a: 'It depends on the task. Claude is frequently stronger on multi-file reasoning and on tasks requiring a long context, such as refactoring across a repository. ChatGPT is stronger when you want one subscription to cover chat, images, voice, and browsing, and its editor and agent integrations are the more mature product. For pure code completion inside an editor, neither is the right tool: use a dedicated coding assistant.'
+        question: 'Is Claude better than ChatGPT for coding?',
+        answer: 'It depends on the task. Claude is frequently stronger on multi-file reasoning and on tasks requiring a long context, such as refactoring across a repository. ChatGPT is stronger when you want one subscription to cover chat, images, voice, and browsing, and its editor and agent integrations are the more mature product. For pure code completion inside an editor, neither is the right tool: use a dedicated coding assistant.'
       },
       {
-        q: 'Can I use both on the same subscription?',
-        a: 'No. They are separate products from separate companies with separate subscriptions. Many people keep both because the free tiers are individually usable, and pay for only the one they use daily.'
+        question: 'Can I use both on the same subscription?',
+        answer: 'No. They are separate products from separate companies with separate subscriptions. Many people keep both because the free tiers are individually usable, and pay for only the one they use daily.'
       },
       {
-        q: 'Which is better for citations and research?',
-        a: 'ChatGPT, when browsing is enabled, returns answers with links. Claude does not search the web in its consumer product, so it will not cite current sources. If verifiable sourcing is the requirement, a dedicated answer engine such as Perplexity is the more direct tool.'
+        question: 'Which is better for citations and research?',
+        answer: 'ChatGPT, when browsing is enabled, returns answers with links. Claude does not search the web in its consumer product, so it will not cite current sources. If verifiable sourcing is the requirement, a dedicated answer engine such as Perplexity is the more direct tool.'
       },
       {
-        q: 'Is one of them better for privacy?',
-        a: 'Both offer enterprise and business tiers with contractual guarantees about training on your data. On consumer tiers, assume prompts may be used for product improvement unless the settings say otherwise. Check the current terms for the tier you are on rather than relying on a summary.'
+        question: 'Is one of them better for privacy?',
+        answer: 'Both offer enterprise and business tiers with contractual guarantees about training on your data. On consumer tiers, assume prompts may be used for product improvement unless the settings say otherwise. Check the current terms for the tier you are on rather than relying on a summary.'
       }
     ]
   },
@@ -247,16 +247,16 @@ export const COMPARISONS: Comparison[] = [
     ],
     faq: [
       {
-        q: 'Is one of these objectively the best?',
-        a: 'No, and any ranking that claims otherwise will be out of date within weeks. They are close on core reasoning, and each leads on something specific: Claude on long documents, ChatGPT on the breadth of its toolkit, Gemini on very large multimodal context and Google integration. Choose on the shape of your work.'
+        question: 'Is one of these objectively the best?',
+        answer: 'No, and any ranking that claims otherwise will be out of date within weeks. They are close on core reasoning, and each leads on something specific: Claude on long documents, ChatGPT on the breadth of its toolkit, Gemini on very large multimodal context and Google integration. Choose on the shape of your work.'
       },
       {
-        q: 'Which one should I pay for?',
-        a: 'Pay for the one you will use every day, and only after the free tier has stopped being enough. The useful test is whether you have hit a limit more than once in a week. Gemini is the one most likely to be already paid for, since its tiers bundle with Google One storage.'
+        question: 'Which one should I pay for?',
+        answer: 'Pay for the one you will use every day, and only after the free tier has stopped being enough. The useful test is whether you have hit a limit more than once in a week. Gemini is the one most likely to be already paid for, since its tiers bundle with Google One storage.'
       },
       {
-        q: 'Do any of them work offline?',
-        a: 'Not meaningfully. These are cloud services, and a local model would be a different category of tool with a different trade-off entirely.'
+        question: 'Do any of them work offline?',
+        answer: 'Not meaningfully. These are cloud services, and a local model would be a different category of tool with a different trade-off entirely.'
       }
     ]
   },
@@ -360,16 +360,16 @@ export const COMPARISONS: Comparison[] = [
     ],
     faq: [
       {
-        q: 'Is Perplexity just a search engine with a chat box?',
-        a: 'Effectively, yes, and that is a strength rather than a weakness. The difference from a search engine is that it synthesises an answer rather than returning links, and it shows the sources so you can check the synthesis.'
+        question: 'Is Perplexity just a search engine with a chat box?',
+        answer: 'Effectively, yes, and that is a strength rather than a weakness. The difference from a search engine is that it synthesises an answer rather than returning links, and it shows the sources so you can check the synthesis.'
       },
       {
-        q: 'Can I use ChatGPT for research instead?',
-        a: 'You can, and with browsing enabled it will cite sources. The difference is that citation is one mode rather than the whole design, so you spend more effort turning it on and interpreting what it searched for.'
+        question: 'Can I use ChatGPT for research instead?',
+        answer: 'You can, and with browsing enabled it will cite sources. The difference is that citation is one mode rather than the whole design, so you spend more effort turning it on and interpreting what it searched for.'
       },
       {
-        q: 'Which is more accurate?',
-        a: 'Neither is reliably more accurate, and both will occasionally misread a source. Perplexity is easier to catch being wrong, because the citation sits right next to the claim.'
+        question: 'Which is more accurate?',
+        answer: 'Neither is reliably more accurate, and both will occasionally misread a source. Perplexity is easier to catch being wrong, because the citation sits right next to the claim.'
       }
     ]
   },
@@ -477,16 +477,16 @@ export const COMPARISONS: Comparison[] = [
     ],
     faq: [
       {
-        q: 'Is Windsurf the same product as Codeium?',
-        a: 'Yes. Codeium was renamed to Windsurf, and the company was acquired by Cognition. The original codeium.com entry point now redirects, so older tutorials and links refer to the current name.'
+        question: 'Is Windsurf the same product as Codeium?',
+        answer: 'Yes. Codeium was renamed to Windsurf, and the company was acquired by Cognition. The original codeium.com entry point now redirects, so older tutorials and links refer to the current name.'
       },
       {
-        q: 'Which is better for a team already on GitHub?',
-        a: 'Copilot. Its value is not the completion but the issue and pull request workflow, and no amount of editor automation substitutes for that when your process is already in GitHub.'
+        question: 'Which is better for a team already on GitHub?',
+        answer: 'Copilot. Its value is not the completion but the issue and pull request workflow, and no amount of editor automation substitutes for that when your process is already in GitHub.'
       },
       {
-        q: 'Can I use either without switching editors?',
-        a: 'Copilot, yes: it has plugins for the major editors. Windsurf is editor-first, though it does ship plugins for VS Code and JetBrains.'
+        question: 'Can I use either without switching editors?',
+        answer: 'Copilot, yes: it has plugins for the major editors. Windsurf is editor-first, though it does ship plugins for VS Code and JetBrains.'
       }
     ]
   },
@@ -585,16 +585,16 @@ export const COMPARISONS: Comparison[] = [
     ],
     faq: [
       {
-        q: 'Can Canva replace Midjourney?',
-        a: 'For layout work, yes. For image quality, no. Canva generates perfectly serviceable imagery inside an editable design, which is what most marketing teams actually need, and it will not produce the standalone image quality Midjourney is known for.'
+        question: 'Can Canva replace Midjourney?',
+        answer: 'For layout work, yes. For image quality, no. Canva generates perfectly serviceable imagery inside an editable design, which is what most marketing teams actually need, and it will not produce the standalone image quality Midjourney is known for.'
       },
       {
-        q: 'Is Midjourney hard to use because it is in Discord?',
-        a: 'It is a genuine ergonomic cost. It rewards learning the vocabulary, and there is a large community documenting which prompt patterns work, but for someone who just needs a layout it is the wrong tool.'
+        question: 'Is Midjourney hard to use because it is in Discord?',
+        answer: 'It is a genuine ergonomic cost. It rewards learning the vocabulary, and there is a large community documenting which prompt patterns work, but for someone who just needs a layout it is the wrong tool.'
       },
       {
-        q: 'Which one should a small business buy?',
-        a: 'Canva, almost always. The bottleneck in small-business design is layout and volume rather than image quality, and Canva resolves that with a free tier that is genuinely usable.'
+        question: 'Which one should a small business buy?',
+        answer: 'Canva, almost always. The bottleneck in small-business design is layout and volume rather than image quality, and Canva resolves that with a free tier that is genuinely usable.'
       }
     ]
   }

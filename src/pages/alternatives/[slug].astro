@@ -94,8 +94,8 @@ const canonical = `${SITE_URL}/alternatives/${alternativeGuide.slug}`;
       {
         alternativeGuide.faq.map((faqItem) => (
           <>
-            <dt>{faqItem.q}</dt>
-            <dd>{faqItem.a}</dd>
+            <dt>{faqItem.question}</dt>
+            <dd>{faqItem.answer}</dd>
           </>
         ))
       }

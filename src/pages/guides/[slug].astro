@@ -100,8 +100,8 @@ const guideGroups = [...guidesByIntent().entries()].filter(([, intentGuides]) =>
       {
         guide.faq.map((faqItem) => (
           <>
-            <dt>{faqItem.q}</dt>
-            <dd>{faqItem.a}</dd>
+            <dt>{faqItem.question}</dt>
+            <dd>{faqItem.answer}</dd>
           </>
         ))
       }
