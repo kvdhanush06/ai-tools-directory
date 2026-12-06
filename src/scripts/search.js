@@ -19,6 +19,12 @@ export function factLabel(tool, key) {
   return value ? 'Yes' : 'No';
 }
 
+export function sortFreePlansFirst(tools) {
+  return [...tools].sort((a, b) => Number(isKnownFact(b, 'free')) - Number(isKnownFact(a, 'free'))
+    || Number(Boolean(b.f)) - Number(Boolean(a.f))
+    || a.r - b.r);
+}
+
 const indexEl = typeof document === 'undefined' ? null : document.getElementById('search-index');
 const facetsEl = typeof document === 'undefined' ? null : document.getElementById('search-facets');
 const resultsEl = typeof document === 'undefined' ? null : document.getElementById('results');
@@ -149,8 +155,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
     }
     if (state.sort === 'name-asc') rows.sort((a, b) => a.n.localeCompare(b.n));
     if (state.sort === 'name-desc') rows.sort((a, b) => b.n.localeCompare(a.n));
-    if (state.sort === 'recently-added') rows.sort((a, b) => b.l.localeCompare(a.l));
-    if (state.sort === 'price-asc') rows.sort((a, b) => Number(b.f) - Number(a.f) || a.r - b.r);
+    if (state.sort === 'price-asc') rows = sortFreePlansFirst(rows);
     if (state.sort === 'editorial' || (!state.q.trim() && state.sort === 'relevance')) rows.sort((a, b) => a.r - b.r || a.n.localeCompare(b.n));
 
     const active =
@@ -196,7 +201,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
                   <td>${esc(factLabel(t, 'pricing'))}</td>
                   <td>${esc(factLabel(t, 'free'))}</td>
                   <td>${esc(factLabel(t, 'api'))}</td>
-                  <td>${t.evidence?.length ? t.evidence.slice(0, 3).map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>`).join('<br>') : 'No field evidence provided'}</td>
+                  <td>${[['Pricing', t.evidence.pricing], ['Free plan', t.evidence.free], ['API', t.evidence.api], ['Description', t.evidence.description]].map(([label, sources]) => sources.length ? `<span>${esc(label)}: ${sources.slice(0, 2).map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a> <time datetime="${esc(source.checkedAt)}">${esc(source.checkedAt)}</time>`).join(', ')}</span>` : '').filter(Boolean).join('<br>') || 'No field evidence provided'}</td>
                   <td>${esc(t.d || 'No field evidence provided')}</td>
                 </tr>`
               )

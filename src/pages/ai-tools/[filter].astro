@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
 import { BROWSE_VIEWS, browseResults, getBrowseView } from '../../data/browse';
@@ -45,8 +44,6 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
     {others.map((v) => <a class="chip" href={`/ai-tools/${v.slug}`}>{v.title}</a>)}
     <a class="chip chip-alt" href="/search">Search and filter</a>
   </nav>
-
-  <AdSlot name="TOOLS_TOP" />
 
   <section class="prose" aria-labelledby="how-heading">
     <h2 id="how-heading">How to read this list</h2>
@@ -106,8 +103,6 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
     <a href="/ai-tools">All tools in the directory</a> ·
     <a href="/categories">Browse by category</a> · <a href="/guides">Guides</a>
   </p>
-
-  <AdSlot name="TOOLS_BOTTOM" />
 
   <script
     type="application/ld+json"

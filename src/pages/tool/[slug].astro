@@ -1,7 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
@@ -84,6 +83,10 @@ const features = listItemPresentation(tool, 'features', today).filter(({ value, 
 const pros = listItemPresentation(tool, 'pros', today).filter(({ value, exact }) => value || exact);
 const limitations = listItemPresentation(tool, 'limitations', today).filter(({ value, exact }) => value || exact);
 const integrations = listItemPresentation(tool, 'integrations', today).filter(({ value, exact }) => value || exact);
+const interoperabilityItems = (tool.interoperability ?? []).map((claim, index) => ({
+  ...claim,
+  check: fieldPresentation(tool, `interoperability.${index}`, today)
+})).filter(({ check }) => check.showValue);
 const screenshots = listItemPresentation(tool, 'screenshots', today).filter(({ value, exact }) => value || exact);
 const previousNames = listItemPresentation(tool, 'previousNames', today).filter(({ value, exact }) => value || exact);
 const audienceItems = listItemPresentation(tool, 'targetUsers', today).filter(({ value, exact }) => value || exact);
@@ -191,8 +194,6 @@ const breadcrumbs = [
     </p>
   </section>
 
-  <AdSlot name="TOOL_TOP" />
-
   <div class="prose" aria-label="Overview">
     {overviewCheck.showValue && <p class="lede-paragraph">{tool.description}</p>}
     <FieldVerification check={overviewCheck} />
@@ -235,8 +236,6 @@ const breadcrumbs = [
           {features.map(({ value, exact, check }) => <li>{value}{exact && <FieldVerification check={check} />}</li>)}
         </ul>}
       </section>
-
-      <AdSlot name="TOOL_INCONTENT" />
 
       <section aria-labelledby="pros-cons">
         <h2 id="pros-cons">Pros and limitations</h2>
@@ -392,6 +391,24 @@ const breadcrumbs = [
                 ))}
               </ul>
             )}
+          </section>
+        )
+      }
+
+      {
+        interoperabilityItems.length > 0 && (
+          <section class="card" aria-labelledby="tool-interoperability">
+            <h2 id="tool-interoperability">Documented interoperability</h2>
+            <p>These roles reflect vendor documentation. Compatibility has not been independently tested.</p>
+            <ul class="tag-list">
+              {interoperabilityItems.map((claim) => <li>
+                <strong>{claim.protocol.toUpperCase()} {claim.role}</strong>
+                {claim.version && <span> · version {claim.version}</span>}
+                {claim.transport?.length && <span> · {claim.transport.join(', ')}</span>}
+                {' · '}<a href={claim.documentationUrl} rel="nofollow noopener" target="_blank">Vendor documentation</a>
+                <FieldVerification check={claim.check} />
+              </li>)}
+            </ul>
           </section>
         )
       }
@@ -601,8 +618,6 @@ const breadcrumbs = [
     <span aria-hidden="true">·</span>
     <a href={`/claim?tool=${tool.slug}`}>Claim this listing</a>
   </p>
-
-  <AdSlot name="TOOL_BOTTOM" />
 
   <script
     type="application/ld+json"

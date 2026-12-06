@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { ALTERNATIVES } from '../../data/alternatives';
 import { getTool } from '../../lib/tools';
@@ -30,8 +29,6 @@ const sets = ALTERNATIVES.map((a) => ({ set: a, focus: getTool(a.focusTool) })).
       <span class="badge">Each includes when not to switch</span>
     </div>
   </section>
-
-  <AdSlot name="TOOLS_TOP" />
 
   <section class="prose" aria-labelledby="why">
     <h2 id="why">What these pages do differently</h2>
@@ -69,8 +66,6 @@ const sets = ALTERNATIVES.map((a) => ({ set: a, focus: getTool(a.focusTool) })).
     Want a side-by-side rather than a list? <a href="/compare">Compare tools</a> ·
     <a href="/ai-tools">All tools</a> · <a href="/guides">Guides</a>
   </p>
-
-  <AdSlot name="TOOLS_BOTTOM" />
 
   <script
     type="application/ld+json"

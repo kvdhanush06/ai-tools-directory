@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
 import { GUIDE_SUMMARIES } from '../../data/guides';
@@ -9,8 +8,7 @@ import {
   audienceBySlug,
   toolsForAudience,
   getCategory,
-  PRICING_MODELS,
-  formatMonthYear
+  PRICING_MODELS
 } from '../../lib/tools';
 import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
 
@@ -24,7 +22,6 @@ if (!audience) throw new Error('Audience not found: ' + slug);
 
 const tools = toolsForAudience(audience.slug);
 const canonical = `${SITE_URL}/audiences/${audience.slug}`;
-const oldest = tools.map((t) => t.verifiedAt).sort()[0];
 
 const byCategory = new Map<string, typeof tools>();
 for (const t of tools) {
@@ -74,11 +71,9 @@ const faq = [
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
       <span class="badge">{tools.filter((t) => t.freePlan).length} with a free plan</span>
-      <span class="badge">Reviewed {formatMonthYear(oldest)}</span>
+      <span class="badge">Field evidence is shown per result</span>
     </div>
   </section>
-
-  <AdSlot name="TOOLS_TOP" />
 
   <div class="prose">
     <section aria-labelledby="start">
@@ -182,8 +177,6 @@ const faq = [
     )
   }
 
-  <AdSlot name="TOOL_INCONTENT" />
-
   {
     relatedGuides.length > 0 && (
       <section aria-labelledby="guides">
@@ -216,8 +209,6 @@ const faq = [
     <a href="/audiences">All audiences</a> · <a href="/use-cases">Tools by task</a> ·
     <a href="/ai-tools">All tools</a>
   </p>
-
-  <AdSlot name="TOOL_BOTTOM" />
 
   <script
     type="application/ld+json"

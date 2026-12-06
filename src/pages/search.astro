@@ -23,12 +23,12 @@ const factIsSupported = (tool: Tool, fieldPath: string): boolean => {
   return !claim.stale && ['verified', 'partially-verified', 'vendor-stated', 'independently-tested'].includes(claim.status);
 };
 const verifiedCount = (path: string, predicate: (tool: Tool) => boolean): number => TOOLS.filter((tool) => factIsSupported(tool, path) && predicate(tool)).length;
-const evidenceLinks = (tool: Tool): Array<{ url: string; title: string }> => [...new Map((tool.fieldClaims ?? [])
-  .flatMap((claim) => {
-    const verification = fieldVerification(tool, claim.fieldPath, today);
-    return verification.stale ? [] : verification.evidence;
-  })
-  .map((source) => [source.sourceUrl, { url: source.sourceUrl, title: source.sourceTitle }])).values()];
+const sourcesFor = (tool: Tool, fieldPath: string) => {
+  const check = fieldVerification(tool, fieldPath, today);
+  return check.stale ? [] : check.evidence.map(({ sourceUrl, sourceTitle, lastCheckedAt }) => ({
+    url: sourceUrl, title: sourceTitle, checkedAt: lastCheckedAt
+  }));
+};
 
 /**
  * The client-side index is generated from the data layer at build time
@@ -60,10 +60,13 @@ const index = TOOLS.map((t) => ({
     api: factIsSupported(t, 'api'),
     openSource: factIsSupported(t, 'openSource')
   },
-  evidence: evidenceLinks(t),
+  evidence: {
+    pricing: sourcesFor(t, 'pricing'),
+    free: sourcesFor(t, 'freePlan'),
+    api: sourcesFor(t, 'api'),
+    description: sourcesFor(t, 'tagline')
+  },
   st: t.status,
-  v: t.verifiedAt,
-  l: t.launched,
   r: t.editorRank
 }));
 
@@ -92,7 +95,6 @@ const facets = {
   sorts: [
     { value: 'relevance', label: 'Relevance' },
     { value: 'editorial', label: 'Editorial order' },
-    { value: 'recently-added', label: 'Recently added' },
     { value: 'name-asc', label: 'Name (A–Z)' },
     { value: 'price-asc', label: 'Free first' }
   ]

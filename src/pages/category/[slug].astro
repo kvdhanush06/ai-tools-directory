@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import {
   allCategoriesSorted,
@@ -11,8 +10,9 @@ import {
   TOOL_STATUSES,
   USE_CASES,
   publishableUseCases,
-  formatMonthYear
 } from '../../lib/tools';
+import { fieldPresentation } from '../../lib/tool-facts';
+import FieldVerification from '../../components/FieldVerification.astro';
 
 export function getStaticPaths() {
   return allCategoriesSorted().map((c) => ({ params: { slug: c.slug } }));
@@ -25,11 +25,14 @@ if (!cat) throw new Error('Category not found: ' + slug);
 const tools = toolsForCategoryPage(cat.slug);
 const subs = subcategoriesFor(cat.slug);
 const title = `${cat.name} AI Tools — Directory & Recommendations`;
-const description = `${tools.length} ${cat.name.toLowerCase()} AI tools compared on pricing, free plans, and API access. ${cat.desc}`;
+const description = `${tools.length} ${cat.name.toLowerCase()} AI tool records grouped by purpose, with field-specific verification shown for pricing, free plans, and API access. ${cat.desc}`;
 const canonical = `${SITE_URL}/category/${cat.slug}`;
 
-const freeCount = tools.filter((t) => t.freePlan).length;
-const apiCount = tools.filter((t) => t.api).length;
+const today = new Date().toISOString().slice(0, 10);
+const verifiedCount = (field: 'freePlan' | 'api') => tools.filter((tool) => {
+  const check = fieldPresentation(tool, field, today);
+  return Boolean(tool[field] && check.sources.length && !check.stale);
+}).length;
 const useCases = USE_CASES.filter((u) =>
   tools.some((t) => t.useCases.includes(u.slug))
 ).filter((u) => publishableUseCases().some((p) => p.slug === u.slug));
@@ -53,12 +56,10 @@ const bySub = subs
     <p>{cat.longDesc}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
-      <span class="badge">{freeCount} with a free plan</span>
-      <span class="badge">{apiCount} with an API</span>
+      <span class="badge">{verifiedCount('freePlan')} evidence-backed free plans</span>
+      <span class="badge">{verifiedCount('api')} evidence-backed APIs</span>
     </div>
   </section>
-
-  <AdSlot name="CAT_TOP" />
 
   <section class="prose" aria-label="About this category">
     <h2>How {cat.name.toLowerCase()} AI tools are grouped</h2>
@@ -99,12 +100,16 @@ const bySub = subs
             <th scope="col">Pricing</th>
             <th scope="col">Free</th>
             <th scope="col">API</th>
-            <th scope="col">Verified</th>
+            <th scope="col">Field evidence</th>
           </tr>
         </thead>
         <tbody>
           {
-            tools.map((t) => (
+            tools.map((t) => {
+              const pricing = fieldPresentation(t, 'pricing', today);
+              const freePlan = fieldPresentation(t, 'freePlan', today);
+              const api = fieldPresentation(t, 'api', today);
+              return (
               <tr>
                 <th scope="row">
                   <a href={`/tool/${t.slug}`}>{t.name}</a>
@@ -115,14 +120,14 @@ const bySub = subs
                   )}
                 </th>
                 <td>{bySub.find((g) => g.sub.slug === t.subcategory)?.sub.name}</td>
-                <td>{PRICING_MODELS[t.pricing].label}</td>
-                <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                <td>{t.api ? 'Yes' : 'No'}</td>
+                <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
+                <td>{freePlan.sources.length && !freePlan.stale ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
+                <td>{api.sources.length && !api.stale ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
                 <td>
-                  <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
+                  <span>Dates are shown with each field when evidence exists.</span>
                 </td>
               </tr>
-            ))
+            );})
           }
         </tbody>
       </table>
@@ -145,6 +150,4 @@ const bySub = subs
       </section>
     )
   }
-
-  <AdSlot name="CAT_BOTTOM" />
 </BaseLayout>

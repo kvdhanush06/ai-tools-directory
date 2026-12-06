@@ -1,11 +1,53 @@
 import type { Tool } from './types.ts';
 
+type DocumentedInteroperability = {
+  protocol: 'mcp' | 'a2a' | 'rest' | 'openapi' | 'plugin';
+  role: 'client' | 'server' | 'host' | 'gateway' | 'registry' | 'agent';
+  documentationUrl: string;
+  sourceTitle: string;
+  publisher: string;
+  locator: string;
+  evidenceId: string;
+  version?: string;
+  transport?: string[];
+};
+
+function documentedInteroperability(entries: DocumentedInteroperability[]): Pick<Tool, 'interoperability' | 'fieldClaims'> {
+  const interoperability = entries.map(({ protocol, role, documentationUrl, evidenceId, version, transport }) => ({
+    protocol, role, official: true, documentationUrl, evidenceIds: [evidenceId],
+    ...(version ? { version } : {}), ...(transport ? { transport } : {})
+  }));
+  const fieldClaims = entries.map((entry, index) => {
+    const record = interoperability[index];
+    return {
+      fieldPath: `interoperability.${index}`,
+      status: 'vendor-stated' as const,
+      nextReviewAt: '2027-03-06',
+      evidence: [{
+        id: entry.evidenceId,
+        sourceUrl: entry.documentationUrl,
+        sourceTitle: entry.sourceTitle,
+        sourceType: 'official-documentation' as const,
+        publisher: entry.publisher,
+        locator: entry.locator,
+        observedValue: JSON.stringify(record),
+        firstObservedAt: '2026-12-06',
+        lastCheckedAt: '2026-12-06',
+        status: 'vendor-stated' as const,
+        method: 'Official vendor documentation review',
+        confidence: 'high' as const
+      }]
+    };
+  });
+  return { interoperability, fieldClaims };
+}
+
 /**
  * Editorial note on data accuracy
  * -------------------------------
  * The legacy `verifiedAt` date and `needsVerification` flag are record-level
  * metadata. Use `fieldClaims` to record sources, check dates, and next review
- * dates for individual facts. See docs/VERIFICATION_POLICY.md.
+ * dates for individual facts. See the project README and TASK checklist.
  *
  * Where a figure is not confidently known, the price is recorded as
  * 'See pricing page' rather than guessed.
@@ -404,6 +446,11 @@ const tools: Tool[] = [
     api: true,
     apiNote: 'Copilot API available to Enterprise customers, plus a VS Code extension API.',
     integrations: ['VS Code', 'JetBrains', 'Neovim', 'GitHub', 'GitHub CLI', 'Visual Studio'],
+    ...documentedInteroperability([{ protocol: 'mcp', role: 'client',
+      documentationUrl: 'https://docs.github.com/en/copilot/concepts/customizations/mcp',
+      sourceTitle: 'Model Context Protocol (MCP)', publisher: 'GitHub',
+      locator: 'GitHub documents connecting Copilot surfaces to external MCP servers.',
+      evidenceId: 'github-copilot-mcp-docs-20261206' }]),
     targetUsers: ['developers', 'startups', 'agencies'],
     features: [
       'Inline code completion in the editor',
@@ -1298,6 +1345,17 @@ const tools: Tool[] = [
     api: false,
     apiNote: 'It is a library rather than a service; LangSmith provides a hosted API.',
     integrations: ['Python', 'JavaScript', 'TypeScript', 'LangSmith', 'LangServe'],
+    ...documentedInteroperability([
+      { protocol: 'mcp', role: 'client', documentationUrl: 'https://langchain-ai.github.io/langgraphjs/how-tos/tool-calling/',
+        sourceTitle: 'Tools from MCP servers', publisher: 'LangChain', locator: 'LangChain agents call tools defined on MCP servers through the MCP adapters.',
+        evidenceId: 'langchain-mcp-client-docs-20261206' },
+      { protocol: 'mcp', role: 'server', documentationUrl: 'https://langchain-ai.github.io/langgraph/concepts/langgraph_server/',
+        sourceTitle: 'LangSmith Agent Server', publisher: 'LangChain', locator: 'Agent Server exposes agents over MCP.',
+        evidenceId: 'langchain-agent-server-mcp-docs-20261206' },
+      { protocol: 'a2a', role: 'agent', documentationUrl: 'https://langchain-ai.github.io/langgraph/concepts/langgraph_server/',
+        sourceTitle: 'LangSmith Agent Server', publisher: 'LangChain', locator: 'Agent Server exposes agents over A2A.',
+        evidenceId: 'langchain-agent-server-a2a-docs-20261206' }
+    ]),
     targetUsers: ['developers', 'startups', 'researchers'],
     features: [
       'Prompt templates and output parsers',
@@ -1361,6 +1419,10 @@ const tools: Tool[] = [
     api: false,
     apiNote: 'It is a client and server library, not a hosted service.',
     integrations: ['React', 'Svelte', 'Next.js', 'Astro', 'TanStack Query'],
+    ...documentedInteroperability([{ protocol: 'mcp', role: 'client',
+      documentationUrl: 'https://ai-sdk.dev/docs/ai-sdk-core/mcp-tools', sourceTitle: 'Model Context Protocol (MCP)',
+      publisher: 'Vercel', locator: 'AI SDK supports connecting to MCP servers to access their tools, resources, and prompts.',
+      evidenceId: 'vercel-ai-sdk-mcp-docs-20261206' }]),
     targetUsers: ['developers', 'startups'],
     features: [
       'Streaming text generation primitives',
@@ -1443,6 +1505,18 @@ const tools: Tool[] = [
     api: true,
     apiNote: 'Platform API available for building custom integrations.',
     integrations: ['Slack', 'Google Sheets', 'Gmail', 'Salesforce', 'HubSpot', 'Notion', 'Shopify'],
+    ...documentedInteroperability([
+      { protocol: 'mcp', role: 'server', transport: ['Streamable HTTP'],
+        documentationUrl: 'https://help.zapier.com/hc/en-us/articles/48308034391821-What-is-Zapier-MCP',
+        sourceTitle: 'What is Zapier MCP?', publisher: 'Zapier',
+        locator: 'Zapier MCP is implemented as a server. The article states that clients must support Streamable HTTP and that SSE is not supported.',
+        evidenceId: 'zapier-mcp-server-docs-20261206' },
+      { protocol: 'mcp', role: 'client',
+        documentationUrl: 'https://help.zapier.com/hc/en-us/articles/38777069364109-Connect-remote-MCP-servers-to-Zapier-using-MCP-Client',
+        sourceTitle: 'Connect remote MCP servers to Zapier using MCP Client', publisher: 'Zapier',
+        locator: 'The MCP Client integration connects remote MCP servers from within Zapier; the article labels it a beta feature.',
+        evidenceId: 'zapier-mcp-client-docs-20261206' }
+    ]),
     targetUsers: ['small-business', 'marketers', 'startups', 'agencies', 'customer-support'],
     features: [
       'Connectors for thousands of applications',
@@ -1769,6 +1843,10 @@ const tools: Tool[] = [
     api: false,
     apiNote: 'The product is an editor. Third-party models can be brought in on higher tiers, but there is no public API of its own.',
     integrations: ['GitHub', 'GitLab', 'VS Code extension ecosystem', 'Linear', 'Slack'],
+    ...documentedInteroperability([{ protocol: 'mcp', role: 'client',
+      documentationUrl: 'https://cursor.com/guides/coding-agent-mcp', sourceTitle: 'MCP for coding agents: how agents plug into your stack',
+      publisher: 'Cursor', locator: 'Cursor documents adding local or remote MCP servers to Cursor through the marketplace or mcp.json configuration.',
+      evidenceId: 'cursor-mcp-client-docs-20261206' }]),
     targetUsers: ['developers', 'startups', 'agencies'],
     features: [
       'Agent that plans and applies multi-file changes',

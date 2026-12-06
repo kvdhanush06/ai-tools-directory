@@ -1,7 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { COMPARISONS, REQUIRED_ROW_ORDER } from '../../data/comparisons';
 import { getTool, PRICING_MODELS, formatDate } from '../../lib/tools';
@@ -72,8 +71,6 @@ const shortDescriptions: Record<string, string> = {
     </div>
   </section>
 
-  <AdSlot name="TOOL_TOP" />
-
   <div class="compare-cards">
     {
       tools.map((t) => {
@@ -140,8 +137,6 @@ const shortDescriptions: Record<string, string> = {
     </p>
   </section>
 
-  <AdSlot name="TOOL_INCONTENT" />
-
   <section aria-labelledby="faq">
     <h2 id="faq">{heading} questions</h2>
     <dl class="faq">
@@ -173,8 +168,6 @@ const shortDescriptions: Record<string, string> = {
       }
     </div>
   </section>
-
-  <AdSlot name="TOOL_BOTTOM" />
 
   <script
     type="application/ld+json"

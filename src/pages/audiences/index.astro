@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { publishableAudiences, toolsForAudience } from '../../lib/tools';
 import { collectionPage } from '../../lib/schema';
@@ -46,8 +45,6 @@ const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
       <span class="badge">Each page says when not to use the tools</span>
     </div>
   </section>
-
-  <AdSlot name="TOOLS_TOP" />
 
   <section class="prose" aria-labelledby="why">
     <h2 id="why">Why by audience, and not by category</h2>
@@ -111,8 +108,6 @@ const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
     <a href="/categories">Categories</a> · <a href="/compare">Comparisons</a> ·
     <a href="/guides">Guides</a>
   </p>
-
-  <AdSlot name="TOOLS_BOTTOM" />
 
   <script
     type="application/ld+json"

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { publishableUseCases, toolsForUseCase } from '../../lib/tools';
 import { collectionPage } from '../../lib/schema';
@@ -16,7 +15,6 @@ const useCases = publishableUseCases().map((u) => ({
   free: toolsForUseCase(u.slug).filter((t) => t.freePlan).length
 }));
 
-const total = useCases.reduce((n, u) => n + u.count, 0);
 ---
 
 <BaseLayout
@@ -33,8 +31,6 @@ const total = useCases.reduce((n, u) => n + u.count, 0);
       <span class="badge">Grouped by job, not category</span>
     </div>
   </section>
-
-  <AdSlot name="TOOLS_TOP" />
 
   <section class="prose" aria-labelledby="why">
     <h2 id="why">Why use case, and not category</h2>
@@ -82,8 +78,6 @@ const total = useCases.reduce((n, u) => n + u.count, 0);
     <a href="/ai-tools">All tools</a> · <a href="/compare">Comparisons</a> ·
     <a href="/guides">Guides</a>
   </p>
-
-  <AdSlot name="TOOLS_BOTTOM" />
 
   <script
     type="application/ld+json"

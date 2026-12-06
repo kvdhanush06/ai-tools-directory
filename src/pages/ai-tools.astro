@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import { SITE_URL } from '../consts';
-import { TOOLS, getCategory, toolsForCategoryPage, PRICING_MODELS, formatMonthYear } from '../lib/tools';
+import { TOOLS, getCategory, toolsForCategoryPage, PRICING_MODELS } from '../lib/tools';
 import { fieldPresentation } from '../lib/tool-facts';
+import FieldVerification from '../components/FieldVerification.astro';
 
 const title = 'All AI Tools — AI Tools Directory';
-const description = `Browse ${TOOLS.length} AI tools with category, pricing, free plan, API availability, and last-verified dates. Filter by what you actually need.`;
+const description = `Browse ${TOOLS.length} AI tool records by category and see field-specific verification for pricing, free-plan, and API information.`;
 const canonical = `${SITE_URL}/ai-tools`;
 
 const rows = toolsForCategoryPage('research').concat(
@@ -17,11 +17,11 @@ for (const t of rows) {
   if (!byCategory.has(t.category)) byCategory.set(t.category, []);
   byCategory.get(t.category)!.push(t);
 }
-const freeCount = TOOLS.filter((t) => t.freePlan).length;
-const apiCount = TOOLS.filter((t) => t.api).length;
-const verifiedDates = TOOLS.map((t) => t.verifiedAt).sort();
-const oldestVerified = verifiedDates[0];
 const today = new Date().toISOString().slice(0, 10);
+const verifiedCount = (field: 'freePlan' | 'api') => TOOLS.filter((tool) => {
+  const check = fieldPresentation(tool, field, today);
+  return Boolean(tool[field] && check.sources.length && !check.stale);
+}).length;
 ---
 
 <BaseLayout
@@ -36,9 +36,8 @@ const today = new Date().toISOString().slice(0, 10);
     <p>{description}</p>
     <div class="badges">
       <span class="badge">{TOOLS.length} tools</span>
-      <span class="badge">{freeCount} with a free plan</span>
-      <span class="badge">{apiCount} with an API</span>
-      <span class="badge">Data reviewed {formatMonthYear(oldestVerified)}</span>
+      <span class="badge">{verifiedCount('freePlan')} evidence-backed free plans</span>
+      <span class="badge">{verifiedCount('api')} evidence-backed APIs</span>
     </div>
   </section>
 
@@ -55,8 +54,6 @@ const today = new Date().toISOString().slice(0, 10);
     <a class="chip chip-alt" href="/search">Search and filter</a>
   </nav>
 
-  <AdSlot name="TOOLS_TOP" />
-
   {
     [...byCategory.entries()].map(([slug, tools]) => (
       <section class="listing" id={slug} aria-labelledby={`${slug}-heading`}>
@@ -72,7 +69,6 @@ const today = new Date().toISOString().slice(0, 10);
                 <th scope="col">Pricing</th>
                 <th scope="col">Free plan</th>
                 <th scope="col">API</th>
-                <th scope="col">Last verified</th>
                 <th scope="col">What it does</th>
               </tr>
             </thead>
@@ -88,13 +84,10 @@ const today = new Date().toISOString().slice(0, 10);
                     <a href={`/tool/${t.slug}`}>{t.name}</a>
                     {t.status !== 'active' && <span class="status-tag">{t.status}</span>}
                   </th>
-                  <td>{pricing.showValue ? PRICING_MODELS[t.pricing].label : 'Pricing not verified'}</td>
-                  <td>{freePlan.showValue ? (t.freePlan ? 'Yes' : 'No') : 'Unknown'}</td>
-                  <td>{api.showValue ? (t.api ? 'Yes' : 'No') : 'Unknown'}</td>
-                  <td>
-                    <span>Field evidence pending</span>
-                  </td>
-                  <td>{tagline.showValue ? t.tagline : 'Description not independently verified'}</td>
+                  <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
+                  <td>{freePlan.sources.length && !freePlan.stale ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
+                  <td>{api.sources.length && !api.stale ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
+                  <td>{tagline.sources.length && !tagline.stale ? t.tagline : 'Description not independently verified'}<FieldVerification check={tagline} /></td>
                 </tr>
               );})}
             </tbody>
@@ -103,6 +96,4 @@ const today = new Date().toISOString().slice(0, 10);
       </section>
     ))
   }
-
-  <AdSlot name="TOOLS_BOTTOM" />
 </BaseLayout>

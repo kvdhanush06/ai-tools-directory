@@ -1,4 +1,4 @@
-import { allCategoriesSorted, formatDate } from '../lib/tools.ts';
+import { allCategoriesSorted } from '../lib/tools.ts';
 import { BROWSE_VIEWS } from '../data/browse.ts';
 import { SITE_URL } from '../consts.ts';
 import { sitemapResponse, urlset } from '../lib/sitemap.ts';
@@ -21,7 +21,12 @@ export async function GET() {
       loc: `${SITE_URL}/ai-tools/${v.slug}`,
       changefreq: 'weekly',
       priority: '0.7'
-    }))
+    })),
+    {
+      loc: `${SITE_URL}/compare/builder`,
+      changefreq: 'monthly',
+      priority: '0.6'
+    }
   ];
   return sitemapResponse(urlset(entries));
 }

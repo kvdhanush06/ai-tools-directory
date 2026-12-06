@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { COMPARISONS } from '../../data/comparisons';
-import { getTool, getCategory } from '../../lib/tools';
+import { getTool } from '../../lib/tools';
 import { collectionPage } from '../../lib/schema';
 
 const title = 'Compare AI tools — AI Tools Directory';
@@ -34,8 +33,6 @@ const pairs = COMPARISONS.map((c) => ({
     </div>
   </section>
 
-  <AdSlot name="TOOLS_TOP" />
-
   <section class="prose" aria-labelledby="why">
     <h2 id="why">Why these comparisons are written by hand</h2>
     <p>
@@ -47,6 +44,8 @@ const pairs = COMPARISONS.map((c) => ({
       within weeks.
     </p>
   </section>
+
+  <p><a class="button" href="/compare/builder">Build a comparison from the directory</a></p>
 
   <section class="stack" aria-label="All comparisons">
     {
@@ -75,8 +74,6 @@ const pairs = COMPARISONS.map((c) => ({
     Looking for something else? <a href="/alternatives">Browse alternatives</a> ·
     <a href="/ai-tools">All tools</a> · <a href="/search">Search and filter</a>
   </p>
-
-  <AdSlot name="TOOLS_BOTTOM" />
 
   <script
     type="application/ld+json"

@@ -1,10 +1,9 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
-import { GUIDES, guidesByIntent, INTENT_LABELS } from '../../data/guides';
+import { guidesByIntent, INTENT_LABELS } from '../../data/guides';
 import {
   getTool,
   getCategory,
@@ -28,7 +27,6 @@ const picks = guide.picks
   .filter((p) => Boolean(p.tool));
 
 const canonical = `${SITE_URL}/guides/${guide.slug}`;
-const otherGuides = GUIDES.filter((g) => g.slug !== guide.slug);
 const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0);
 ---
 
@@ -50,8 +48,6 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
       <span class="badge">By Venkata Dhanush Kakarlamudi</span>
     </div>
   </section>
-
-  <AdSlot name="GUIDE_TOP" />
 
   <section aria-labelledby="picks">
     <h2 id="picks">{guide.picksHeading}</h2>
@@ -98,8 +94,6 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
     }
   </div>
 
-  <AdSlot name="GUIDE_INCONTENT" />
-
   <section aria-labelledby="faq">
     <h2 id="faq">Frequently asked questions</h2>
     <dl class="faq">
@@ -142,8 +136,6 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
     features change; every tool above links to its own page, which links to the
     vendor. Corrections are welcome — see <a href="/contact">contact</a>.
   </p>
-
-  <AdSlot name="GUIDE_BOTTOM" />
 
   <script
     type="application/ld+json"

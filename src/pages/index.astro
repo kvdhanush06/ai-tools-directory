@@ -1,15 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AdSlot from '../components/AdSlot.astro';
-import ToolLogo from '../components/ToolLogo.astro';
 import { SITE_URL } from '../consts';
+import { fieldPresentation } from '../lib/tool-facts';
 import {
   TOOLS,
   allCategoriesSorted,
   toolsByRank,
   PRICING_MODELS,
-  formatMonthYear,
-  toolCounts
 } from '../lib/tools';
 
 const title = 'AI Tools Directory — Curated AI Tools, Guides & Comparisons';
@@ -17,10 +14,14 @@ const description = `Discover ${TOOLS.length} AI tools by category, use case, pr
 const canonical = `${SITE_URL}/`;
 
 const cats = allCategoriesSorted();
-const counts = toolCounts();
-const popular = toolsByRank().slice(0, 8);
-const recent = [...TOOLS].sort((a, b) => b.launched.localeCompare(a.launched)).slice(0, 6);
-const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
+const today = new Date().toISOString().slice(0, 10);
+const counts = {
+  total: TOOLS.length,
+  free: TOOLS.filter((tool) => fieldPresentation(tool, 'freePlan', today).currentVerified).length,
+  api: TOOLS.filter((tool) => fieldPresentation(tool, 'api', today).currentVerified).length,
+  openSource: TOOLS.filter((tool) => fieldPresentation(tool, 'openSource', today).currentVerified).length
+};
+const featured = toolsByRank().slice(0, 8);
 ---
 
 <BaseLayout title={title} description={description} canonical={canonical}>
@@ -39,11 +40,9 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
     </form>
     <p class="kicker">
       {counts.total} tools · {counts.free} with a free plan · {counts.api} with an
-      API · {counts.openSource} open source · data reviewed {formatMonthYear(oldestVerified)}
+      API · {counts.openSource} open source
     </p>
   </section>
-
-  <AdSlot name="HOME_TOP" />
 
   <section aria-labelledby="cats-heading">
     <h2 id="cats-heading">Browse by category</h2>
@@ -58,7 +57,7 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
               <div class="badges">
                 <span class="badge">{n} tools</span>
                 <span class="badge">
-                  {TOOLS.filter((t) => t.category === c.slug && t.freePlan).length} free
+                  {TOOLS.filter((tool) => tool.category === c.slug && fieldPresentation(tool, 'freePlan', today).currentVerified).length} with verified free-plan evidence
                 </span>
               </div>
             </a>
@@ -68,13 +67,10 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
     </div>
   </section>
 
-  <AdSlot name="HOME_MID" />
-
   <section aria-labelledby="popular-heading">
-    <h2 id="popular-heading">Most popular tools</h2>
+    <h2 id="popular-heading">Curated starting points</h2>
     <p>
-      Ranked editorially by how widely each product is adopted. This is an
-      editorial ordering, not a traffic measurement.
+      A selection in editorial order. Product facts below are shown only when supported by current field evidence.
     </p>
     <div class="table-wrap">
       <table class="table">
@@ -90,7 +86,7 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
         </thead>
         <tbody>
           {
-            popular.map((t) => (
+            featured.map((t) => (
               <tr>
                 <th scope="row">
                   <a href={`/tool/${t.slug}`}>{t.name}</a>
@@ -100,36 +96,15 @@ const oldestVerified = TOOLS.map((t) => t.verifiedAt).sort()[0];
                     {cats.find((c) => c.slug === t.category)?.name}
                   </a>
                 </td>
-                <td>{PRICING_MODELS[t.pricing].label}</td>
-                <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                <td>{t.api ? 'Yes' : 'No'}</td>
-                <td>{t.tagline}</td>
+                <td>{fieldPresentation(t, 'pricing', today).showValue ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
+                <td>{fieldPresentation(t, 'freePlan', today).showValue ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{fieldPresentation(t, 'api', today).showValue ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{fieldPresentation(t, 'tagline', today).showValue ? t.tagline : 'Not independently verified'}</td>
               </tr>
             ))
           }
         </tbody>
       </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="recent-heading">
-    <h2 id="recent-heading">Recently launched</h2>
-    <div class="grid">
-      {
-        recent.map((t) => (
-          <a class="card card-tool" href={`/tool/${t.slug}`}>
-            <span class="card-tool-head">
-              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
-              <h3>{t.name}</h3>
-            </span>
-            <p>{t.tagline}</p>
-            <div class="badges">
-              <span class="badge">Launched {t.launched.slice(0, 7)}</span>
-              <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
-            </div>
-          </a>
-        ))
-      }
     </div>
   </section>
 

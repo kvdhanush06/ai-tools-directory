@@ -1,7 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
 import { ALTERNATIVES } from '../../data/alternatives';
@@ -50,8 +49,6 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
     </div>
   </section>
 
-  <AdSlot name="TOOL_TOP" />
-
   <section class="prose" aria-labelledby="reasons">
     <h2 id="reasons">Why each of these</h2>
     <div class="pick-list">
@@ -90,8 +87,6 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
       {set.whenNotToSwitch.map((w) => <li>{w}</li>)}
     </ul>
   </section>
-
-  <AdSlot name="TOOL_INCONTENT" />
 
   <section aria-labelledby="faq">
     <h2 id="faq">{set.title} questions</h2>
@@ -142,8 +137,6 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
       }
     </div>
   </section>
-
-  <AdSlot name="TOOL_BOTTOM" />
 
   <script
     type="application/ld+json"

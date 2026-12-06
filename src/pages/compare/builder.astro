@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../consts';
+import { TOOLS } from '../../data/tools';
+import { buildComparisonFacts } from '../../lib/comparison-builder';
+
+const title = 'Build an AI tool comparison — AI Tools Directory';
+const description = 'Choose two to four AI tools and compare their field verification, plans, platforms, APIs, and status side by side.';
+const canonical = `${SITE_URL}/compare/builder`;
+const toolOptions = TOOLS.map(({ slug, name }) => ({ slug, name }));
+const facts = buildComparisonFacts(TOOLS, new Date().toISOString().slice(0, 10));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  breadcrumbs={[{ label: 'Compare', href: '/compare' }, { label: 'Build a comparison' }]}
+>
+  <section class="hero">
+    <h1>Build a comparison</h1>
+    <p>Choose two to four tools. Each cell shows whether the directory has field-specific evidence; an older record date does not count as verification.</p>
+  </section>
+
+  <form id="comparison-builder" class="prose">
+    <label for="tools">Select two to four tools</label>
+    <select id="tools" name="tools" multiple size="10" aria-describedby="comparison-help">
+      {toolOptions.map(({ slug, name }) => <option value={slug}>{name}</option>)}
+    </select>
+    <p id="comparison-help">Use Ctrl (Windows/Linux) or Command (Mac) to select more than one tool. A shareable URL is created when you apply the selection.</p>
+    <button type="submit">Compare selected tools</button>
+    <button type="button" id="clear-comparison">Clear selection</button>
+  </form>
+  <noscript><p>The comparison selector requires JavaScript. The curated comparisons remain available from the <a href="/compare">comparison index</a>.</p></noscript>
+
+  <section id="comparison-result" aria-live="polite" aria-label="Comparison results">
+    <p>Select tools above to compare documented facts.</p>
+  </section>
+
+  <script type="application/json" id="comparison-data" set:html={JSON.stringify({ toolOptions, facts }).replaceAll('<', '\\u003c')} />
+  <script>
+    import '../../scripts/comparison-builder.js';
+  </script>
+</BaseLayout>

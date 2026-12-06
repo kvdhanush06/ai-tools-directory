@@ -1,16 +1,14 @@
 import { GUIDES } from '../data/guides.ts';
-import { TOOLS, toolsByRank, formatDate } from '../lib/tools.ts';
 import { COMPARISONS } from '../data/comparisons.ts';
 import { ALTERNATIVES } from '../data/alternatives.ts';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '../consts.ts';
 
 /**
- * RSS feed of everything with a real review date.
+ * RSS feed of dated editorial guides and comparisons.
  *
  * The value of a feed here is that each item carries a date a crawler can
  * trust, so a subscriber can tell an editorial update from a cosmetic change.
- * The combined feed is ordered by most recent review across guides, tool
- * verifications, comparisons, and alternatives guides.
+ * Legacy record dates are not treated as field verification and are excluded.
  */
 
 const escape = (value) =>
@@ -43,15 +41,6 @@ const items = [
     description: a.intro.slice(0, 300),
     category: 'Alternatives'
   })),
-  ...toolsByRank()
-    .slice(0, 20)
-    .map((t) => ({
-      title: `${t.name} — AI tool review`,
-      link: `${SITE_URL}/tool/${t.slug}`,
-      date: t.verifiedAt,
-      description: t.description.slice(0, 300),
-      category: 'Tool'
-    }))
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 export async function GET() {
