@@ -27,3 +27,8 @@ yarn-error.log*
 # OS files
 Thumbs.db
 .DS_Store
+
+# Local-only task materials and imported workspace attachments
+/TASK.md
+/AIToolsDirectory_Master_Prompt_2026_AppendOnly_Update.txt
+/.cloud-attachments/
