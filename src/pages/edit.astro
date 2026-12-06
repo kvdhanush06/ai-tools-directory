@@ -10,14 +10,9 @@ const description =
   'Correct a factual error on a tool listing. Small corrections are applied without ceremony; the form asks for the corrected value and a source so the change can be checked rather than taken on trust.';
 const canonical = `${SITE_URL}/edit`;
 
-const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(second.name));
 
-/**
- * The five fields a reader is most likely to have spotted as wrong. Naming
- * them here does two things: it tells someone with a specific correction where
- * to put it, and it makes the volume of each category of error visible to us,
- * which is a signal about which part of the data is going stale first.
- */
+/** Common correction types make submissions easier to route and review. */
 const EDITABLE_FIELDS = [
   { value: 'pricing', label: 'Pricing — a tier, price, or limit is wrong' },
   { value: 'free-plan', label: 'Free plan availability or its limit' },
@@ -70,14 +65,14 @@ const EDITABLE_FIELDS = [
       <span>Which listing?</span>
       <select name="tool-slug-field" required>
         <option value="">Choose a tool</option>
-        {sorted.map((t) => <option value={t.slug}>{t.name}</option>)}
+        {sortedTools.map((tool) => <option value={tool.slug}>{tool.name}</option>)}
       </select>
     </label>
     <label>
       <span>What is wrong?</span>
       <select name="field" required>
         <option value="">Choose a field</option>
-        {EDITABLE_FIELDS.map((f) => <option value={f.value}>{f.label}</option>)}
+        {EDITABLE_FIELDS.map((field) => <option value={field.value}>{field.label}</option>)}
       </select>
     </label>
     <label>

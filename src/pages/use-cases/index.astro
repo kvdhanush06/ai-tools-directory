@@ -9,16 +9,16 @@ const title = 'AI tools by use case — AI Tools Directory';
 const description =
   'Find AI tools by the job rather than the category. Every use case page compares its tools on pricing, free plans, and API access.';
 const canonical = `${SITE_URL}/use-cases`;
-const today = new Date().toISOString().slice(0, 10);
-const hasCurrentEvidence = (tool: ReturnType<typeof toolsForUseCase>[number], path: string) => {
-  const check = fieldPresentation(tool, path, today);
-  return check.showValue && !check.stale && check.label !== 'Disputed';
+const currentDate = new Date().toISOString().slice(0, 10);
+const hasCurrentEvidence = (tool: ReturnType<typeof toolsForUseCase>[number], fieldPath: string) => {
+  const verification = fieldPresentation(tool, fieldPath, currentDate);
+  return verification.showValue && !verification.stale && verification.label !== 'Disputed';
 };
 
-const useCases = publishableUseCases().map((u) => ({
-  useCase: u,
-  count: toolsForUseCase(u.slug).length,
-  free: toolsForUseCase(u.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
+const useCases = publishableUseCases().map((useCase) => ({
+  useCase,
+  count: toolsForUseCase(useCase.slug).length,
+  free: toolsForUseCase(useCase.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
 }));
 
 ---
@@ -70,7 +70,7 @@ const useCases = publishableUseCases().map((u) => ({
             <span class="badge">{free} with evidence-backed free plans</span>
             <span class="badge">
               {
-                [...new Set(toolsForUseCase(useCase.slug).map((t) => t.category))].length
+                [...new Set(toolsForUseCase(useCase.slug).map((tool) => tool.category))].length
               } categories
             </span>
           </div>

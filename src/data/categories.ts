@@ -58,16 +58,16 @@ export const categories: Category[] = [
   }
 ];
 
-export const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
+export const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
 
 export function getCategory(slug: string): Category | undefined {
   return categoryBySlug.get(slug);
 }
 
 export function subcategoriesFor(category: string) {
-  return SUBCATEGORIES.filter((s) => s.category === category);
+  return SUBCATEGORIES.filter((subcategory) => subcategory.category === category);
 }
 
 export function allCategoriesSorted() {
-  return [...categories].sort((a, b) => a.order - b.order);
+  return [...categories].sort((first, second) => first.order - second.order);
 }

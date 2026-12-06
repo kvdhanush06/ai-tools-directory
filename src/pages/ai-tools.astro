@@ -9,18 +9,18 @@ const title = 'All AI Tools — AI Tools Directory';
 const description = `Browse ${TOOLS.length} AI tool records by category and see field-specific verification for pricing, free-plan, and API information.`;
 const canonical = `${SITE_URL}/ai-tools`;
 
-const rows = toolsForCategoryPage('research').concat(
-  TOOLS.filter((t) => t.category !== 'research')
+const toolsInDisplayOrder = toolsForCategoryPage('research').concat(
+  TOOLS.filter((tool) => tool.category !== 'research')
 );
-const byCategory = new Map<string, typeof TOOLS>();
-for (const t of rows) {
-  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
-  byCategory.get(t.category)!.push(t);
+const toolsGroupedByCategory = new Map<string, typeof TOOLS>();
+for (const tool of toolsInDisplayOrder) {
+  if (!toolsGroupedByCategory.has(tool.category)) toolsGroupedByCategory.set(tool.category, []);
+  toolsGroupedByCategory.get(tool.category)!.push(tool);
 }
-const today = new Date().toISOString().slice(0, 10);
+const currentDate = new Date().toISOString().slice(0, 10);
 const verifiedCount = (field: 'freePlan' | 'api') => TOOLS.filter((tool) => {
-  const check = fieldPresentation(tool, field, today);
-  return Boolean(tool[field] && check.sources.length && !check.stale);
+  const verification = fieldPresentation(tool, field, currentDate);
+  return Boolean(tool[field] && verification.sources.length && !verification.stale);
 }).length;
 ---
 
@@ -42,8 +42,8 @@ const verifiedCount = (field: 'freePlan' | 'api') => TOOLS.filter((tool) => {
   </section>
 
   <nav class="chip-row" aria-label="Jump to category">
-    {[...byCategory.keys()].map((slug) => (
-      <a class="chip" href={`#${slug}`}>{getCategory(slug)?.name}</a>
+    {[...toolsGroupedByCategory.keys()].map((categorySlug) => (
+      <a class="chip" href={`#${categorySlug}`}>{getCategory(categorySlug)?.name}</a>
     ))}
   </nav>
 
@@ -55,12 +55,12 @@ const verifiedCount = (field: 'freePlan' | 'api') => TOOLS.filter((tool) => {
   </nav>
 
   {
-    [...byCategory.entries()].map(([slug, tools]) => (
-      <section class="listing" id={slug} aria-labelledby={`${slug}-heading`}>
-        <h2 id={`${slug}-heading`}>
-          <a href={`/category/${slug}`}>{getCategory(slug)?.name}</a>
+    [...toolsGroupedByCategory.entries()].map(([categorySlug, tools]) => (
+      <section class="listing" id={categorySlug} aria-labelledby={`${categorySlug}-heading`}>
+        <h2 id={`${categorySlug}-heading`}>
+          <a href={`/category/${categorySlug}`}>{getCategory(categorySlug)?.name}</a>
         </h2>
-        <p class="section-lede">{getCategory(slug)?.desc}</p>
+        <p class="section-lede">{getCategory(categorySlug)?.desc}</p>
         <div class="table-wrap">
           <table class="table">
             <thead>
@@ -73,21 +73,21 @@ const verifiedCount = (field: 'freePlan' | 'api') => TOOLS.filter((tool) => {
               </tr>
             </thead>
             <tbody>
-              {tools.map((t) => {
-                const pricing = fieldPresentation(t, 'pricing', today);
-                const freePlan = fieldPresentation(t, 'freePlan', today);
-                const api = fieldPresentation(t, 'api', today);
-                const tagline = fieldPresentation(t, 'tagline', today);
+              {tools.map((tool) => {
+                const pricing = fieldPresentation(tool, 'pricing', currentDate);
+                const freePlan = fieldPresentation(tool, 'freePlan', currentDate);
+                const api = fieldPresentation(tool, 'api', currentDate);
+                const tagline = fieldPresentation(tool, 'tagline', currentDate);
                 return (
                 <tr>
                   <th scope="row">
-                    <a href={`/tool/${t.slug}`}>{t.name}</a>
-                    {t.status !== 'active' && <span class="status-tag">{t.status}</span>}
+                    <a href={`/tool/${tool.slug}`}>{tool.name}</a>
+                    {tool.status !== 'active' && <span class="status-tag">{tool.status}</span>}
                   </th>
-                  <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
-                  <td>{freePlan.sources.length && !freePlan.stale ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
-                  <td>{api.sources.length && !api.stale ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
-                  <td>{tagline.sources.length && !tagline.stale ? t.tagline : 'Description not independently verified'}<FieldVerification check={tagline} /></td>
+                  <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[tool.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
+                  <td>{freePlan.sources.length && !freePlan.stale ? (tool.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
+                  <td>{api.sources.length && !api.stale ? (tool.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
+                  <td>{tagline.sources.length && !tagline.stale ? tool.tagline : 'Description not independently verified'}<FieldVerification check={tagline} /></td>
                 </tr>
               );})}
             </tbody>

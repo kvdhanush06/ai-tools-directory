@@ -1,52 +1,52 @@
-/** Refresh labels only. The page never fetches sources or changes evidence. */
+/** Refresh displayed labels and structured data from their stored review dates. */
 export function refreshFieldFreshness(root, today = new Date().toISOString().slice(0, 10)) {
-  let changed = false;
-  for (const marker of root.querySelectorAll('[data-review-due]')) {
-    if (marker.dataset.reviewDue < today && !marker.textContent) {
-      marker.textContent = ' · Stale';
-      changed = true;
+  let labelsChanged = false;
+  for (const fieldMarker of root.querySelectorAll('[data-review-due]')) {
+    if (fieldMarker.dataset.reviewDue < today && !fieldMarker.textContent) {
+      fieldMarker.textContent = ' · Stale';
+      labelsChanged = true;
     }
   }
-  return changed;
+  return labelsChanged;
 }
 
 export function refreshToolFreshness(root, today = new Date().toISOString().slice(0, 10)) {
   const labelsChanged = refreshFieldFreshness(root, today);
-  const schema = root.getElementById('tool-structured-data');
-  if (!schema?.textContent) return;
+  const structuredDataElement = root.getElementById('tool-structured-data');
+  if (!structuredDataElement?.textContent) return;
 
-  const reviewDates = JSON.parse(schema.dataset.applicationReviewDates ?? '{}');
-  const offerReviewDates = JSON.parse(schema.dataset.offerReviewDates ?? '[]');
-  const expiredFields = Object.keys(reviewDates).filter((key) => reviewDates[key] < today);
-  const graph = JSON.parse(schema.textContent);
-  const application = graph['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
-  const expiredOffer = offerReviewDates.some((date) => date < today);
-  const hasExpiredOffer = expiredOffer || application?.offers?.some(({ priceValidUntil }) => priceValidUntil && priceValidUntil < today);
-  if (!labelsChanged && expiredFields.length === 0 && !hasExpiredOffer) return;
+  const applicationReviewDates = JSON.parse(structuredDataElement.dataset.applicationReviewDates ?? '{}');
+  const offerReviewDates = JSON.parse(structuredDataElement.dataset.offerReviewDates ?? '[]');
+  const expiredFieldPaths = Object.keys(applicationReviewDates).filter((fieldPath) => applicationReviewDates[fieldPath] < today);
+  const structuredData = JSON.parse(structuredDataElement.textContent);
+  const application = structuredData['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
+  const hasExpiredOfferReview = offerReviewDates.some((reviewDate) => reviewDate < today);
+  const hasExpiredOffer = hasExpiredOfferReview || application?.offers?.some(({ priceValidUntil }) => priceValidUntil && priceValidUntil < today);
+  if (!labelsChanged && expiredFieldPaths.length === 0 && !hasExpiredOffer) return;
 
-  for (const key of expiredFields) {
-    if (key === 'author.address') {
+  for (const fieldPath of expiredFieldPaths) {
+    if (fieldPath === 'author.address') {
       if (application?.author) delete application.author.address;
-    } else if (key.startsWith('operatingSystem.')) {
+    } else if (fieldPath.startsWith('operatingSystem.')) {
       if (application?.operatingSystem) {
-        const label = key.slice('operatingSystem.'.length);
-        const remaining = application.operatingSystem.split(', ').filter((item) => item !== label);
+        const operatingSystem = fieldPath.slice('operatingSystem.'.length);
+        const remaining = application.operatingSystem.split(', ').filter((item) => item !== operatingSystem);
         if (remaining.length) application.operatingSystem = remaining.join(', ');
         else delete application.operatingSystem;
       }
-    } else if (key.startsWith('alternateName.')) {
+    } else if (fieldPath.startsWith('alternateName.')) {
       if (application?.alternateName) {
-        const label = key.slice('alternateName.'.length);
-        const remaining = application.alternateName.filter((item) => item !== label);
+        const alternateName = fieldPath.slice('alternateName.'.length);
+        const remaining = application.alternateName.filter((item) => item !== alternateName);
         if (remaining.length) application.alternateName = remaining;
         else delete application.alternateName;
       }
     } else if (application) {
-      delete application[key];
+      delete application[fieldPath];
     }
-    delete reviewDates[key];
+    delete applicationReviewDates[fieldPath];
   }
-  if (expiredOffer && application?.offers) application.offers = [];
+  if (hasExpiredOfferReview && application?.offers) application.offers = [];
   if (application?.offers) {
     application.offers = application.offers.filter(({ priceValidUntil }) => !priceValidUntil || priceValidUntil >= today);
     if (!application.offers.some(({ price }) => price === '0.00') && application.isAccessibleForFree === true) {
@@ -55,13 +55,13 @@ export function refreshToolFreshness(root, today = new Date().toISOString().slic
     if (!application.offers.length) delete application.offers;
   }
 
-  const faq = graph['@graph'].find((node) => node['@type'] === 'FAQPage');
+  const faq = structuredData['@graph'].find((node) => node['@type'] === 'FAQPage');
   if (labelsChanged && faq) {
     root.querySelectorAll('[data-faq-answer]').forEach((answer, index) => {
       faq.mainEntity[index].acceptedAnswer.text = answer.textContent?.replace(/\s+/g, ' ').trim();
     });
   }
-  schema.dataset.applicationReviewDates = JSON.stringify(reviewDates);
-  schema.dataset.offerReviewDates = JSON.stringify(offerReviewDates.filter((date) => date >= today));
-  schema.textContent = JSON.stringify(graph);
+  structuredDataElement.dataset.applicationReviewDates = JSON.stringify(applicationReviewDates);
+  structuredDataElement.dataset.offerReviewDates = JSON.stringify(offerReviewDates.filter((reviewDate) => reviewDate >= today));
+  structuredDataElement.textContent = JSON.stringify(structuredData);
 }

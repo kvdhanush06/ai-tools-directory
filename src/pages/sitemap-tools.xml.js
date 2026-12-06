@@ -2,17 +2,10 @@ import { TOOLS } from '../lib/tools.ts';
 import { SITE_URL } from '../consts.ts';
 import { sitemapResponse, urlset } from '../lib/sitemap.ts';
 
-/**
- * Tool pages without a record-level lastmod.
- *
- * This is the one section where a truthful lastmod genuinely matters: a
- * crawler comparing the declared date against the previous crawl can tell
- * that a pricing record was re-checked, which is exactly the signal the
- * Legacy `verifiedAt` values do not establish when public facts changed.
- */
+/** Tool pages omit lastmod because legacy verification dates are not reliable. */
 export async function GET() {
-  const entries = TOOLS.map((t) => ({
-    loc: `${SITE_URL}/tool/${t.slug}`,
+  const entries = TOOLS.map((tool) => ({
+    loc: `${SITE_URL}/tool/${tool.slug}`,
     changefreq: 'monthly',
     priority: '0.7'
   }));

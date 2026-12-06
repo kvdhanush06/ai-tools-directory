@@ -10,7 +10,7 @@ const description =
   'Report incorrect information, request removal of a listing, or flag a product that no longer exists. Reports are checked against the vendor’s own site.';
 const canonical = `${SITE_URL}/report`;
 
-const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(second.name));
 ---
 
 <BaseLayout
@@ -56,7 +56,7 @@ const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
       <span>Which listing?</span>
       <select name="tool-slug-field" required>
         <option value="">Choose a tool</option>
-        {sorted.map((t) => <option value={t.slug}>{t.name}</option>)}
+        {sortedTools.map((tool) => <option value={tool.slug}>{tool.name}</option>)}
       </select>
     </label>
     <label>

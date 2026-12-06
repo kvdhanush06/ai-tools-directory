@@ -12,15 +12,17 @@ type DocumentedInteroperability = {
   transport?: string[];
 };
 
-function documentedInteroperability(entries: DocumentedInteroperability[]): Pick<Tool, 'interoperability' | 'fieldClaims'> {
-  const interoperability = entries.map(({ protocol, role, documentationUrl, evidenceId, version, transport }) => ({
+function documentedInteroperability(
+  entries: DocumentedInteroperability[]
+): Pick<Tool, 'interoperability' | 'fieldClaims'> {
+  const interoperabilityClaims = entries.map(({ protocol, role, documentationUrl, evidenceId, version, transport }) => ({
     protocol, role, official: true, documentationUrl, evidenceIds: [evidenceId],
     ...(version ? { version } : {}), ...(transport ? { transport } : {})
   }));
-  const fieldClaims = entries.map((entry, index) => {
-    const record = interoperability[index];
+  const fieldClaims = entries.map((entry, claimIndex) => {
+    const claimValue = interoperabilityClaims[claimIndex];
     return {
-      fieldPath: `interoperability.${index}`,
+      fieldPath: `interoperability.${claimIndex}`,
       status: 'vendor-stated' as const,
       nextReviewAt: '2027-03-06',
       evidence: [{
@@ -30,7 +32,7 @@ function documentedInteroperability(entries: DocumentedInteroperability[]): Pick
         sourceType: 'official-documentation' as const,
         publisher: entry.publisher,
         locator: entry.locator,
-        observedValue: JSON.stringify(record),
+        observedValue: JSON.stringify(claimValue),
         firstObservedAt: '2026-12-06',
         lastCheckedAt: '2026-12-06',
         status: 'vendor-stated' as const,
@@ -39,19 +41,8 @@ function documentedInteroperability(entries: DocumentedInteroperability[]): Pick
       }]
     };
   });
-  return { interoperability, fieldClaims };
+  return { interoperability: interoperabilityClaims, fieldClaims };
 }
-
-/**
- * Editorial note on data accuracy
- * -------------------------------
- * The legacy `verifiedAt` date and `needsVerification` flag are record-level
- * metadata. Use `fieldClaims` to record sources, check dates, and next review
- * dates for individual facts. See the project README and TASK checklist.
- *
- * Where a figure is not confidently known, the price is recorded as
- * 'See pricing page' rather than guessed.
- */
 
 const tools: Tool[] = [
   {
@@ -3004,7 +2995,7 @@ const tools: Tool[] = [
 
 export const TOOLS: Tool[] = tools;
 
-export const toolBySlug = new Map(tools.map((t) => [t.slug, t]));
+export const toolBySlug = new Map(tools.map((tool) => [tool.slug, tool]));
 
 export function getTool(slug: string): Tool | undefined {
   return toolBySlug.get(slug);
@@ -3015,13 +3006,13 @@ export function allTools(): Tool[] {
 }
 
 export function toolsByCategory(category: string): Tool[] {
-  return tools.filter((t) => t.category === category);
+  return tools.filter((tool) => tool.category === category);
 }
 
 export function toolsByRank(): Tool[] {
-  return [...tools].sort((a, b) => a.editorRank - b.editorRank);
+  return [...tools].sort((first, second) => first.editorRank - second.editorRank);
 }
 
 export function toolsBySubcategory(subcategory: string): Tool[] {
-  return tools.filter((t) => t.subcategory === subcategory);
+  return tools.filter((tool) => tool.subcategory === subcategory);
 }

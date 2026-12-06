@@ -14,7 +14,7 @@ import { collectionPage, itemListOfTools, faqPage } from '../../lib/schema';
 import { fieldPresentation } from '../../lib/tool-facts';
 
 export function getStaticPaths() {
-  return publishableAudiences().map((a) => ({ params: { slug: a.slug } }));
+  return publishableAudiences().map((audience) => ({ params: { slug: audience.slug } }));
 }
 
 const { slug } = Astro.params;
@@ -23,24 +23,20 @@ if (!audience) throw new Error('Audience not found: ' + slug);
 
 const tools = toolsForAudience(audience.slug);
 const today = new Date().toISOString().slice(0, 10);
-const visible = (tool: (typeof tools)[number], path: string) => {
-  const fact = fieldPresentation(tool, path, today);
-  return fact.showValue && !fact.stale && fact.label !== 'Disputed';
+const hasVisibleFieldValue = (tool: (typeof tools)[number], fieldPath: string) => {
+  const verification = fieldPresentation(tool, fieldPath, today);
+  return verification.showValue && !verification.stale && verification.label !== 'Disputed';
 };
-const evidenceBackedFreeCount = tools.filter((tool) => visible(tool, 'freePlan') && tool.freePlan).length;
+const evidenceBackedFreeCount = tools.filter((tool) => hasVisibleFieldValue(tool, 'freePlan') && tool.freePlan).length;
 const canonical = `${SITE_URL}/audiences/${audience.slug}`;
 
 const byCategory = new Map<string, typeof tools>();
-for (const t of tools) {
-  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
-  byCategory.get(t.category)!.push(t);
+for (const tool of tools) {
+  if (!byCategory.has(tool.category)) byCategory.set(tool.category, []);
+  byCategory.get(tool.category)!.push(tool);
 }
 
-/**
- * Guides written for this audience. Derived from the guides' own picks, so a
- * guide cannot claim an audience it does not recommend for, and an audience
- * page cannot link a guide that does not mention its tools.
- */
+/** Match audience guides from the tools each guide recommends. */
 const relatedGuides = Object.entries(GUIDE_SUMMARIES)
   .filter(([guideSlug]) =>
     ['ai-tools-for-research', 'best-ai-tools-for-developers', 'best-ai-tools-for-students', 'best-ai-tools-for-marketing', 'ai-tools-for-designers', 'ai-tools-for-content-creators', 'ai-tools-for-customer-support', 'ai-tools-for-product-managers', 'ai-tools-for-startups', 'ai-tools-for-small-business'].includes(guideSlug)
@@ -51,9 +47,9 @@ const faq = [
   {
     q: `What is the best AI tool for ${audience.name.toLowerCase()}?`,
     a: `It depends on which part of the job is hardest rather than on which tool is newest. ${tools
-      .filter((tool) => visible(tool, 'tagline'))
+      .filter((tool) => hasVisibleFieldValue(tool, 'tagline'))
       .slice(0, 3)
-      .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
+      .map((tool) => `${tool.name} (${tool.tagline.toLowerCase()})`)
       .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose recorded limitation matters least for your specific work.`
   },
   {
@@ -87,7 +83,7 @@ const faq = [
     <section aria-labelledby="start">
       <h2 id="start">Start here</h2>
       <ol>
-        {audience.startHere.map((s) => <li>{s}</li>)}
+        {audience.startHere.map((step) => <li>{step}</li>)}
       </ol>
     </section>
   </div>
@@ -99,17 +95,17 @@ const faq = [
     </p>
     <div class="grid">
       {
-        tools.map((t) => (
-          <a class="card card-tool" href={`/tool/${t.slug}`}>
+        tools.map((tool) => (
+          <a class="card card-tool" href={`/tool/${tool.slug}`}>
             <span class="card-tool-head">
-              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
-              <h3>{t.name}</h3>
+              <ToolLogo name={tool.name} slug={tool.slug} logo={tool.logo} size={32} />
+              <h3>{tool.name}</h3>
             </span>
-            <p>{visible(t, 'tagline') ? t.tagline : 'No current field evidence provided for this description.'}</p>
+            <p>{hasVisibleFieldValue(tool, 'tagline') ? tool.tagline : 'No current field evidence provided for this description.'}</p>
             <div class="badges">
-              <span class="badge">{getCategory(t.category)?.name}</span>
-              <span class="badge">{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Pricing not independently verified'}</span>
-              {visible(t, 'freePlan') && <span class="badge">{t.freePlan ? 'Free plan' : 'No free plan'}</span>}
+              <span class="badge">{getCategory(tool.category)?.name}</span>
+              <span class="badge">{hasVisibleFieldValue(tool, 'pricing') ? PRICING_MODELS[tool.pricing].label : 'Pricing not independently verified'}</span>
+              {hasVisibleFieldValue(tool, 'freePlan') && <span class="badge">{tool.freePlan ? 'Free plan' : 'No free plan'}</span>}
             </div>
           </a>
         ))
@@ -126,7 +122,7 @@ const faq = [
         the recommendations do.
       </p>
       <ul>
-        {audience.notFor.map((n) => <li>{n}</li>)}
+        {audience.notFor.map((limitation) => <li>{limitation}</li>)}
       </ul>
     </section>
   </div>
@@ -147,20 +143,20 @@ const faq = [
         </thead>
         <tbody>
           {
-            tools.map((t) => (
+            tools.map((tool) => (
               <tr>
                 <th scope="row">
-                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                  <a href={`/tool/${tool.slug}`}>{tool.name}</a>
                 </th>
                 <td>
-                  <a href={`/category/${t.category}`}>
-                    {getCategory(t.category)?.name}
+                  <a href={`/category/${tool.category}`}>
+                    {getCategory(tool.category)?.name}
                   </a>
                 </td>
-                <td>{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
-                <td>{visible(t, 'freePlan') ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{visible(t, 'api') ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{visible(t, 'features.0') ? t.features[0] : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'pricing') ? PRICING_MODELS[tool.pricing].label : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'freePlan') ? (tool.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'api') ? (tool.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'features.0') ? tool.features[0] : 'Not independently verified'}</td>
               </tr>
             ))
           }
@@ -174,9 +170,9 @@ const faq = [
       <section aria-labelledby="by-cat">
         <h2 id="by-cat">Where they sit in the directory</h2>
         <nav class="chip-row" aria-label="Categories represented">
-          {[...byCategory.keys()].map((c) => (
-            <a class="chip" href={`/category/${c}`}>
-              {getCategory(c)?.name} ({byCategory.get(c)!.length})
+          {[...byCategory.keys()].map((categorySlug) => (
+            <a class="chip" href={`/category/${categorySlug}`}>
+              {getCategory(categorySlug)?.name} ({byCategory.get(categorySlug)!.length})
             </a>
           ))}
         </nav>

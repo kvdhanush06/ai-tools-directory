@@ -1,27 +1,6 @@
 import type { Guide } from './types';
 
-/**
- * Guide content.
- *
- * These twenty guides previously existed as twenty byte-identical Astro
- * files that differed only in their title, description and canonical URL.
- * Every one of them contained the same three sentences about choosing tools,
- * the same "pick 1 general assistant + 1 domain tool + 1 automation tool"
- * paragraph, and no links to any tool page at all.
- *
- * Content lives in data rather than in page files so that:
- *   - the guides index, the sitemap, the use-case cross-references and the
- *     category cross-references all read the same records
- *   - every guide is guaranteed to link out to the tools it actually mentions,
- *     because "Tools mentioned" is generated from the picks array
- *   - a tool removed from the directory cannot leave a guide linking to a
- *     page that no longer exists; check-data.mjs fails the build instead
- *
- * Editorial standard applied throughout: where a specific number cannot be
- * verified, the guide links to the vendor's own page rather than asserting a
- * figure. Where the honest answer is "it depends", the guide says what it
- * depends on instead of picking a winner.
- */
+/** Guide content shared by guide pages, indexes, sitemaps, and cross-links. */
 export const GUIDES: Guide[] = [
   {
     slug: 'best-ai-tools-for-developers',
@@ -2051,17 +2030,17 @@ export const GUIDES: Guide[] = [
   }
 ];
 
-export const guideBySlug = new Map(GUIDES.map((g) => [g.slug, g]));
+export const guideBySlug = new Map(GUIDES.map((guide) => [guide.slug, guide]));
 
 export function getGuide(slug: string): Guide | undefined {
   return guideBySlug.get(slug);
 }
 
-export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
+export const GUIDE_SLUGS = GUIDES.map((guide) => guide.slug);
 
 /** One-line summaries, used by the guides index and use-case cross-links. */
 export const GUIDE_SUMMARIES: Record<string, string> = Object.fromEntries(
-  GUIDES.map((g) => [g.slug, g.intro.split('. ')[0] + '.'])
+  GUIDES.map((guide) => [guide.slug, guide.intro.split('. ')[0] + '.'])
 );
 
 export function guidesByIntent() {
@@ -2077,7 +2056,7 @@ export function guidesByIntent() {
   for (const intent of order) {
     groups.set(
       intent,
-      GUIDES.filter((g) => g.intent === intent)
+      GUIDES.filter((guide) => guide.intent === intent)
     );
   }
   return groups;

@@ -75,10 +75,7 @@ export function toolSoftwareApplicationPresentation(tool: Tool, today: string) {
   return { markup, reviewDates, offerReviewDates };
 }
 
-/**
- * FAQPage markup, generated from the same array that renders the visible
- * definition list. A page with no visible FAQ must not emit this.
- */
+/** Build FAQ markup from the entries rendered in the page definition list. */
 export function faqPage(faq: FaqEntry[]) {
   return {
     '@type': 'FAQPage',
@@ -95,11 +92,11 @@ export function itemListOfTools(tools: Tool[], name: string) {
     '@type': 'ItemList',
     name,
     numberOfItems: tools.length,
-    itemListElement: tools.map((t, i) => ({
+    itemListElement: tools.map((tool, index) => ({
       '@type': 'ListItem',
-      position: i + 1,
-      url: absUrl(`/tool/${t.slug}`),
-      name: t.name
+      position: index + 1,
+      url: absUrl(`/tool/${tool.slug}`),
+      name: tool.name
     }))
   };
 }

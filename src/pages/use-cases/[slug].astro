@@ -9,7 +9,7 @@ import { GUIDE_SUMMARIES } from '../../data/guides';
 import { fieldPresentation } from '../../lib/tool-facts';
 
 export function getStaticPaths() {
-  return publishableUseCases().map((u) => ({ params: { slug: u.slug } }));
+  return publishableUseCases().map((useCase) => ({ params: { slug: useCase.slug } }));
 }
 
 const { slug } = Astro.params;
@@ -18,34 +18,31 @@ if (!useCase) throw new Error('Use case not found: ' + slug);
 
 const tools = toolsForUseCase(useCase.slug);
 const today = new Date().toISOString().slice(0, 10);
-const visible = (tool: (typeof tools)[number], path: string) => {
-  const fact = fieldPresentation(tool, path, today);
-  return fact.showValue && !fact.stale && fact.label !== 'Disputed';
+const hasVisibleFieldValue = (tool: (typeof tools)[number], fieldPath: string) => {
+  const verification = fieldPresentation(tool, fieldPath, today);
+  return verification.showValue && !verification.stale && verification.label !== 'Disputed';
 };
-const verifiedCount = (path: string, predicate: (tool: (typeof tools)[number]) => boolean) =>
-  tools.filter((tool) => visible(tool, path) && predicate(tool)).length;
+const verifiedCount = (fieldPath: string, predicate: (tool: (typeof tools)[number]) => boolean) =>
+  tools.filter((tool) => hasVisibleFieldValue(tool, fieldPath) && predicate(tool)).length;
 const canonical = `${SITE_URL}/use-cases/${useCase.slug}`;
 const byCategory = new Map<string, typeof tools>();
-for (const t of tools) {
-  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
-  byCategory.get(t.category)!.push(t);
+for (const tool of tools) {
+  if (!byCategory.has(tool.category)) byCategory.set(tool.category, []);
+  byCategory.get(tool.category)!.push(tool);
 }
 
 const guides = useCase.guideSlugs
-  .map((s) => ({ slug: s, summary: GUIDE_SUMMARIES[s] }))
-  .filter((g) => Boolean(g.summary));
+  .map((guideSlug) => ({ slug: guideSlug, summary: GUIDE_SUMMARIES[guideSlug] }))
+  .filter((guide) => Boolean(guide.summary));
 
-/**
- * Generated from the same tool list rendered below, so the markup cannot
- * claim an FAQ the page does not show.
- */
+/** Build FAQ answers from the same tool list rendered on this page. */
 const faq = [
   {
     q: `What is the best AI tool for ${useCase.shortName.toLowerCase()}?`,
     a: `It depends on which part of the job is hardest. ${tools
-      .filter((tool) => visible(tool, 'tagline'))
+      .filter((tool) => hasVisibleFieldValue(tool, 'tagline'))
       .slice(0, 3)
-      .map((t) => `${t.name} (${t.tagline.toLowerCase()})`)
+      .map((tool) => `${tool.name} (${tool.tagline.toLowerCase()})`)
       .join('; ') || 'Compare the listings below and inspect their evidence and limitations.'}. Start with the one whose limitation matters least for your specific work.`
   },
   {
@@ -86,17 +83,17 @@ const faq = [
     </p>
     <div class="grid">
       {
-        tools.map((t) => (
-          <a class="card card-tool" href={`/tool/${t.slug}`}>
+        tools.map((tool) => (
+          <a class="card card-tool" href={`/tool/${tool.slug}`}>
             <span class="card-tool-head">
-              <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
-              <h3>{t.name}</h3>
+              <ToolLogo name={tool.name} slug={tool.slug} logo={tool.logo} size={32} />
+              <h3>{tool.name}</h3>
             </span>
-            <p>{visible(t, 'tagline') ? t.tagline : 'No current field evidence provided for this description.'}</p>
+            <p>{hasVisibleFieldValue(tool, 'tagline') ? tool.tagline : 'No current field evidence provided for this description.'}</p>
             <div class="badges">
-              <span class="badge">{getCategory(t.category)?.name}</span>
-              <span class="badge">{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Pricing not independently verified'}</span>
-              {visible(t, 'freePlan') && <span class="badge">{t.freePlan ? 'Free plan' : 'No free plan'}</span>}
+              <span class="badge">{getCategory(tool.category)?.name}</span>
+              <span class="badge">{hasVisibleFieldValue(tool, 'pricing') ? PRICING_MODELS[tool.pricing].label : 'Pricing not independently verified'}</span>
+              {hasVisibleFieldValue(tool, 'freePlan') && <span class="badge">{tool.freePlan ? 'Free plan' : 'No free plan'}</span>}
             </div>
           </a>
         ))
@@ -120,16 +117,16 @@ const faq = [
         </thead>
         <tbody>
           {
-            tools.map((t) => (
+            tools.map((tool) => (
               <tr>
                 <th scope="row">
-                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                  <a href={`/tool/${tool.slug}`}>{tool.name}</a>
                 </th>
-                <td>{visible(t, 'pricing') ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
-                <td>{visible(t, 'freePlan') ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{visible(t, 'api') ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{visible(t, 'openSource') ? (t.openSource ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{visible(t, 'features.0') ? t.features[0] : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'pricing') ? PRICING_MODELS[tool.pricing].label : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'freePlan') ? (tool.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'api') ? (tool.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'openSource') ? (tool.openSource ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{hasVisibleFieldValue(tool, 'features.0') ? tool.features[0] : 'Not independently verified'}</td>
               </tr>
             ))
           }
@@ -143,9 +140,9 @@ const faq = [
       <section aria-labelledby="by-cat">
         <h2 id="by-cat">Where they sit in the directory</h2>
         <nav class="chip-row" aria-label="Categories represented">
-          {[...byCategory.keys()].map((c) => (
-            <a class="chip" href={`/category/${c}`}>
-              {getCategory(c)?.name} ({byCategory.get(c)!.length})
+          {[...byCategory.keys()].map((categorySlug) => (
+            <a class="chip" href={`/category/${categorySlug}`}>
+              {getCategory(categorySlug)?.name} ({byCategory.get(categorySlug)!.length})
             </a>
           ))}
         </nav>
@@ -158,10 +155,10 @@ const faq = [
       <section aria-labelledby="guides">
         <h2 id="guides">Guides covering this</h2>
         <div class="grid">
-          {guides.map((g) => (
-            <a class="card" href={`/guides/${g.slug}`}>
-              <h3>{g.slug.replace(/-/g, ' ')}</h3>
-              <p>{g.summary}</p>
+          {guides.map((guide) => (
+            <a class="card" href={`/guides/${guide.slug}`}>
+              <h3>{guide.slug.replace(/-/g, ' ')}</h3>
+              <p>{guide.summary}</p>
             </a>
           ))}
         </div>

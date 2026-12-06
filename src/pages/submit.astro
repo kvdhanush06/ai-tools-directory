@@ -10,7 +10,7 @@ const description =
   'Suggest an AI tool for the directory. Every submission is checked against the vendor’s own site before it is published, and told either way.';
 const canonical = `${SITE_URL}/submit`;
 
-const cats = allCategoriesSorted();
+const categories = allCategoriesSorted();
 ---
 
 <BaseLayout
@@ -63,7 +63,7 @@ const cats = allCategoriesSorted();
       <span>Category</span>
       <select name="category">
         <option value="">Not sure</option>
-        {cats.map((c) => <option value={c.slug}>{c.name}</option>)}
+        {categories.map((category) => <option value={category.slug}>{category.name}</option>)}
       </select>
     </label>
     <label>

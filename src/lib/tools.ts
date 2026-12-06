@@ -54,35 +54,29 @@ export const TOOL_SORTS: Array<{ value: ToolSort; label: string }> = [
   { value: 'price-asc', label: 'Free first' }
 ];
 
-/**
- * Fields searched by the tool search. Deliberately excludes `description`,
- * which is long-form prose: matching on it returns tools that merely share
- * a topic rather than a tool that answers the query. Use-case and audience
- * labels are folded in so a search for "transcription" or "students" reaches
- * the right tools without matching on prose.
- */
+/** Normalize searchable text while keeping matching accents and punctuation independent. */
 export function normalizeSearchText(value: string): string {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 }
 
 function searchCorpus(tool: Tool): string {
-  const sub = tool.subcategory.replace(/-/g, ' ');
-  const cat = getCategory(tool.category)?.name ?? tool.category;
+  const subcategoryName = tool.subcategory.replace(/-/g, ' ');
+  const categoryName = getCategory(tool.category)?.name ?? tool.category;
   const useCaseLabels = tool.useCases
-    .map((slug) => USE_CASES.find((u) => u.slug === slug))
+    .map((slug) => USE_CASES.find((useCase) => useCase.slug === slug))
     .filter(Boolean)
-    .map((u) => `${u!.name} ${u!.shortName} ${u!.desc}`);
+    .map((useCase) => `${useCase!.name} ${useCase!.shortName} ${useCase!.desc}`);
   const audienceLabels = tool.targetUsers
-    .map((slug) => AUDIENCES.find((a) => a.slug === slug)?.name ?? '')
+    .map((slug) => AUDIENCES.find((audience) => audience.slug === slug)?.name ?? '')
     .filter(Boolean);
   return [
     tool.name,
     ...(tool.previousNames ?? []),
     tool.tagline,
     tool.description,
-    cat,
-    sub,
+    categoryName,
+    subcategoryName,
     tool.company,
     tool.pricing,
     tool.pricingNote,
@@ -90,31 +84,31 @@ function searchCorpus(tool: Tool): string {
     ...audienceLabels,
     tool.features.join(' '),
     tool.integrations.join(' ')
-  ].map((v) => normalizeSearchText(v)).join(' ');
+  ].map((searchableValue) => normalizeSearchText(searchableValue)).join(' ');
 }
 
 const searchIndex = new Map<string, string>(
-  TOOLS.map((t) => [t.slug, searchCorpus(t)])
+  TOOLS.map((tool) => [tool.slug, searchCorpus(tool)])
 );
 
 export function scoreToolQuery(tool: Tool, query: string): number {
-  const needle = normalizeSearchText(query);
-  if (!needle) return 0;
-  const terms = needle.split(' ');
-  const name = normalizeSearchText(tool.name);
-  const previous = normalizeSearchText((tool.previousNames ?? []).join(' '));
-  const corpus = searchIndex.get(tool.slug) ?? '';
-  if (!terms.every((term) => corpus.includes(term))) return 0;
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return 0;
+  const queryTerms = normalizedQuery.split(' ');
+  const normalizedName = normalizeSearchText(tool.name);
+  const normalizedPreviousNames = normalizeSearchText((tool.previousNames ?? []).join(' '));
+  const searchableText = searchIndex.get(tool.slug) ?? '';
+  if (!queryTerms.every((term) => searchableText.includes(term))) return 0;
   let score = 0;
-  if (name === needle) score += 1000;
-  else if (name.startsWith(needle)) score += 500;
-  else if (name.includes(needle)) score += 250;
-  for (const term of terms) {
-    if (name.split(' ').includes(term)) score += 100;
-    else if (name.includes(term)) score += 60;
-    if (previous.split(' ').includes(term)) score += 45;
-    if (tool.features.some((f) => normalizeSearchText(f).split(' ').includes(term))) score += 30;
-    if (corpus.includes(term)) score += 5;
+  if (normalizedName === normalizedQuery) score += 1000;
+  else if (normalizedName.startsWith(normalizedQuery)) score += 500;
+  else if (normalizedName.includes(normalizedQuery)) score += 250;
+  for (const term of queryTerms) {
+    if (normalizedName.split(' ').includes(term)) score += 100;
+    else if (normalizedName.includes(term)) score += 60;
+    if (normalizedPreviousNames.split(' ').includes(term)) score += 45;
+    if (tool.features.some((feature) => normalizeSearchText(feature).split(' ').includes(term))) score += 30;
+    if (searchableText.includes(term)) score += 5;
   }
   return score;
 }
@@ -124,30 +118,32 @@ function matchesQuery(tool: Tool, query: string): boolean {
 }
 
 function sortTools(tools: Tool[], sort: ToolSort, query?: string): Tool[] {
-  const out = [...tools];
+  const sortedTools = [...tools];
   switch (sort) {
     case 'name-asc':
-      return out.sort((a, b) => a.name.localeCompare(b.name));
+      return sortedTools.sort((first, second) => first.name.localeCompare(second.name));
     case 'name-desc':
-      return out.sort((a, b) => b.name.localeCompare(a.name));
+      return sortedTools.sort((first, second) => second.name.localeCompare(first.name));
     case 'price-asc':
-      return out.sort((a, b) => {
-        const freeDelta = Number(b.freePlan) - Number(a.freePlan);
-        return freeDelta !== 0 ? freeDelta : a.editorRank - b.editorRank;
+      return sortedTools.sort((first, second) => {
+        const freePlanDifference = Number(second.freePlan) - Number(first.freePlan);
+        return freePlanDifference !== 0 ? freePlanDifference : first.editorRank - second.editorRank;
       });
     case 'editorial':
-      return out.sort((a, b) => a.editorRank - b.editorRank);
+      return sortedTools.sort((first, second) => first.editorRank - second.editorRank);
     case 'recently-added':
-      return out.sort((a, b) => b.launched.localeCompare(a.launched));
+      return sortedTools.sort((first, second) => second.launched.localeCompare(first.launched));
     case 'relevance':
     default: {
-      const needle = normalizeSearchText(query ?? '');
-      if (!needle) return out.sort((a, b) => a.editorRank - b.editorRank || a.name.localeCompare(b.name));
-      return out
-        .map((t) => ({ t, s: scoreToolQuery(t, needle) }))
-        .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s || a.t.name.localeCompare(b.t.name) || a.t.slug.localeCompare(b.t.slug))
-        .map((x) => x.t);
+      const normalizedQuery = normalizeSearchText(query ?? '');
+      if (!normalizedQuery) return sortedTools.sort((first, second) => first.editorRank - second.editorRank || first.name.localeCompare(second.name));
+      return sortedTools
+        .map((tool) => ({ tool, score: scoreToolQuery(tool, normalizedQuery) }))
+        .filter(({ score }) => score > 0)
+        .sort((first, second) => second.score - first.score
+          || first.tool.name.localeCompare(second.tool.name)
+          || first.tool.slug.localeCompare(second.tool.slug))
+        .map(({ tool }) => tool);
     }
   }
 }
@@ -173,10 +169,10 @@ export function filterTools(filters: ToolFilters = {}): Tool[] {
     if (freeOnly && !tool.freePlan) return false;
     if (hasApi && !tool.api) return false;
     if (openSourceOnly && !tool.openSource) return false;
-    if (platforms?.length && !platforms.some((p) => tool.platforms.includes(p as never))) {
+    if (platforms?.length && !platforms.some((platform) => tool.platforms.includes(platform as never))) {
       return false;
     }
-    if (useCases?.length && !useCases.some((u) => tool.useCases.includes(u))) {
+    if (useCases?.length && !useCases.some((useCase) => tool.useCases.includes(useCase))) {
       return false;
     }
     return true;
@@ -193,203 +189,154 @@ export function filterTools(filters: ToolFilters = {}): Tool[] {
 }
 
 export function searchTools(query: string, sort: ToolSort = 'relevance'): Tool[] {
-  const matches = TOOLS.filter((t) => matchesQuery(t, query));
+  const matches = TOOLS.filter((tool) => matchesQuery(tool, query));
   return sortTools(matches, sort, query);
 }
 
-/**
- * Tools related to `tool`, scored by shared use cases, shared platforms,
- * shared audience, and a curated alternatives link. Returns the same
- * category as a fallback so every tool page always has a related list.
- */
+/** Rank related tools by shared attributes, then fill remaining slots by editorial order. */
 export function relatedTools(tool: Tool, limit = 6): Tool[] {
-  const scored = TOOLS.filter((t) => t.slug !== tool.slug).map((t) => {
+  const scoredTools = TOOLS.filter((candidate) => candidate.slug !== tool.slug).map((candidate) => {
     let score = 0;
-    const sharedUseCases = t.useCases.filter((u) => tool.useCases.includes(u)).length;
-    const sharedPlatforms = t.platforms.filter((p) => tool.platforms.includes(p)).length;
-    const sharedUsers = t.targetUsers.filter((u) => tool.targetUsers.includes(u)).length;
+    const sharedUseCases = candidate.useCases.filter((useCase) => tool.useCases.includes(useCase)).length;
+    const sharedPlatforms = candidate.platforms.filter((platform) => tool.platforms.includes(platform)).length;
+    const sharedUsers = candidate.targetUsers.filter((user) => tool.targetUsers.includes(user)).length;
     score += sharedUseCases * 3;
     score += sharedPlatforms;
     score += sharedUsers;
-    if (tool.alternatives.includes(t.slug)) score += 5;
-    if (t.alternatives.includes(tool.slug)) score += 5;
-    if (t.category === tool.category) score += 2;
-    if (t.subcategory === tool.subcategory) score += 2;
-    return { tool: t, score };
+    if (tool.alternatives.includes(candidate.slug)) score += 5;
+    if (candidate.alternatives.includes(tool.slug)) score += 5;
+    if (candidate.category === tool.category) score += 2;
+    if (candidate.subcategory === tool.subcategory) score += 2;
+    return { tool: candidate, score };
   });
 
-  const ranked = scored
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.tool.editorRank - b.tool.editorRank)
-    .map((x) => x.tool);
+  const rankedTools = scoredTools
+    .filter(({ score }) => score > 0)
+    .sort((first, second) => second.score - first.score || first.tool.editorRank - second.tool.editorRank)
+    .map(({ tool }) => tool);
 
-  if (ranked.length >= limit) return ranked.slice(0, limit);
+  if (rankedTools.length >= limit) return rankedTools.slice(0, limit);
 
-  const seen = new Set(ranked.map((t) => t.slug));
-  for (const t of toolsByRank()) {
-    if (ranked.length >= limit) break;
-    if (t.slug === tool.slug || seen.has(t.slug)) continue;
-    ranked.push(t);
+  const seenSlugs = new Set(rankedTools.map((candidate) => candidate.slug));
+  for (const candidate of toolsByRank()) {
+    if (rankedTools.length >= limit) break;
+    if (candidate.slug === tool.slug || seenSlugs.has(candidate.slug)) continue;
+    rankedTools.push(candidate);
   }
-  return ranked.slice(0, limit);
+  return rankedTools.slice(0, limit);
 }
 
-/**
- * The closest substitutes for `tool`: its curated alternatives first, then
- * tools sharing its subcategory.
- *
- * Deliberately does not fall back to shared use cases. Sharing a use case
- * makes two tools *related*, not substitutable, and this distinction is the
- * whole value of having both helpers: offering ChatGPT as a "Midjourney
- * alternative" because both are tagged image-generation is a category error
- * that makes the page actively misleading.
- *
- * A tool with no in-directory peer therefore returns nothing, and its page
- * renders the external competitors list instead — which is the honest answer
- * for Midjourney as the only image generator listed here.
- */
+/** Return curated alternatives first, then tools in the same subcategory. */
 export function alternativesFor(tool: Tool, limit = 6): Tool[] {
-  const out: Tool[] = [];
-  const push = (t: Tool | undefined) => {
-    if (t && t.slug !== tool.slug && !out.some((x) => x.slug === t.slug)) {
-      out.push(t);
+  const alternatives: Tool[] = [];
+  const addAlternative = (candidate: Tool | undefined) => {
+    if (candidate && candidate.slug !== tool.slug && !alternatives.some((item) => item.slug === candidate.slug)) {
+      alternatives.push(candidate);
     }
   };
 
-  for (const slug of tool.alternatives) push(getTool(slug));
-  for (const t of toolsByRank()) {
-    if (out.length >= limit) break;
-    if (t.subcategory === tool.subcategory) push(t);
+  for (const slug of tool.alternatives) addAlternative(getTool(slug));
+  for (const candidate of toolsByRank()) {
+    if (alternatives.length >= limit) break;
+    if (candidate.subcategory === tool.subcategory) addAlternative(candidate);
   }
-  return out.slice(0, limit);
+  return alternatives.slice(0, limit);
 }
 
 /** Tools in a category, ordered so non-active statuses sort last. */
 export function toolsForCategoryPage(category: string): Tool[] {
-  return toolsByCategory(category).sort((a, b) => {
-    const aActive = a.status === 'active' || a.status === 'beta' ? 0 : 1;
-    const bActive = b.status === 'active' || b.status === 'beta' ? 0 : 1;
-    return aActive - bActive || a.editorRank - b.editorRank;
+  return toolsByCategory(category).sort((first, second) => {
+    const firstStatusRank = first.status === 'active' || first.status === 'beta' ? 0 : 1;
+    const secondStatusRank = second.status === 'active' || second.status === 'beta' ? 0 : 1;
+    return firstStatusRank - secondStatusRank || first.editorRank - second.editorRank;
   });
 }
 
 export function toolCounts() {
   return {
     total: TOOLS.length,
-    free: TOOLS.filter((t) => t.freePlan).length,
-    api: TOOLS.filter((t) => t.api).length,
-    openSource: TOOLS.filter((t) => t.openSource).length,
-    needsVerification: TOOLS.filter((t) => t.needsVerification).length
+    free: TOOLS.filter((tool) => tool.freePlan).length,
+    api: TOOLS.filter((tool) => tool.api).length,
+    openSource: TOOLS.filter((tool) => tool.openSource).length,
+    needsVerification: TOOLS.filter((tool) => tool.needsVerification).length
   };
 }
 
 export function useCasesFor(tool: Tool) {
   return tool.useCases
-    .map((slug) => USE_CASES.find((u) => u.slug === slug))
-    .filter((u): u is (typeof USE_CASES)[number] => Boolean(u));
+    .map((slug) => USE_CASES.find((useCase) => useCase.slug === slug))
+    .filter((useCase): useCase is (typeof USE_CASES)[number] => Boolean(useCase));
 }
 
-/**
- * Tools for a use case, ordered by editorial rank.
- *
- * Derived from each tool's own useCases field rather than from a list stored
- * on the use case. Storing it in both places would let the two disagree, and
- * the failure would be silent: a use-case page listing tools that do not
- * claim the use case, or missing tools that do.
- */
+/** Derive use-case membership from each tool's own tags. */
 export function toolsForUseCase(slug: string): Tool[] {
-  return TOOLS.filter((t) => t.useCases.includes(slug)).sort(
-    (a, b) => a.editorRank - b.editorRank
+  return TOOLS.filter((tool) => tool.useCases.includes(slug)).sort(
+    (first, second) => first.editorRank - second.editorRank
   );
 }
 
-/**
- * A use case needs more than one tool to be worth a page. A page listing a
- * single product is thin content dressed as a landing page, so those are
- * skipped and the author gets a validator warning instead.
- */
+/** Pages need at least two tools to provide useful choice. */
 export const MIN_TOOLS_FOR_USE_CASE_PAGE = 2;
 
 export function publishableUseCases() {
-  return USE_CASES.filter(
-    (u) => toolsForUseCase(u.slug).length >= MIN_TOOLS_FOR_USE_CASE_PAGE
-  );
+  return USE_CASES.filter((useCase) => toolsForUseCase(useCase.slug).length >= MIN_TOOLS_FOR_USE_CASE_PAGE);
 }
 
 export function useCaseBySlug(slug: string) {
-  return USE_CASES.find((u) => u.slug === slug);
+  return USE_CASES.find((useCase) => useCase.slug === slug);
 }
 
 export function guidesForUseCase(slug: string) {
   const useCase = useCaseBySlug(slug);
   if (!useCase) return [];
   return useCase.guideSlugs
-    .map((s) => GUIDE_SUMMARIES[s])
-    .filter((s): s is string => Boolean(s));
+    .map((guideSlug) => GUIDE_SUMMARIES[guideSlug])
+    .filter((summary): summary is string => Boolean(summary));
 }
 
-/**
- * Guides that actually mention a tool.
- *
- * Derived by inverting the guides' own picks arrays rather than by storing a
- * tool-to-guides relationship anywhere. Storing it in both places would let
- * the two disagree, and the failure would be silent: a guide recommending a
- * tool with no back-link from the tool page, which is exactly the edge that
- * was missing from the Tool to Guide link chain.
- */
+/** Derive tool guide links from the guide recommendations. */
 export function guidesMentioningTool(toolSlug: string): Array<{
   slug: string;
   h1: string;
   summary: string;
   intent: string;
 }> {
-  return GUIDES.filter((g) => g.picks.some((p) => p.toolSlug === toolSlug)).map(
-    (g) => ({
-      slug: g.slug,
-      h1: g.h1,
-      summary: GUIDE_SUMMARIES[g.slug] ?? g.intro.slice(0, 120),
-      intent: g.intent
+  return GUIDES.filter((guide) => guide.picks.some((pick) => pick.toolSlug === toolSlug)).map(
+    (guide) => ({
+      slug: guide.slug,
+      h1: guide.h1,
+      summary: GUIDE_SUMMARIES[guide.slug] ?? guide.intro.slice(0, 120),
+      intent: guide.intent
     })
   );
 }
 
 export function audiencesFor(tool: Tool) {
   return tool.targetUsers
-    .map((slug) => AUDIENCES.find((a) => a.slug === slug))
-    .filter((a): a is (typeof AUDIENCES)[number] => Boolean(a));
+    .map((slug) => AUDIENCES.find((audience) => audience.slug === slug))
+    .filter((audience): audience is (typeof AUDIENCES)[number] => Boolean(audience));
 }
 
-/**
- * Tools for an audience, ordered by editorial rank.
- *
- * Derived from each tool's own targetUsers field for the same reason use-case
- * tools are derived rather than stored: one relationship, one source.
- */
+/** Derive audience membership from each tool's own target-user tags. */
 export function toolsForAudience(slug: string): Tool[] {
-  return TOOLS.filter((t) => t.targetUsers.includes(slug)).sort(
-    (a, b) => a.editorRank - b.editorRank
+  return TOOLS.filter((tool) => tool.targetUsers.includes(slug)).sort(
+    (first, second) => first.editorRank - second.editorRank
   );
 }
 
-/**
- * An audience page needs more than one tool to be worth publishing. Below
- * this the page is a single product with a heading, which is the same
- * thin-content failure the use-case pages guard against.
- */
+/** Pages need at least two tools to provide useful choice. */
 export const MIN_TOOLS_FOR_AUDIENCE_PAGE = 2;
 
 export function publishableAudiences() {
-  return AUDIENCES.filter(
-    (a) => toolsForAudience(a.slug).length >= MIN_TOOLS_FOR_AUDIENCE_PAGE
-  );
+  return AUDIENCES.filter((audience) => toolsForAudience(audience.slug).length >= MIN_TOOLS_FOR_AUDIENCE_PAGE);
 }
 
 export function audienceBySlug(slug: string) {
-  return AUDIENCES.find((a) => a.slug === slug);
+  return AUDIENCES.find((audience) => audience.slug === slug);
 }
 
 export function subcategoryFor(tool: Tool) {
-  return subcategoriesFor(tool.category).find((s) => s.slug === tool.subcategory);
+  return subcategoriesFor(tool.category).find((subcategory) => subcategory.slug === tool.subcategory);
 }
 
 const MONTHS = [
@@ -397,21 +344,17 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-/** Formats an ISO date as "September 2026" for freshness display. */
+/** Format an ISO date as a month and year for freshness labels. */
 export function formatMonthYear(iso: string): string {
-  const [y, m] = iso.split('-').map(Number);
-  if (!y || !m || m < 1 || m > 12) return iso;
-  return `${MONTHS[m - 1]} ${y}`;
+  const [year, month] = iso.split('-').map(Number);
+  if (!year || !month || month < 1 || month > 12) return iso;
+  return `${MONTHS[month - 1]} ${year}`;
 }
 
-/**
- * Formats an ISO date as "14 March 2023", falling back to month precision
- * when that is all the record holds. Partial dates are legitimate: some
- * products publicly launched in a month without recording a day.
- */
+/** Format an ISO date with day precision when available. */
 export function formatDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || m < 1 || m > 12) return iso;
-  if (!d) return MONTHS[m - 1] + ' ' + y;
-  return `${d} ${MONTHS[m - 1]} ${y}`;
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || month < 1 || month > 12) return iso;
+  if (!day) return MONTHS[month - 1] + ' ' + year;
+  return `${day} ${MONTHS[month - 1]} ${year}`;
 }

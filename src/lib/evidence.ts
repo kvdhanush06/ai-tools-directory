@@ -33,17 +33,17 @@ export function requiresClaimEvidence(status: VerificationStatus): boolean {
   return evidenceRequiredStatuses.has(status);
 }
 
-export function evidenceSupportsStatus(status: VerificationStatus, source: ClaimEvidence): boolean {
-  const independentlyTested = source.status === 'independently-tested' && source.sourceType === 'independent-testing';
-  const verified = independentlyTested || (source.status === 'verified' && source.sourceType !== 'submission');
+export function evidenceSupportsStatus(status: VerificationStatus, evidence: ClaimEvidence): boolean {
+  const independentlyTested = evidence.status === 'independently-tested' && evidence.sourceType === 'independent-testing';
+  const verified = independentlyTested || (evidence.status === 'verified' && evidence.sourceType !== 'submission');
   switch (status) {
     case 'independently-tested': return independentlyTested;
     case 'verified': return verified;
-    case 'partially-verified': return verified || (source.status === 'partially-verified' && source.sourceType !== 'submission');
-    case 'vendor-stated': return source.sourceType.startsWith('official-') && ['vendor-stated', 'verified'].includes(source.status);
-    case 'community-submitted': return source.sourceType === 'submission' && source.status === 'community-submitted';
-    case 'disputed': return source.status === 'disputed';
-    default: return source.status === status;
+    case 'partially-verified': return verified || (evidence.status === 'partially-verified' && evidence.sourceType !== 'submission');
+    case 'vendor-stated': return evidence.sourceType.startsWith('official-') && ['vendor-stated', 'verified'].includes(evidence.status);
+    case 'community-submitted': return evidence.sourceType === 'submission' && evidence.status === 'community-submitted';
+    case 'disputed': return evidence.status === 'disputed';
+    default: return evidence.status === status;
   }
 }
 
@@ -52,28 +52,28 @@ function publicDisclosureValue({ facet, disclosure, scope, documentationUrl }: N
 }
 
 export function fieldValue(tool: Tool, fieldPath: string): unknown {
-  const parts = fieldPath.split('.');
+  const pathSegments = fieldPath.split('.');
   let value: unknown = tool;
-  for (const [index, part] of parts.entries()) {
-    if (index === 1 && parts[0] === 'governanceDisclosures') {
-      value = tool.governanceDisclosures?.find(({ facet }) => facet === part);
+  for (const [segmentIndex, segment] of pathSegments.entries()) {
+    if (segmentIndex === 1 && pathSegments[0] === 'governanceDisclosures') {
+      value = tool.governanceDisclosures?.find(({ facet }) => facet === segment);
     } else {
-      value = value && typeof value === 'object' && Object.hasOwn(value, part) ? Reflect.get(value, part) : undefined;
+      value = value && typeof value === 'object' && Object.hasOwn(value, segment) ? Reflect.get(value, segment) : undefined;
     }
   }
-  if (parts[0] !== 'governanceDisclosures') return value;
-  if (parts.length === 1) return tool.governanceDisclosures?.map(publicDisclosureValue);
-  if (parts.length === 2) {
-    const disclosure = tool.governanceDisclosures?.find(({ facet }) => facet === parts[1]);
+  if (pathSegments[0] !== 'governanceDisclosures') return value;
+  if (pathSegments.length === 1) return tool.governanceDisclosures?.map(publicDisclosureValue);
+  if (pathSegments.length === 2) {
+    const disclosure = tool.governanceDisclosures?.find(({ facet }) => facet === pathSegments[1]);
     return disclosure && publicDisclosureValue(disclosure);
   }
   return value;
 }
 
 function canonicalJson(value: unknown): string | undefined {
-  return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
-    ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]]))
-    : item);
+  return JSON.stringify(value, (_key, nestedValue) => nestedValue && typeof nestedValue === 'object' && !Array.isArray(nestedValue)
+    ? Object.fromEntries(Object.keys(nestedValue).sort().map((key) => [key, nestedValue[key]]))
+    : nestedValue);
 }
 
 export function evidenceMatchesValue(source: ClaimEvidence, value: unknown): boolean {
@@ -105,9 +105,9 @@ function claimVerification(claim: FieldClaim | undefined, today: string, value: 
 
 export function fieldVerification(tool: Tool, fieldPath: string, today: string): FieldVerificationState {
   const claim = tool.fieldClaims?.find((item) => item.fieldPath === fieldPath);
-  const path = fieldPath.split('.');
-  const disclosure = path[0] === 'governanceDisclosures' && path.length === 2
-    ? tool.governanceDisclosures?.find(({ facet }) => facet === path[1])
+  const pathSegments = fieldPath.split('.');
+  const disclosure = pathSegments[0] === 'governanceDisclosures' && pathSegments.length === 2
+    ? tool.governanceDisclosures?.find(({ facet }) => facet === pathSegments[1])
     : undefined;
   const selectedClaim = disclosure ? {
     fieldPath, status: disclosure.status,
@@ -137,8 +137,8 @@ export function staleClaims(tools: readonly Tool[], today: string): StaleClaim[]
       });
     }
   }
-  return stale.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]
-    || (a.dueDate ?? '').localeCompare(b.dueDate ?? '')
-    || a.toolSlug.localeCompare(b.toolSlug)
-    || a.fieldPath.localeCompare(b.fieldPath));
+  return stale.sort((first, second) => priorityOrder[first.priority] - priorityOrder[second.priority]
+    || (first.dueDate ?? '').localeCompare(second.dueDate ?? '')
+    || first.toolSlug.localeCompare(second.toolSlug)
+    || first.fieldPath.localeCompare(second.fieldPath));
 }

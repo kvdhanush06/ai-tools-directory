@@ -34,7 +34,7 @@ function comparisonCell(tool: Tool, fieldPath: string, rawValue: unknown, today:
   };
 }
 
-/** Build only from field-specific, non-stale evidence; legacy record dates do not verify comparison cells. */
+/** Only current, field-specific evidence can verify a comparison cell. */
 export function buildComparisonFacts(tools: readonly Tool[], today: string): ComparisonFact[] {
   const facts: ComparisonFact[] = scalarFields.map(([label, fieldPath]) => ({
     label,

@@ -9,22 +9,19 @@ const title = 'AI tools by audience — AI Tools Directory';
 const description =
   'AI tools grouped by who they are for: students, developers, designers, marketers, researchers, startups, and more. Each page says what to do first and when not to use them.';
 const canonical = `${SITE_URL}/audiences`;
-const today = new Date().toISOString().slice(0, 10);
-const hasCurrentEvidence = (tool: ReturnType<typeof toolsForAudience>[number], path: string) => {
-  const check = fieldPresentation(tool, path, today);
-  return check.showValue && !check.stale && check.label !== 'Disputed';
+const currentDate = new Date().toISOString().slice(0, 10);
+const hasCurrentEvidence = (tool: ReturnType<typeof toolsForAudience>[number], fieldPath: string) => {
+  const verification = fieldPresentation(tool, fieldPath, currentDate);
+  return verification.showValue && !verification.stale && verification.label !== 'Disputed';
 };
 
-const audiences = publishableAudiences().map((a) => ({
-  audience: a,
-  count: toolsForAudience(a.slug).length,
-  free: toolsForAudience(a.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
+const audiences = publishableAudiences().map((audience) => ({
+  audience,
+  count: toolsForAudience(audience.slug).length,
+  free: toolsForAudience(audience.slug).filter((tool) => hasCurrentEvidence(tool, 'freePlan') && tool.freePlan).length
 }));
 
-/**
- * The six audiences named in the product brief are surfaced first so the
- * index answers the obvious queries without a reader scanning for them.
- */
+/** Prioritize the six primary audiences in the directory index. */
 const FEATURED = [
   'students',
   'developers',
@@ -33,8 +30,8 @@ const FEATURED = [
   'researchers',
   'startups'
 ];
-const featured = audiences.filter((a) => FEATURED.includes(a.audience.slug));
-const rest = audiences.filter((a) => !FEATURED.includes(a.audience.slug));
+const featured = audiences.filter((entry) => FEATURED.includes(entry.audience.slug));
+const rest = audiences.filter((entry) => !FEATURED.includes(entry.audience.slug));
 ---
 
 <BaseLayout

@@ -2,8 +2,7 @@ import { ChangeEventSchema, HistoricalEvidenceSchema, toolFieldPathInSchema } fr
 import { evidenceMatchesValue, evidenceSupportsStatus } from '../lib/evidence.ts';
 import type { ChangeEvent, ClaimEvidence, HistoricalEvidence, Tool } from './types.ts';
 
-// Append reviewed changes as they happen. The field-evidence implementation
-// made no tool fact changes and has no earlier events to backfill.
+// Append reviewed changes here; current records have no earlier changes to backfill.
 export const CHANGE_HISTORY: readonly ChangeEvent[] = [];
 export const HISTORICAL_EVIDENCE: readonly HistoricalEvidence[] = [];
 

@@ -13,8 +13,8 @@ const description =
   'Browse AI tools by category: research, developer, productivity, design, marketing, and video. Each category explains how the tools subdivide and where the real trade-offs are.';
 const canonical = `${SITE_URL}/categories`;
 
-const cats = allCategoriesSorted();
-const total = cats.reduce((n, c) => n + toolsByCategory(c.slug).length, 0);
+const categories = allCategoriesSorted();
+const total = categories.reduce((count, category) => count + toolsByCategory(category.slug).length, 0);
 ---
 
 <BaseLayout
@@ -27,7 +27,7 @@ const total = cats.reduce((n, c) => n + toolsByCategory(c.slug).length, 0);
   <section class="hero">
     <h1>AI tool categories</h1>
     <p>
-      {total} tools across {cats.length} categories. Each category page explains
+      {total} tools across {categories.length} categories. Each category page explains
       how the tools subdivide, because comparing a code assistant against an
       error monitor rarely helps.
     </p>
@@ -35,28 +35,28 @@ const total = cats.reduce((n, c) => n + toolsByCategory(c.slug).length, 0);
 
   <section class="stack" aria-label="All categories">
     {
-      cats.map((c) => {
-        const tools = toolsByCategory(c.slug);
-        const subs = subcategoriesFor(c.slug).filter((s) =>
-          tools.some((t) => t.subcategory === s.slug)
+      categories.map((category) => {
+        const tools = toolsByCategory(category.slug);
+        const subcategories = subcategoriesFor(category.slug).filter((subcategory) =>
+          tools.some((tool) => tool.subcategory === subcategory.slug)
         );
-        const models = new Set(tools.map((t) => t.pricing));
+        const pricingModels = new Set(tools.map((tool) => tool.pricing));
         return (
           <article class="card category-card">
             <div class="category-head">
-              <h2><a href={`/category/${c.slug}`}>{c.name}</a></h2>
+              <h2><a href={`/category/${category.slug}`}>{category.name}</a></h2>
               <span class="badge">{tools.length} tools</span>
             </div>
-            <p>{c.desc}</p>
+            <p>{category.desc}</p>
 
-            {subs.length > 0 && (
+            {subcategories.length > 0 && (
               <ul class="sub-list">
-                {subs.map((s) => (
+                {subcategories.map((subcategory) => (
                   <li>
-                    <span class="sub-name">{s.name}</span>
-                    <span class="muted">{s.desc}</span>
+                    <span class="sub-name">{subcategory.name}</span>
+                    <span class="muted">{subcategory.desc}</span>
                     <span class="sub-count">
-                      {tools.filter((t) => t.subcategory === s.slug).length}
+                      {tools.filter((tool) => tool.subcategory === subcategory.slug).length}
                     </span>
                   </li>
                 ))}
@@ -65,11 +65,11 @@ const total = cats.reduce((n, c) => n + toolsByCategory(c.slug).length, 0);
 
             <div class="badges">
               <span class="badge">
-                {tools.filter((t) => t.freePlan).length} with a free plan
+                {tools.filter((tool) => tool.freePlan).length} with a free plan
               </span>
-              <span class="badge">{tools.filter((t) => t.api).length} with an API</span>
-              {[...models].map((m) => (
-                <span class="badge">{PRICING_MODELS[m].label}</span>
+              <span class="badge">{tools.filter((tool) => tool.api).length} with an API</span>
+              {[...pricingModels].map((model) => (
+                <span class="badge">{PRICING_MODELS[model].label}</span>
               ))}
             </div>
           </article>

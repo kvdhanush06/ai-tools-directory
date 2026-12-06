@@ -308,16 +308,12 @@ export const USE_CASES: UseCase[] = [
     desc: 'Resume drafting, interview practice, and job search.',
     longDesc:
       'Career use splits into resume optimisation, which is easy to overuse and counterproductive when taken too far, and interview rehearsal, which only works as a practice loop. No tool in this category is listed yet, so there is no page — see the two career guides instead.',
-    /**
-     * No tool currently carries this use case, so no use-case page will be
-     * generated. The guide registry is kept current so the guides that do
-     * cover this ground can be cross-linked once a tool is added.
-     */
+    /** Guides remain cross-linked until tools support this use case. */
     guideSlugs: ['ai-tools-for-resume', 'ai-tools-for-interview-prep']
   }
 ];
 
-export const USE_CASE_SLUGS = USE_CASES.map((u) => u.slug);
+export const USE_CASE_SLUGS = USE_CASES.map((useCase) => useCase.slug);
 
 export const AUDIENCES: Audience[] = [
   {
@@ -595,7 +591,7 @@ export const AUDIENCES: Audience[] = [
   }
 ];
 
-export const AUDIENCE_SLUGS = AUDIENCES.map((a) => a.slug);
+export const AUDIENCE_SLUGS = AUDIENCES.map((audience) => audience.slug);
 
 export const SUBCATEGORIES: Subcategory[] = [
   {
@@ -750,4 +746,4 @@ export const SUBCATEGORIES: Subcategory[] = [
   }
 ];
 
-export const SUBCATEGORY_SLUGS = SUBCATEGORIES.map((s) => s.slug);
+export const SUBCATEGORY_SLUGS = SUBCATEGORIES.map((subcategory) => subcategory.slug);

@@ -8,7 +8,7 @@ import { fieldPresentation } from '../../lib/tool-facts';
 import { collectionPage, itemListOfTools } from '../../lib/schema';
 
 export function getStaticPaths() {
-  return BROWSE_VIEWS.map((v) => ({ params: { filter: v.slug } }));
+  return BROWSE_VIEWS.map((browseView) => ({ params: { filter: browseView.slug } }));
 }
 
 const { filter } = Astro.params;
@@ -19,11 +19,11 @@ const today = new Date().toISOString().slice(0, 10);
 const tools = browseResults(view, today);
 const canonical = `${SITE_URL}/ai-tools/${view.slug}`;
 const byCategory = new Map<string, typeof tools>();
-for (const t of tools) {
-  if (!byCategory.has(t.category)) byCategory.set(t.category, []);
-  byCategory.get(t.category)!.push(t);
+for (const tool of tools) {
+  if (!byCategory.has(tool.category)) byCategory.set(tool.category, []);
+  byCategory.get(tool.category)!.push(tool);
 }
-const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
+const otherBrowseViews = BROWSE_VIEWS.filter((browseView) => browseView.slug !== view.slug);
 ---
 
 <BaseLayout
@@ -41,14 +41,14 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
   </section>
 
   <nav class="chip-row" aria-label="Other filters">
-    {others.map((v) => <a class="chip" href={`/ai-tools/${v.slug}`}>{v.title}</a>)}
+    {otherBrowseViews.map((browseView) => <a class="chip" href={`/ai-tools/${browseView.slug}`}>{browseView.title}</a>)}
     <a class="chip chip-alt" href="/search">Search and filter</a>
   </nav>
 
   <section class="prose" aria-labelledby="how-heading">
     <h2 id="how-heading">How to read this list</h2>
     <ul>
-      {view.guidance.map((g) => <li>{g}</li>)}
+      {view.guidance.map((guidanceItem) => <li>{guidanceItem}</li>)}
     </ul>
     <p class="kicker">{view.facetNote}</p>
   </section>
@@ -72,22 +72,22 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
               </tr>
             </thead>
             <tbody>
-              {items.map((t) => {
+              {items.map((tool) => {
                 const fields = [
-                  { path: 'pricing', value: PRICING_MODELS[t.pricing].label },
-                  { path: 'freePlan', value: t.freePlan ? 'Yes' : 'No' },
-                  { path: 'api', value: t.api ? 'Yes' : 'No' },
-                  ...(view.field === 'openSource' ? [{ path: 'openSource', value: t.openSource ? 'Yes' : 'No' }] : []),
-                  { path: 'tagline', value: t.tagline }
+                  { path: 'pricing', value: PRICING_MODELS[tool.pricing].label },
+                  { path: 'freePlan', value: tool.freePlan ? 'Yes' : 'No' },
+                  { path: 'api', value: tool.api ? 'Yes' : 'No' },
+                  ...(view.field === 'openSource' ? [{ path: 'openSource', value: tool.openSource ? 'Yes' : 'No' }] : []),
+                  { path: 'tagline', value: tool.tagline }
                 ];
                 return (
                   <tr>
                     <th scope="row">
-                      <a href={`/tool/${t.slug}`}>{t.name}</a>
+                      <a href={`/tool/${tool.slug}`}>{tool.name}</a>
                     </th>
                     {fields.map(({ path, value }) => {
-                      const check = fieldPresentation(t, path, today);
-                      return <td>{check.showValue && value}<FieldVerification check={check} /></td>;
+                      const verification = fieldPresentation(tool, path, today);
+                      return <td>{verification.showValue && value}<FieldVerification check={verification} /></td>;
                     })}
                   </tr>
                 );

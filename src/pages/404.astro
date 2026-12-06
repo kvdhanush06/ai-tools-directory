@@ -5,8 +5,8 @@ import { allCategoriesSorted, TOOLS, toolsByRank, publishableUseCases } from '..
 const title = 'Page not found — AI Tools Directory';
 const description = 'That page does not exist. Here is the most useful part of the site instead.';
 
-const cats = allCategoriesSorted();
-const popular = toolsByRank().slice(0, 6);
+const categories = allCategoriesSorted();
+const popularTools = toolsByRank().slice(0, 6);
 const useCases = publishableUseCases().slice(0, 8);
 ---
 
@@ -46,13 +46,13 @@ const useCases = publishableUseCases().slice(0, 8);
     <h2 id="cats">Categories</h2>
     <div class="grid">
       {
-        cats.map((c) => (
-          <a class="card" href={`/category/${c.slug}`}>
-            <h3>{c.name}</h3>
-            <p>{c.desc}</p>
+        categories.map((category) => (
+          <a class="card" href={`/category/${category.slug}`}>
+            <h3>{category.name}</h3>
+            <p>{category.desc}</p>
             <div class="badges">
               <span class="badge">
-                {TOOLS.filter((t) => t.category === c.slug).length} tools
+                {TOOLS.filter((tool) => tool.category === category.slug).length} tools
               </span>
             </div>
           </a>
@@ -65,10 +65,10 @@ const useCases = publishableUseCases().slice(0, 8);
     <h2 id="popular">Most popular tools</h2>
     <div class="grid">
       {
-        popular.map((t) => (
-          <a class="card" href={`/tool/${t.slug}`}>
-            <h3>{t.name}</h3>
-            <p>{t.tagline}</p>
+        popularTools.map((tool) => (
+          <a class="card" href={`/tool/${tool.slug}`}>
+            <h3>{tool.name}</h3>
+            <p>{tool.tagline}</p>
           </a>
         ))
       }
@@ -78,7 +78,7 @@ const useCases = publishableUseCases().slice(0, 8);
   <section aria-labelledby="uc" style="margin-top:26px">
     <h2 id="uc">Browse by use case</h2>
     <nav class="chip-row" aria-label="Use cases">
-      {useCases.map((u) => <a class="chip" href={`/use-cases/${u.slug}`}>{u.shortName}</a>)}
+      {useCases.map((useCase) => <a class="chip" href={`/use-cases/${useCase.slug}`}>{useCase.shortName}</a>)}
     </nav>
   </section>
 

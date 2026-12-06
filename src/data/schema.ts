@@ -198,24 +198,26 @@ const ToolRecordSchema = z.strictObject({
 type ToolRecord = z.infer<typeof ToolRecordSchema>;
 
 function validToolPath(fieldPath: string, tool?: ToolRecord): boolean {
-  const parts = fieldPath.split('.');
+  const pathSegments = fieldPath.split('.');
   let schema: z.ZodType = ToolRecordSchema;
-  let value: unknown = tool;
-  for (const [index, part] of parts.entries()) {
+  let currentValue: unknown = tool;
+  for (const [segmentIndex, pathSegment] of pathSegments.entries()) {
     if (schema instanceof z.ZodOptional) schema = schema.unwrap() as z.ZodType;
     if (schema instanceof z.ZodObject) {
-      if (!Object.hasOwn(schema.shape, part)) return false;
-      schema = schema.shape[part];
-      value = value && typeof value === 'object' && Object.hasOwn(value, part) ? Reflect.get(value, part) : undefined;
+      if (!Object.hasOwn(schema.shape, pathSegment)) return false;
+      schema = schema.shape[pathSegment];
+      currentValue = currentValue && typeof currentValue === 'object' && Object.hasOwn(currentValue, pathSegment)
+        ? Reflect.get(currentValue, pathSegment)
+        : undefined;
     } else if (schema instanceof z.ZodArray) {
-      if (index === 1 && parts[0] === 'governanceDisclosures') {
-        if (!GovernanceDisclosureSchema.shape.facet.safeParse(part).success) return false;
-        value = tool?.governanceDisclosures?.find(({ facet }) => facet === part);
-        if (tool && value === undefined) return false;
+      if (segmentIndex === 1 && pathSegments[0] === 'governanceDisclosures') {
+        if (!GovernanceDisclosureSchema.shape.facet.safeParse(pathSegment).success) return false;
+        currentValue = tool?.governanceDisclosures?.find(({ facet }) => facet === pathSegment);
+        if (tool && currentValue === undefined) return false;
       } else {
-        if (!/^(0|[1-9]\d*)$/.test(part)) return false;
-        if (tool && (!Array.isArray(value) || !Object.hasOwn(value, part))) return false;
-        value = Array.isArray(value) ? value[Number(part)] : undefined;
+        if (!/^(0|[1-9]\d*)$/.test(pathSegment)) return false;
+        if (tool && (!Array.isArray(currentValue) || !Object.hasOwn(currentValue, pathSegment))) return false;
+        currentValue = Array.isArray(currentValue) ? currentValue[Number(pathSegment)] : undefined;
       }
       schema = schema.element as z.ZodType;
     } else {
@@ -236,42 +238,42 @@ export function toolFieldPathInSchema(fieldPath: string): boolean {
 export const ToolSchema = ToolRecordSchema.superRefine((tool, context) => {
   const fieldPaths = new Set<string>();
   const evidenceIds = new Set<string>();
-  for (const [index, claim] of (tool.fieldClaims ?? []).entries()) {
+  for (const [claimIndex, claim] of (tool.fieldClaims ?? []).entries()) {
     if (fieldPaths.has(claim.fieldPath)) {
-      context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'fieldPath'], message: 'Expected one claim per field path' });
+      context.addIssue({ code: 'custom', path: ['fieldClaims', claimIndex, 'fieldPath'], message: 'Expected one claim per field path' });
     }
     fieldPaths.add(claim.fieldPath);
 
     if (!toolFieldPathExists(tool, claim.fieldPath)) {
-      context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'fieldPath'], message: 'Field path does not match tool data' });
+      context.addIssue({ code: 'custom', path: ['fieldClaims', claimIndex, 'fieldPath'], message: 'Field path does not match tool data' });
       continue;
     }
     const requiresEvidence = requiresClaimEvidence(claim.status);
-    const actual = requiresEvidence ? fieldValue(tool, claim.fieldPath) : undefined;
+    const currentValue = requiresEvidence ? fieldValue(tool, claim.fieldPath) : undefined;
     for (const [sourceIndex, source] of claim.evidence.entries()) {
       if (evidenceIds.has(source.id)) {
-        context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'id'],
+        context.addIssue({ code: 'custom', path: ['fieldClaims', claimIndex, 'evidence', sourceIndex, 'id'],
           message: 'Expected a unique evidence ID within the tool record' });
       }
       evidenceIds.add(source.id);
 
-      if (requiresEvidence && evidenceSupportsStatus(claim.status, source) && !evidenceMatchesValue(source, actual)) {
-        context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'observedValue'],
+      if (requiresEvidence && evidenceSupportsStatus(claim.status, source) && !evidenceMatchesValue(source, currentValue)) {
+        context.addIssue({ code: 'custom', path: ['fieldClaims', claimIndex, 'evidence', sourceIndex, 'observedValue'],
           message: 'Supporting observations must match the exact field value' });
       }
     }
   }
-  for (const [index, disclosure] of (tool.governanceDisclosures ?? []).entries()) {
+  for (const [disclosureIndex, disclosure] of (tool.governanceDisclosures ?? []).entries()) {
     const field = `governanceDisclosures.${disclosure.facet}`;
     const claim = tool.fieldClaims?.find(({ fieldPath }) => fieldPath === field);
     const sources = claim?.evidence.filter(({ id }) => disclosure.evidenceIds.includes(id)) ?? [];
     if (claim && claim.status !== disclosure.status) {
-      context.addIssue({ code: 'custom', path: ['governanceDisclosures', index, 'status'], message: 'Disclosure and facet claim must agree on status' });
+      context.addIssue({ code: 'custom', path: ['governanceDisclosures', disclosureIndex, 'status'], message: 'Disclosure and facet claim must agree on status' });
     }
     if (disclosure.evidenceIds.some((id) => !sources.some((source) => source.id === id))
       || (requiresClaimEvidence(disclosure.status) && !sources.some((source) =>
         evidenceSupportsStatus(disclosure.status, source) && evidenceMatchesValue(source, fieldValue(tool, field))))) {
-      context.addIssue({ code: 'custom', path: ['governanceDisclosures', index, 'evidenceIds'],
+      context.addIssue({ code: 'custom', path: ['governanceDisclosures', disclosureIndex, 'evidenceIds'],
         message: 'Disclosure evidence must resolve to matching sources for this facet' });
     }
   }

@@ -46,9 +46,9 @@ export function fieldPresentation(tool: Tool, fieldPath: string, today: string):
 }
 
 export function interoperabilityPresentation(tool: Tool, today: string) {
-  return (tool.interoperability ?? []).map((claim, index) => ({
+  return (tool.interoperability ?? []).map((claim, claimIndex) => ({
     ...claim,
-    check: fieldPresentation(tool, `interoperability.${index}`, today)
+    check: fieldPresentation(tool, `interoperability.${claimIndex}`, today)
   })).filter(({ check }) => check.showValue && check.sources.length > 0);
 }
 
@@ -60,22 +60,22 @@ type StringListField = 'features' | 'integrations' | 'limitations' | 'platforms'
 
 export function listItemPresentation<P extends StringListField>(tool: Tool, fieldPath: P, today: string) {
   const parentCheck = fieldPresentation(tool, fieldPath, today);
-  return (tool[fieldPath] ?? []).map((item: NonNullable<Tool[P]>[number], index: number) => {
-    const path = `${fieldPath}.${index}`;
-    const exact = hasExactClaim(tool, path);
-    const check = exact ? fieldPresentation(tool, path, today) : parentCheck;
-    return { index, value: check.showValue ? item : undefined, exact, check };
+  return (tool[fieldPath] ?? []).map((item: NonNullable<Tool[P]>[number], itemIndex: number) => {
+    const itemPath = `${fieldPath}.${itemIndex}`;
+    const hasItemClaim = hasExactClaim(tool, itemPath);
+    const check = hasItemClaim ? fieldPresentation(tool, itemPath, today) : parentCheck;
+    return { index: itemIndex, value: check.showValue ? item : undefined, exact: hasItemClaim, check };
   });
 }
 
 export function pricingRows(tool: Tool, today: string) {
   const groupCheck = fieldPresentation(tool, 'pricingTiers', today);
-  return tool.pricingTiers.flatMap((tier, index) => {
-    const path = `pricingTiers.${index}`;
-    const rowExact = hasExactClaim(tool, path);
-    const rowCheck = rowExact ? fieldPresentation(tool, path, today) : groupCheck;
-    const tierField = (name: string) => rowCheck.showValue || hasExactClaim(tool, `${path}.${name}`)
-      ? fieldPresentation(tool, `${path}.${name}`, today) : rowCheck;
+  return tool.pricingTiers.flatMap((tier, tierIndex) => {
+    const tierPath = `pricingTiers.${tierIndex}`;
+    const rowExact = hasExactClaim(tool, tierPath);
+    const rowCheck = rowExact ? fieldPresentation(tool, tierPath, today) : groupCheck;
+    const tierField = (fieldName: string) => rowCheck.showValue || hasExactClaim(tool, `${tierPath}.${fieldName}`)
+      ? fieldPresentation(tool, `${tierPath}.${fieldName}`, today) : rowCheck;
     const nameCheck = tierField('name');
     const priceCheck = tierField('price');
     const periodCheck = tierField('period');
@@ -88,15 +88,15 @@ export function pricingRows(tool: Tool, today: string) {
     if (![nameCheck, priceCheck, periodCheck, limitCheck, ...Object.values(extras).map(({ check }) => check)]
       .some(({ showValue }) => showValue)) return [];
     return [{
-      index, nameCheck, priceCheck, periodCheck, limitCheck,
+      index: tierIndex, nameCheck, priceCheck, periodCheck, limitCheck,
       rowCheck, rowExact,
       name: nameCheck.showValue ? tier.name : '',
       price: priceCheck.showValue ? tier.price : '',
       period: periodCheck.showValue ? tier.period : undefined,
       limits: limitCheck.showValue ? tier.limits : undefined,
-      extras: Object.fromEntries(Object.entries(extras).map(([field, { check, value }]) =>
-        [field, check.showValue ? Array.isArray(value) ? value.join(', ') : value : undefined])),
-      extraChecks: Object.fromEntries(Object.entries(extras).map(([field, { check }]) => [field, check]))
+      extras: Object.fromEntries(Object.entries(extras).map(([fieldName, { check, value }]) =>
+        [fieldName, check.showValue ? Array.isArray(value) ? value.join(', ') : value : undefined])),
+      extraChecks: Object.fromEntries(Object.entries(extras).map(([fieldName, { check }]) => [fieldName, check]))
     }];
   });
 }

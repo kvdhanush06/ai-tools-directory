@@ -11,11 +11,9 @@ import {
 } from '../lib/sitemap.ts';
 
 /**
- * The single entry point for crawlers, listing every section sitemap.
- * The most recent review date across the data layer is used as the index
- * lastmod, which is more meaningful than the build time.
+ * Lists each section sitemap and uses the latest editorial review date.
  */
-const latestReview = [GUIDES.map((g) => g.updatedAt), COMPARISONS.map((c) => c.updatedAt), ALTERNATIVES.map((a) => a.updatedAt)]
+const latestReview = [GUIDES.map((guide) => guide.updatedAt), COMPARISONS.map((comparison) => comparison.updatedAt), ALTERNATIVES.map((alternative) => alternative.updatedAt)]
   .flat()
   .sort()
   .at(-1);
@@ -32,7 +30,7 @@ const SECTIONS = [
 
 export async function GET() {
   const xml = sitemapIndex(
-    SECTIONS.map((s) => ({ loc: `${SITE_URL}/${s.file}` })),
+    SECTIONS.map((section) => ({ loc: `${SITE_URL}/${section.file}` })),
     formatDate(latestReview)
   );
   return sitemapResponse(xml);

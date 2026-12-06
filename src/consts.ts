@@ -11,12 +11,7 @@ export const SITE_DESCRIPTION =
 
 export const DEFAULT_OG_IMAGE = '/og.png';
 
-/**
- * Intrinsic size of the default Open Graph image, emitted as
- * og:image:width and og:image:height. Crawlers use these to lay out a card
- * before fetching the image; without them the card reserves no space and
- * the layout shifts. Keep in step with public/og.png.
- */
+/** Keep these dimensions in sync with public/og.png. */
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
@@ -42,18 +37,7 @@ export const ORGANIZATION = {
   email: 'hello@allkvd.dev'
 } as const;
 
-/**
- * The publishing entity, for Organization markup.
- *
- * Distinct from ORGANIZATION above, which is the site's own branding. The
- * schema.org publisher is the entity responsible for the content — here a
- * sole proprietorship operated by the author — so a reader or a crawler can
- * identify who is accountable for the directory as a publication.
- *
- * Person is used for the individual and Organization for the publishing
- * entity. Emitting only one of the two leaves the site either anonymous or
- * attributed to an individual who is not the entity publishing it.
- */
+/** The publishing entity, distinct from the site's own brand identity. */
 export const SOCIAL = {
   github: 'https://github.com/kvdhanush06',
   repository: 'https://github.com/kvdhanush06/ai-tools-directory'

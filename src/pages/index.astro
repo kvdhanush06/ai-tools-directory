@@ -13,13 +13,13 @@ const title = 'AI Tools Directory — Curated AI Tools, Guides & Comparisons';
 const description = `Discover ${TOOLS.length} AI tools by category, use case, pricing, and platform. Compare leading products, read alternatives guides, and find the right tool for your workflow.`;
 const canonical = `${SITE_URL}/`;
 
-const cats = allCategoriesSorted();
-const today = new Date().toISOString().slice(0, 10);
+const categories = allCategoriesSorted();
+const currentDate = new Date().toISOString().slice(0, 10);
 const counts = {
   total: TOOLS.length,
-  free: TOOLS.filter((tool) => fieldPresentation(tool, 'freePlan', today).currentVerified).length,
-  api: TOOLS.filter((tool) => fieldPresentation(tool, 'api', today).currentVerified).length,
-  openSource: TOOLS.filter((tool) => fieldPresentation(tool, 'openSource', today).currentVerified).length
+  free: TOOLS.filter((tool) => fieldPresentation(tool, 'freePlan', currentDate).currentVerified).length,
+  api: TOOLS.filter((tool) => fieldPresentation(tool, 'api', currentDate).currentVerified).length,
+  openSource: TOOLS.filter((tool) => fieldPresentation(tool, 'openSource', currentDate).currentVerified).length
 };
 const featured = toolsByRank().slice(0, 8);
 ---
@@ -48,16 +48,16 @@ const featured = toolsByRank().slice(0, 8);
     <h2 id="cats-heading">Browse by category</h2>
     <div class="grid">
       {
-        cats.map((c) => {
-          const n = TOOLS.filter((t) => t.category === c.slug).length;
+        categories.map((category) => {
+          const toolCount = TOOLS.filter((tool) => tool.category === category.slug).length;
           return (
-            <a class="card" href={`/category/${c.slug}`}>
-              <h3>{c.name}</h3>
-              <p>{c.desc}</p>
+            <a class="card" href={`/category/${category.slug}`}>
+              <h3>{category.name}</h3>
+              <p>{category.desc}</p>
               <div class="badges">
-                <span class="badge">{n} tools</span>
+                <span class="badge">{toolCount} tools</span>
                 <span class="badge">
-                  {TOOLS.filter((tool) => tool.category === c.slug && fieldPresentation(tool, 'freePlan', today).currentVerified).length} with verified free-plan evidence
+                  {TOOLS.filter((tool) => tool.category === category.slug && fieldPresentation(tool, 'freePlan', currentDate).currentVerified).length} with verified free-plan evidence
                 </span>
               </div>
             </a>
@@ -86,20 +86,20 @@ const featured = toolsByRank().slice(0, 8);
         </thead>
         <tbody>
           {
-            featured.map((t) => (
+            featured.map((tool) => (
               <tr>
                 <th scope="row">
-                  <a href={`/tool/${t.slug}`}>{t.name}</a>
+                  <a href={`/tool/${tool.slug}`}>{tool.name}</a>
                 </th>
                 <td>
-                  <a href={`/category/${t.category}`}>
-                    {cats.find((c) => c.slug === t.category)?.name}
+                  <a href={`/category/${tool.category}`}>
+                    {categories.find((category) => category.slug === tool.category)?.name}
                   </a>
                 </td>
-                <td>{fieldPresentation(t, 'pricing', today).showValue ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}</td>
-                <td>{fieldPresentation(t, 'freePlan', today).showValue ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{fieldPresentation(t, 'api', today).showValue ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
-                <td>{fieldPresentation(t, 'tagline', today).showValue ? t.tagline : 'Not independently verified'}</td>
+                <td>{fieldPresentation(tool, 'pricing', currentDate).showValue ? PRICING_MODELS[tool.pricing].label : 'Not independently verified'}</td>
+                <td>{fieldPresentation(tool, 'freePlan', currentDate).showValue ? (tool.freePlan ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{fieldPresentation(tool, 'api', currentDate).showValue ? (tool.api ? 'Yes' : 'No') : 'Not independently verified'}</td>
+                <td>{fieldPresentation(tool, 'tagline', currentDate).showValue ? tool.tagline : 'Not independently verified'}</td>
               </tr>
             ))
           }

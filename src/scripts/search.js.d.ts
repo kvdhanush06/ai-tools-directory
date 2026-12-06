@@ -1,2 +1,2 @@
-/** Search page client module; helpers remain pure in src/lib/tools.ts. */
+/** Search page client module; pure search helpers live in src/lib/tools.ts. */
 export {};

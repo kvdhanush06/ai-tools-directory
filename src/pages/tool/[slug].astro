@@ -34,21 +34,21 @@ const entry = slug ? await getEntry('tools', slug) : undefined;
 if (!entry) throw new Error('Tool not found: ' + slug);
 const tool = entry.data;
 
-const cat = getCategory(tool.category);
-const sub = subcategoryFor(tool);
-const related = relatedTools(tool, 6);
+const category = getCategory(tool.category);
+const subcategory = subcategoryFor(tool);
+const relatedToolsList = relatedTools(tool, 6);
 const alternatives = alternativesFor(tool, 6);
 const useCases = useCasesFor(tool);
-const publishedUseCases = useCases.filter((u) =>
-  publishableUseCases().some((p) => p.slug === u.slug)
+const publishedUseCases = useCases.filter((useCase) =>
+  publishableUseCases().some((publishedUseCase) => publishedUseCase.slug === useCase.slug)
 );
 const audiences = audiencesFor(tool);
 const status = TOOL_STATUSES[tool.status];
 const comparisonList = comparisonsForTool(tool.slug);
 const alternativeSets = alternativesForTool(tool.slug);
 const relatedGuides = guidesMentioningTool(tool.slug);
-const publishedAudiences = audiencesFor(tool).filter((a) =>
-  publishableAudiences().some((p) => p.slug === a.slug)
+const publishedAudiences = audiencesFor(tool).filter((audience) =>
+  publishableAudiences().some((publishedAudience) => publishedAudience.slug === audience.slug)
 );
 
 const today = new Date().toISOString().slice(0, 10);
@@ -101,8 +101,8 @@ interface Fact {
 }
 
 const toolFacts: Fact[] = [
-  { label: 'Category', fieldPath: 'category', value: cat?.name ?? tool.category, href: `/category/${tool.category}` },
-  ...(sub ? [{ label: 'Group', fieldPath: 'subcategory', value: sub.name }] : []),
+  { label: 'Category', fieldPath: 'category', value: category?.name ?? tool.category, href: `/category/${tool.category}` },
+  ...(subcategory ? [{ label: 'Group', fieldPath: 'subcategory', value: subcategory.name }] : []),
   { label: 'Pricing model', fieldPath: 'pricing', value: PRICING_MODELS[tool.pricing].label },
   { label: 'Free plan', fieldPath: 'freePlan', value: tool.freePlan ? 'Yes' : 'No' },
   { label: 'Free trial', fieldPath: 'trial', value: tool.trial ? 'Yes' : 'No' },
@@ -124,7 +124,7 @@ const alternativesWithFacts = alternatives.map((candidate) => ({
   pricing: fieldPresentation(candidate, 'pricing', today),
   freePlan: fieldPresentation(candidate, 'freePlan', today)
 }));
-const relatedWithFacts = related.map((candidate) => ({
+const relatedWithFacts = relatedToolsList.map((candidate) => ({
   tool: candidate,
   tagline: fieldPresentation(candidate, 'tagline', today),
   pricing: fieldPresentation(candidate, 'pricing', today)
@@ -138,7 +138,7 @@ const canonical = `${SITE_URL}/tool/${tool.slug}`;
 
 const breadcrumbs = [
   { label: 'Tools', href: '/ai-tools' },
-  ...(verificationFor('category').showValue ? [{ label: cat?.name ?? tool.category, href: `/category/${tool.category}` }] : []),
+  ...(verificationFor('category').showValue ? [{ label: category?.name ?? tool.category, href: `/category/${tool.category}` }] : []),
   { label: tool.name }
 ];
 ---
@@ -456,10 +456,10 @@ const breadcrumbs = [
           the better decision.
         </p>
         <div class="grid">
-          {alternativeSets.map((a) => (
-            <a class="card" href={`/alternatives/${a.slug}`}>
-              <h3>{a.title}</h3>
-              <p>{a.intro.slice(0, 140)}...</p>
+          {alternativeSets.map((alternativeSet) => (
+            <a class="card" href={`/alternatives/${alternativeSet.slug}`}>
+              <h3>{alternativeSet.title}</h3>
+              <p>{alternativeSet.intro.slice(0, 140)}...</p>
             </a>
           ))}
         </div>
@@ -494,10 +494,10 @@ const breadcrumbs = [
           Long-form guides where {tool.name} is one of the recommended tools.
         </p>
         <div class="grid">
-          {relatedGuides.map((g) => (
-            <a class="card" href={`/guides/${g.slug}`}>
-              <h3>{g.h1}</h3>
-              <p>{g.summary}</p>
+          {relatedGuides.map((guide) => (
+            <a class="card" href={`/guides/${guide.slug}`}>
+              <h3>{guide.h1}</h3>
+              <p>{guide.summary}</p>
             </a>
           ))}
         </div>
@@ -514,10 +514,10 @@ const breadcrumbs = [
           limitations, with a recommendation.
         </p>
         <div class="grid">
-          {comparisonList.map((c) => (
-            <a class="card" href={`/compare/${c.slug}`}>
-              <h3>{c.tools.map((s) => getTool(s)?.name ?? s).join(' vs ')}</h3>
-              <p>{c.intro.slice(0, 150)}...</p>
+          {comparisonList.map((comparison) => (
+            <a class="card" href={`/compare/${comparison.slug}`}>
+              <h3>{comparison.tools.map((toolSlug) => getTool(toolSlug)?.name ?? toolSlug).join(' vs ')}</h3>
+              <p>{comparison.intro.slice(0, 150)}...</p>
             </a>
           ))}
         </div>
@@ -526,14 +526,7 @@ const breadcrumbs = [
   }
 
   {
-    /*
-     * The Alternatives section renders for every tool. Five tools have no
-     * in-directory peer — Midjourney is the only image generator listed, and
-     * the same is true of the model host, automation, observability and API
-     * tool subcategories — so for those the body is the external competitors
-     * instead. Hiding the section entirely on those pages would leave a
-     * required element missing rather than answered honestly.
-     */
+    /* Keep the alternatives section visible when only external competitors exist. */
     (alternatives.length > 0 || (tool.competitors?.length ?? 0) > 0) && (
       <section aria-labelledby="alternatives">
         <h2 id="alternatives">{tool.name} alternatives</h2>
@@ -544,16 +537,16 @@ const breadcrumbs = [
               directly they compete rather than by overall popularity.
             </p>
             <div class="grid">
-              {alternativesWithFacts.map(({ tool: t, tagline, pricing, freePlan }) => (
-                <a class="card card-tool" href={`/tool/${t.slug}`}>
+              {alternativesWithFacts.map(({ tool: alternativeTool, tagline, pricing, freePlan }) => (
+                <a class="card card-tool" href={`/tool/${alternativeTool.slug}`}>
                   <span class="card-tool-head">
-                    <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
-                    <h3>{t.name}</h3>
+                    <ToolLogo name={alternativeTool.name} slug={alternativeTool.slug} logo={alternativeTool.logo} size={32} />
+                    <h3>{alternativeTool.name}</h3>
                   </span>
-                  {tagline.showValue && <p>{t.tagline}</p>}
+                  {tagline.showValue && <p>{alternativeTool.tagline}</p>}
                   <div class="badges">
-                    {pricing.showValue && <span class="badge">{PRICING_MODELS[t.pricing].label}</span>}
-                    {freePlan.showValue && t.freePlan && <span class="badge">Free plan</span>}
+                    {pricing.showValue && <span class="badge">{PRICING_MODELS[alternativeTool.pricing].label}</span>}
+                    {freePlan.showValue && alternativeTool.freePlan && <span class="badge">Free plan</span>}
                   </div>
                 </a>
               ))}
@@ -563,12 +556,12 @@ const breadcrumbs = [
           <>
             <p>
               {tool.name} is the only tool listed here in the{' '}
-              {sub ? `${sub.name.toLowerCase()} group` : 'same group'}, so there is no
+              {subcategory ? `${subcategory.name.toLowerCase()} group` : 'same group'}, so there is no
               in-directory substitute to link. The alternatives worth knowing about are
               named instead.
             </p>
             <ul class="tag-list">
-              {tool.competitors?.map((c) => <li>{c}</li>)}
+              {tool.competitors?.map((competitor) => <li>{competitor}</li>)}
             </ul>
             <p class="kicker">
               These are not listed in the directory, so no review page exists for them
@@ -582,7 +575,7 @@ const breadcrumbs = [
   }
 
   {
-    related.length > 0 && (
+    relatedToolsList.length > 0 && (
       <section aria-labelledby="related">
         <h2 id="related">Similar tools</h2>
         <p>
@@ -590,16 +583,16 @@ const breadcrumbs = [
           platforms, or audiences with {tool.name}.
         </p>
         <div class="grid">
-          {relatedWithFacts.map(({ tool: t, tagline, pricing }) => (
-            <a class="card card-tool" href={`/tool/${t.slug}`}>
+          {relatedWithFacts.map(({ tool: relatedTool, tagline, pricing }) => (
+            <a class="card card-tool" href={`/tool/${relatedTool.slug}`}>
               <span class="card-tool-head">
-                <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
-                <h3>{t.name}</h3>
+                <ToolLogo name={relatedTool.name} slug={relatedTool.slug} logo={relatedTool.logo} size={32} />
+                <h3>{relatedTool.name}</h3>
               </span>
-              {tagline.showValue && <p>{t.tagline}</p>}
+              {tagline.showValue && <p>{relatedTool.tagline}</p>}
               <div class="badges">
-                <span class="badge">{getCategory(t.category)?.name}</span>
-                {pricing.showValue && <span class="badge">{PRICING_MODELS[t.pricing].label}</span>}
+                <span class="badge">{getCategory(relatedTool.category)?.name}</span>
+                {pricing.showValue && <span class="badge">{PRICING_MODELS[relatedTool.pricing].label}</span>}
               </div>
             </a>
           ))}

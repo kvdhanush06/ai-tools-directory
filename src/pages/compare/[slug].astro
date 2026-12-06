@@ -17,30 +17,20 @@ if (!entry) throw new Error('Comparison not found: ' + slug);
 const comparison = entry.data;
 
 const tools = comparison.tools
-  .map((slug) => getTool(slug))
-  .filter((t): t is NonNullable<typeof t> => Boolean(t));
+  .map((toolSlug) => getTool(toolSlug))
+  .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 const canonical = `${SITE_URL}/compare/${comparison.slug}`;
 const today = new Date().toISOString().slice(0, 10);
 
-/**
- * Slug-derived heading text. "chatgpt-vs-claude-vs-gemini" becomes
- * "ChatGPT vs Claude vs Gemini" using the real tool names from the data
- * layer, so the heading can never drift from the tools in the table.
- */
-const heading = tools.map((t) => t!.name).join(' vs ');
+/** Use current tool names so the heading matches the comparison table. */
+const heading = tools.map((tool) => tool!.name).join(' vs ');
 
-/**
- * Rows are emitted in the canonical order the product brief specifies —
- * pricing, models, context, integrations, API, platforms, use cases,
- * limitations — with any page-specific rows following. Sorting here rather
- * than in the data means a new comparison gets the standard shape for free
- * and the two cannot drift.
- */
+/** Keep standard comparison rows in a shared canonical order. */
 const orderedRows = [
   ...REQUIRED_ROW_ORDER.map((label) =>
-    comparison.rows.find((r) => r.label === label)
-  ).filter((r): r is (typeof comparison.rows)[number] => Boolean(r)),
-  ...comparison.rows.filter((r) => !(REQUIRED_ROW_ORDER as readonly string[]).includes(r.label))
+    comparison.rows.find((row) => row.label === label)
+  ).filter((row): row is (typeof comparison.rows)[number] => Boolean(row)),
+  ...comparison.rows.filter((row) => !(REQUIRED_ROW_ORDER as readonly string[]).includes(row.label))
 ];
 
 const shortDescriptions: Record<string, string> = {
@@ -73,19 +63,19 @@ const shortDescriptions: Record<string, string> = {
 
   <div class="compare-cards">
     {
-      tools.map((t) => {
-        const pricing = fieldPresentation(t!, 'pricing', today);
-        const freePlan = fieldPresentation(t!, 'freePlan', today);
-        const api = fieldPresentation(t!, 'api', today);
-        const tagline = fieldPresentation(t!, 'tagline', today);
+      tools.map((tool) => {
+        const pricing = fieldPresentation(tool, 'pricing', today);
+        const freePlan = fieldPresentation(tool, 'freePlan', today);
+        const api = fieldPresentation(tool, 'api', today);
+        const tagline = fieldPresentation(tool, 'tagline', today);
         return (
-        <a class="card card-tool" href={`/tool/${t!.slug}`}>
-          <h2>{t!.name}</h2>
-          <p>{shortDescriptions[t!.slug] ?? (tagline.showValue ? t!.tagline : 'Tool details are awaiting field verification.')}</p>
+        <a class="card card-tool" href={`/tool/${tool.slug}`}>
+          <h2>{tool.name}</h2>
+          <p>{shortDescriptions[tool.slug] ?? (tagline.showValue ? tool.tagline : 'Tool details are awaiting field verification.')}</p>
           <div class="badges">
-            {pricing.showValue && <span class="badge">{PRICING_MODELS[t!.pricing].label}</span>}
-            {freePlan.showValue && t!.freePlan && <span class="badge">Free plan</span>}
-            {api.showValue && t!.api && <span class="badge">API</span>}
+            {pricing.showValue && <span class="badge">{PRICING_MODELS[tool.pricing].label}</span>}
+            {freePlan.showValue && tool.freePlan && <span class="badge">Free plan</span>}
+            {api.showValue && tool.api && <span class="badge">API</span>}
           </div>
         </a>
       );})
@@ -105,9 +95,9 @@ const shortDescriptions: Record<string, string> = {
           <tr>
             <th scope="col">Attribute</th>
             {
-              tools.map((t) => (
+              tools.map((tool) => (
                 <th scope="col">
-                  <a href={`/tool/${t!.slug}`}>{t!.name}</a>
+                  <a href={`/tool/${tool.slug}`}>{tool.name}</a>
                 </th>
               ))
             }
@@ -118,11 +108,11 @@ const shortDescriptions: Record<string, string> = {
           orderedRows.map((row) => (
               <tr>
                 <th scope="row">{row.label}</th>
-                {tools.map((t) => {
-                  const field = row.label === 'Pricing' ? 'pricing' : row.label === 'Free plan' ? 'freePlan' : row.label === 'API' ? 'api' : row.label === 'Platforms' ? 'platforms' : undefined;
-                  const check = field === 'platforms' ? listItemPresentation(t!, 'platforms', today).reduce((result, item) => result && item.check.showValue, true)
-                    : field ? fieldPresentation(t!, field, today).showValue : false;
-                  return <td>{check ? row.values[t!.slug] ?? '—' : 'Not independently verified'}</td>;
+                {tools.map((tool) => {
+                  const fieldPath = row.label === 'Pricing' ? 'pricing' : row.label === 'Free plan' ? 'freePlan' : row.label === 'API' ? 'api' : row.label === 'Platforms' ? 'platforms' : undefined;
+                  const isVerified = fieldPath === 'platforms' ? listItemPresentation(tool, 'platforms', today).reduce((result, item) => result && item.check.showValue, true)
+                    : fieldPath ? fieldPresentation(tool, fieldPath, today).showValue : false;
+                  return <td>{isVerified ? row.values[tool.slug] ?? '—' : 'Not independently verified'}</td>;
                 })}
               </tr>
             ))
@@ -141,10 +131,10 @@ const shortDescriptions: Record<string, string> = {
     <h2 id="faq">{heading} questions</h2>
     <dl class="faq">
       {
-        comparison.faq.map((entry) => (
+        comparison.faq.map((faqItem) => (
           <>
-            <dt>{entry.q}</dt>
-            <dd>{entry.a}</dd>
+            <dt>{faqItem.q}</dt>
+            <dd>{faqItem.a}</dd>
           </>
         ))
       }
@@ -155,14 +145,14 @@ const shortDescriptions: Record<string, string> = {
     <h2 id="more">More comparisons</h2>
     <div class="grid">
       {
-        COMPARISONS.filter((c) => c.slug !== comparison.slug)
+        COMPARISONS.filter((otherComparison) => otherComparison.slug !== comparison.slug)
           .slice(0, 6)
-          .map((c) => (
-            <a class="card" href={`/compare/${c.slug}`}>
+          .map((otherComparison) => (
+            <a class="card" href={`/compare/${otherComparison.slug}`}>
               <h3>
-                {c.tools.map((s) => getTool(s)?.name ?? s).join(' vs ')}
+                {otherComparison.tools.map((toolSlug) => getTool(toolSlug)?.name ?? toolSlug).join(' vs ')}
               </h3>
-              <p>{c.intro.slice(0, 130)}...</p>
+              <p>{otherComparison.intro.slice(0, 130)}...</p>
             </a>
           ))
       }

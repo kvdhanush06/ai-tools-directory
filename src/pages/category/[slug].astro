@@ -15,30 +15,30 @@ import { fieldPresentation } from '../../lib/tool-facts';
 import FieldVerification from '../../components/FieldVerification.astro';
 
 export function getStaticPaths() {
-  return allCategoriesSorted().map((c) => ({ params: { slug: c.slug } }));
+  return allCategoriesSorted().map((category) => ({ params: { slug: category.slug } }));
 }
 
 const { slug } = Astro.params;
-const cat = getCategory(slug as string);
-if (!cat) throw new Error('Category not found: ' + slug);
+const category = getCategory(slug as string);
+if (!category) throw new Error('Category not found: ' + slug);
 
-const tools = toolsForCategoryPage(cat.slug);
-const subs = subcategoriesFor(cat.slug);
-const title = `${cat.name} AI Tools — Directory & Recommendations`;
-const description = `${tools.length} ${cat.name.toLowerCase()} AI tool records grouped by purpose, with field-specific verification shown for pricing, free plans, and API access. ${cat.desc}`;
-const canonical = `${SITE_URL}/category/${cat.slug}`;
+const tools = toolsForCategoryPage(category.slug);
+const subcategories = subcategoriesFor(category.slug);
+const title = `${category.name} AI Tools — Directory & Recommendations`;
+const description = `${tools.length} ${category.name.toLowerCase()} AI tool records grouped by purpose, with field-specific verification shown for pricing, free plans, and API access. ${category.desc}`;
+const canonical = `${SITE_URL}/category/${category.slug}`;
 
 const today = new Date().toISOString().slice(0, 10);
 const verifiedCount = (field: 'freePlan' | 'api') => tools.filter((tool) => {
   const check = fieldPresentation(tool, field, today);
   return Boolean(tool[field] && check.sources.length && !check.stale);
 }).length;
-const useCases = USE_CASES.filter((u) =>
-  tools.some((t) => t.useCases.includes(u.slug))
-).filter((u) => publishableUseCases().some((p) => p.slug === u.slug));
-const bySub = subs
-  .map((s) => ({ sub: s, items: tools.filter((t) => t.subcategory === s.slug) }))
-  .filter((g) => g.items.length > 0);
+const useCases = USE_CASES.filter((useCase) =>
+  tools.some((tool) => tool.useCases.includes(useCase.slug))
+).filter((useCase) => publishableUseCases().some((publishedUseCase) => publishedUseCase.slug === useCase.slug));
+const bySubcategory = subcategories
+  .map((subcategory) => ({ subcategory, items: tools.filter((tool) => tool.subcategory === subcategory.slug) }))
+  .filter((subcategoryGroup) => subcategoryGroup.items.length > 0);
 ---
 
 <BaseLayout
@@ -47,13 +47,13 @@ const bySub = subs
   canonical={canonical}
   breadcrumbs={[
     { label: 'Categories', href: '/categories' },
-    { label: cat.name }
+    { label: category.name }
   ]}
 >
 
   <section class="hero">
-    <h1>{cat.name} AI tools</h1>
-    <p>{cat.longDesc}</p>
+    <h1>{category.name} AI tools</h1>
+    <p>{category.longDesc}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
       <span class="badge">{verifiedCount('freePlan')} evidence-backed free plans</span>
@@ -62,11 +62,11 @@ const bySub = subs
   </section>
 
   <section class="prose" aria-label="About this category">
-    <h2>How {cat.name.toLowerCase()} AI tools are grouped</h2>
+    <h2>How {category.name.toLowerCase()} AI tools are grouped</h2>
     {
-      bySub.length > 1 ? (
+      bySubcategory.length > 1 ? (
         <p>
-          {cat.name} tools split into {bySub.length} groups. Comparing across the
+          {category.name} tools split into {bySubcategory.length} groups. Comparing across the
           whole category is rarely useful, because the groups solve different
           problems and are rarely substitutes for one another.
         </p>
@@ -79,10 +79,10 @@ const bySub = subs
     }
     <ul>
       {
-        bySub.map((g) => (
+        bySubcategory.map((subcategoryGroup) => (
           <li>
-            <strong>{g.sub.name}</strong> — {g.sub.desc}{' '}
-            <span class="muted">({g.items.length})</span>
+            <strong>{subcategoryGroup.subcategory.name}</strong> — {subcategoryGroup.subcategory.desc}{' '}
+            <span class="muted">({subcategoryGroup.items.length})</span>
           </li>
         ))
       }
@@ -90,7 +90,7 @@ const bySub = subs
   </section>
 
   <section aria-labelledby="all-heading">
-    <h2 id="all-heading">All {cat.name.toLowerCase()} tools</h2>
+    <h2 id="all-heading">All {category.name.toLowerCase()} tools</h2>
     <div class="table-wrap">
       <table class="table">
         <thead>
@@ -105,24 +105,24 @@ const bySub = subs
         </thead>
         <tbody>
           {
-            tools.map((t) => {
-              const pricing = fieldPresentation(t, 'pricing', today);
-              const freePlan = fieldPresentation(t, 'freePlan', today);
-              const api = fieldPresentation(t, 'api', today);
+            tools.map((tool) => {
+              const pricing = fieldPresentation(tool, 'pricing', today);
+              const freePlan = fieldPresentation(tool, 'freePlan', today);
+              const api = fieldPresentation(tool, 'api', today);
               return (
               <tr>
                 <th scope="row">
-                  <a href={`/tool/${t.slug}`}>{t.name}</a>
-                  {t.status !== 'active' && (
-                    <span class="status-tag" title={TOOL_STATUSES[t.status].desc}>
-                      {TOOL_STATUSES[t.status].label}
+                  <a href={`/tool/${tool.slug}`}>{tool.name}</a>
+                  {tool.status !== 'active' && (
+                    <span class="status-tag" title={TOOL_STATUSES[tool.status].desc}>
+                      {TOOL_STATUSES[tool.status].label}
                     </span>
                   )}
                 </th>
-                <td>{bySub.find((g) => g.sub.slug === t.subcategory)?.sub.name}</td>
-                <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[t.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
-                <td>{freePlan.sources.length && !freePlan.stale ? (t.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
-                <td>{api.sources.length && !api.stale ? (t.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
+                <td>{bySubcategory.find((group) => group.subcategory.slug === tool.subcategory)?.subcategory.name}</td>
+                <td>{pricing.sources.length && !pricing.stale ? PRICING_MODELS[tool.pricing].label : 'Not independently verified'}<FieldVerification check={pricing} /></td>
+                <td>{freePlan.sources.length && !freePlan.stale ? (tool.freePlan ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={freePlan} /></td>
+                <td>{api.sources.length && !api.stale ? (tool.api ? 'Yes' : 'No') : 'Not independently verified'}<FieldVerification check={api} /></td>
                 <td>
                   <span>Dates are shown with each field when evidence exists.</span>
                 </td>
@@ -139,12 +139,12 @@ const bySub = subs
       <section aria-labelledby="uc-heading">
         <h2 id="uc-heading">Related use cases</h2>
         <p>
-          Looking for something specific? These group {cat.name.toLowerCase()}{' '}
+          Looking for something specific? These group {category.name.toLowerCase()}{' '}
           tools by the job rather than the category.
         </p>
         <nav class="chip-row" aria-label="Use cases">
-          {useCases.map((u) => (
-            <a class="chip" href={`/use-cases/${u.slug}`}>{u.shortName}</a>
+          {useCases.map((useCase) => (
+            <a class="chip" href={`/use-cases/${useCase.slug}`}>{useCase.shortName}</a>
           ))}
         </nav>
       </section>

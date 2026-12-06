@@ -10,11 +10,11 @@ const description =
   'Side-by-side AI tool comparisons on pricing, context, API access, integrations, and limitations, with an editorial verdict on which one to pick.';
 const canonical = `${SITE_URL}/compare`;
 
-const pairs = COMPARISONS.map((c) => ({
-  comparison: c,
-  tools: c.tools
+const comparisonsWithTools = COMPARISONS.map((comparison) => ({
+  comparison,
+  tools: comparison.tools
     .map((slug) => getTool(slug))
-    .filter((t): t is NonNullable<typeof t> => Boolean(t))
+    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
 }));
 ---
 
@@ -49,18 +49,18 @@ const pairs = COMPARISONS.map((c) => ({
 
   <section class="stack" aria-label="All comparisons">
     {
-      pairs.map(({ comparison, tools }) => (
+      comparisonsWithTools.map(({ comparison, tools }) => (
         <article class="card category-card">
           <h2>
             <a href={`/compare/${comparison.slug}`}>
-              {tools.map((t) => t!.name).join(' vs ')}
+              {tools.map((tool) => tool!.name).join(' vs ')}
             </a>
           </h2>
           <p>{comparison.intro}</p>
           <div class="badges">
-            {tools.map((t) => (
-              <a class="badge badge-link" href={`/tool/${t!.slug}`}>
-                {t!.name}
+            {tools.map((tool) => (
+              <a class="badge badge-link" href={`/tool/${tool!.slug}`}>
+                {tool!.name}
               </a>
             ))}
             <span class="badge">{comparison.rows.length} attributes</span>

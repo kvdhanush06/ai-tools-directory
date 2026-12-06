@@ -7,8 +7,8 @@ const title = 'Guides — AI Tools Directory';
 const description = `Practical AI guides: best tools by job, how-to walkthroughs, and free-tool roundups. All ${GUIDES.length} guides link out to the tool pages they mention.`;
 const canonical = `${SITE_URL}/guides`;
 
-const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0);
-const totalPicks = GUIDES.reduce((n, g) => n + g.picks.length, 0);
+const guideGroups = [...guidesByIntent().entries()].filter(([, guides]) => guides.length > 0);
+const totalPicks = GUIDES.reduce((count, guide) => count + guide.picks.length, 0);
 ---
 
 <BaseLayout
@@ -44,17 +44,17 @@ const totalPicks = GUIDES.reduce((n, g) => n + g.picks.length, 0);
   </section>
 
   {
-    groups.map(([intent, guides]) => (
+    guideGroups.map(([intent, guides]) => (
       <section aria-labelledby={`g-${intent}`}>
         <h2 id={`g-${intent}`}>{INTENT_LABELS[intent]}</h2>
         <div class="grid">
-          {guides.map((g) => (
-            <a class="card" href={`/guides/${g.slug}`}>
-              <h3>{g.h1}</h3>
-              <p>{g.intro.slice(0, 150)}...</p>
+          {guides.map((guide) => (
+            <a class="card" href={`/guides/${guide.slug}`}>
+              <h3>{guide.h1}</h3>
+              <p>{guide.intro.slice(0, 150)}...</p>
               <div class="badges">
-                <span class="badge">{g.picks.length} tools</span>
-                <span class="badge">Updated {g.updatedAt.slice(0, 7)}</span>
+                <span class="badge">{guide.picks.length} tools</span>
+                <span class="badge">Updated {guide.updatedAt.slice(0, 7)}</span>
               </div>
             </a>
           ))}

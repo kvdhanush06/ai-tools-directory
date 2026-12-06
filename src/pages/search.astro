@@ -30,12 +30,7 @@ const sourcesFor = (tool: Tool, fieldPath: string) => {
   }));
 };
 
-/**
- * The client-side index is generated from the data layer at build time
- * rather than hand-pasted. The previous implementation carried a second,
- * hand-maintained copy of the whole dataset inside a script tag, which is
- * how search results silently drift from the tool pages.
- */
+/** Build the browser index from the same tool records used by tool pages. */
 const searchIndex = TOOLS.map((tool) => ({
   name: tool.name,
   previousNames: (tool.previousNames ?? []).filter((_, index) => hasCurrentEvidence(tool, `previousNames.${index}`)),

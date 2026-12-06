@@ -1,15 +1,6 @@
 import type { Alternative } from './types';
 
-/**
- * Curated alternative sets.
- *
- * "Best ChatGPT alternatives" is a strong-intent query, but it only ranks
- * if the page contains a real recommendation rather than a list. Each set
- * here is scoped to a specific focus, says why each pick is a substitute
- * for the named tool rather than merely similar, and includes a "when not
- * to switch" section, which is the part most alternative pages omit and
- * the part a reader actually finds useful.
- */
+/** Curated alternatives explain when a product is a real substitute. */
 export const ALTERNATIVES: Alternative[] = [
   {
     slug: 'chatgpt-alternatives',
@@ -368,12 +359,12 @@ export const ALTERNATIVES: Alternative[] = [
   }
 ];
 
-export const alternativeBySlug = new Map(ALTERNATIVES.map((a) => [a.slug, a]));
+export const alternativeBySlug = new Map(ALTERNATIVES.map((alternative) => [alternative.slug, alternative]));
 
 export function getAlternative(slug: string): Alternative | undefined {
   return alternativeBySlug.get(slug);
 }
 
 export function alternativesForTool(toolSlug: string): Alternative[] {
-  return ALTERNATIVES.filter((a) => a.focusTool === toolSlug);
+  return ALTERNATIVES.filter((alternative) => alternative.focusTool === toolSlug);
 }

@@ -10,8 +10,8 @@ const description =
   'Curated alternatives to the major AI tools, with the reason each pick is a substitute and the cases where you should not switch at all.';
 const canonical = `${SITE_URL}/alternatives`;
 
-const sets = ALTERNATIVES.map((a) => ({ set: a, focus: getTool(a.focusTool) })).filter(
-  (x) => Boolean(x.focus)
+const alternativesWithFocusTool = ALTERNATIVES.map((alternative) => ({ alternative, focusTool: getTool(alternative.focusTool) })).filter(
+  (entry) => Boolean(entry.focusTool)
 );
 ---
 
@@ -44,18 +44,18 @@ const sets = ALTERNATIVES.map((a) => ({ set: a, focus: getTool(a.focusTool) })).
 
   <section class="stack" aria-label="All alternatives guides">
     {
-      sets.map(({ set, focus }) => (
+      alternativesWithFocusTool.map(({ alternative, focusTool }) => (
         <article class="card category-card">
           <h2>
-            <a href={`/alternatives/${set.slug}`}>{set.title}</a>
+            <a href={`/alternatives/${alternative.slug}`}>{alternative.title}</a>
           </h2>
-          <p>{set.intro}</p>
+          <p>{alternative.intro}</p>
           <div class="badges">
-            <span class="badge">{set.picks.length} picks</span>
-            <a class="badge badge-link" href={`/tool/${focus!.slug}`}>
-              {focus!.name}
+            <span class="badge">{alternative.picks.length} picks</span>
+            <a class="badge badge-link" href={`/tool/${focusTool!.slug}`}>
+              {focusTool!.name}
             </a>
-            <span class="badge">Reviewed {set.updatedAt}</span>
+            <span class="badge">Reviewed {alternative.updatedAt}</span>
           </div>
         </article>
       ))

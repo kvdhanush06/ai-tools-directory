@@ -11,24 +11,13 @@ export interface BrowseView {
   metaTitle: string;
   metaDescription: string;
   intro: string;
-  /** Rendered above the table, visible on the page. */
+/** Visible guidance shown above the results table. */
   guidance: string[];
   field: 'freePlan' | 'api' | 'openSource';
   facetNote: string;
 }
 
-/**
- * Crawlable filter pages.
- *
- * The interactive search on /search applies these same filters in the
- * browser, but a filter that only exists as JavaScript state is invisible
- * to a crawler. Each of these is a real static page at a real URL, so
- * "free AI tools" and "AI tools with an API" are indexable and linkable.
- *
- * Every one of them links onward to the tool pages it lists, and back to
- * /ai-tools, so they sit in the internal link graph rather than floating
- * as thin landing pages.
- */
+/** Static, crawlable pages for the directory's primary filters. */
 export const BROWSE_VIEWS: BrowseView[] = [
   {
     slug: 'free',
@@ -83,7 +72,7 @@ export const BROWSE_VIEWS: BrowseView[] = [
   }
 ];
 
-export const browseViewBySlug = new Map(BROWSE_VIEWS.map((v) => [v.slug, v]));
+export const browseViewBySlug = new Map(BROWSE_VIEWS.map((view) => [view.slug, view]));
 
 export function getBrowseView(slug: string): BrowseView | undefined {
   return browseViewBySlug.get(slug);
@@ -96,7 +85,7 @@ const listedStatuses = new Set<VerificationStatus>([
 
 export function browseResults(view: BrowseView, today = new Date().toISOString().slice(0, 10), tools: readonly Tool[] = TOOLS): Tool[] {
   return tools.filter((tool) => tool[view.field] && listedStatuses.has(fieldVerification(tool, view.field, today).status))
-    .sort((a, b) => a.editorRank - b.editorRank);
+    .sort((first, second) => first.editorRank - second.editorRank);
 }
 
 export { formatMonthYear, SITE_URL };

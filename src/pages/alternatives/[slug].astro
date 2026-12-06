@@ -15,36 +15,36 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const entry = slug ? await getEntry('alternatives', slug) : undefined;
 if (!entry) throw new Error('Alternative set not found: ' + slug);
-const set = entry.data;
+const alternativeGuide = entry.data;
 
-const focus = getTool(set.focusTool);
-if (!focus) throw new Error('Focus tool missing: ' + set.focusTool);
+const focusTool = getTool(alternativeGuide.focusTool);
+if (!focusTool) throw new Error('Focus tool missing: ' + alternativeGuide.focusTool);
 
-const picks = set.picks
-  .map((p) => ({ ...p, tool: getTool(p.toolSlug) }))
-  .filter((p) => Boolean(p.tool));
+const picks = alternativeGuide.picks
+  .map((pick) => ({ ...pick, tool: getTool(pick.toolSlug) }))
+  .filter((pick) => Boolean(pick.tool));
 
-const comparisons = comparisonsForTool(set.focusTool);
-const canonical = `${SITE_URL}/alternatives/${set.slug}`;
+const comparisons = comparisonsForTool(alternativeGuide.focusTool);
+const canonical = `${SITE_URL}/alternatives/${alternativeGuide.slug}`;
 ---
 
 <BaseLayout
-  title={`${set.title} — ${focus.name} Substitutes Reviewed`}
-  description={set.intro.slice(0, 175)}
+  title={`${alternativeGuide.title} — ${focusTool.name} Substitutes Reviewed`}
+  description={alternativeGuide.intro.slice(0, 175)}
   canonical={canonical}
   breadcrumbs={[
     { label: 'Alternatives', href: '/alternatives' },
-    { label: set.title }
+    { label: alternativeGuide.title }
   ]}
 >
   <section class="hero">
-    <h1>{set.title}</h1>
-    <p>{set.intro}</p>
+    <h1>{alternativeGuide.title}</h1>
+    <p>{alternativeGuide.intro}</p>
     <div class="badges">
       <span class="badge">{picks.length} picks</span>
-      <span class="badge">Reviewed {formatDate(set.updatedAt)}</span>
-      <a class="badge badge-link" href={`/tool/${focus.slug}`}>
-        {focus.name} itself
+      <span class="badge">Reviewed {formatDate(alternativeGuide.updatedAt)}</span>
+      <a class="badge badge-link" href={`/tool/${focusTool.slug}`}>
+        {focusTool.name} itself
       </a>
     </div>
   </section>
@@ -53,10 +53,10 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
     <h2 id="reasons">Why each of these</h2>
     <div class="pick-list">
       {
-        picks.map(({ tool, reason }, i) => (
+        picks.map(({ tool, reason }, pickIndex) => (
           <article class="card pick">
             <div class="pick-head">
-              <span class="pick-rank" aria-hidden="true">{i + 1}</span>
+              <span class="pick-rank" aria-hidden="true">{pickIndex + 1}</span>
               <ToolLogo name={tool!.name} slug={tool!.slug} logo={tool!.logo} size={36} />
               <h3>
                 <a href={`/tool/${tool!.slug}`}>{tool!.name}</a>
@@ -84,18 +84,18 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
       are the cases where staying is the better decision.
     </p>
     <ul>
-      {set.whenNotToSwitch.map((w) => <li>{w}</li>)}
+      {alternativeGuide.whenNotToSwitch.map((reason) => <li>{reason}</li>)}
     </ul>
   </section>
 
   <section aria-labelledby="faq">
-    <h2 id="faq">{set.title} questions</h2>
+    <h2 id="faq">{alternativeGuide.title} questions</h2>
     <dl class="faq">
       {
-        set.faq.map((entry) => (
+        alternativeGuide.faq.map((faqItem) => (
           <>
-            <dt>{entry.q}</dt>
-            <dd>{entry.a}</dd>
+            <dt>{faqItem.q}</dt>
+            <dd>{faqItem.a}</dd>
           </>
         ))
       }
@@ -111,10 +111,10 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
           actually differ.
         </p>
         <div class="grid">
-          {comparisons.map((c) => (
-            <a class="card" href={`/compare/${c.slug}`}>
-              <h3>{c.tools.map((s) => getTool(s)?.name ?? s).join(' vs ')}</h3>
-              <p>{c.intro.slice(0, 130)}...</p>
+          {comparisons.map((comparison) => (
+            <a class="card" href={`/compare/${comparison.slug}`}>
+              <h3>{comparison.tools.map((toolSlug) => getTool(toolSlug)?.name ?? toolSlug).join(' vs ')}</h3>
+              <p>{comparison.intro.slice(0, 130)}...</p>
             </a>
           ))}
         </div>
@@ -126,12 +126,12 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
     <h2 id="other-sets">Other alternatives guides</h2>
     <div class="grid">
       {
-        ALTERNATIVES.filter((a) => a.slug !== set.slug)
+        ALTERNATIVES.filter((alternative) => alternative.slug !== alternativeGuide.slug)
           .slice(0, 6)
-          .map((a) => (
-            <a class="card" href={`/alternatives/${a.slug}`}>
-              <h3>{a.title}</h3>
-              <p>{a.intro.slice(0, 120)}...</p>
+          .map((alternative) => (
+            <a class="card" href={`/alternatives/${alternative.slug}`}>
+              <h3>{alternative.title}</h3>
+              <p>{alternative.intro.slice(0, 120)}...</p>
             </a>
           ))
       }
@@ -143,11 +143,11 @@ const canonical = `${SITE_URL}/alternatives/${set.slug}`;
     set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        collectionPage(set.title, `/alternatives/${set.slug}`, set.intro.slice(0, 175)),
-        faqPage(set.faq),
+        collectionPage(alternativeGuide.title, `/alternatives/${alternativeGuide.slug}`, alternativeGuide.intro.slice(0, 175)),
+        faqPage(alternativeGuide.faq),
         itemListOfTools(
-          picks.map((p) => p.tool!),
-          set.title
+          picks.map((pick) => pick.tool!),
+          alternativeGuide.title
         )
       ]
     })}

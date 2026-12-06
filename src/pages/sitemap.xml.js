@@ -1,21 +1,7 @@
 import { SITE_URL } from '../consts.ts';
 import { sitemapResponse, urlset } from '../lib/sitemap.ts';
 
-/**
- * Static and section-index pages.
- *
- * This file keeps the conventional /sitemap.xml URL rather than being named
- * sitemap-pages.xml, so crawlers that look only for the standard path still
- * find a valid sitemap. The index at /sitemap-index.xml points here first.
- *
- * changefreq is monthly to yearly rather than daily: these pages change rarely,
- * and claiming a daily refresh that is not honoured trains crawlers to ignore
- * the field, which costs more than it gains.
- *
- * /thanks is deliberately absent — it is noindex and a dead end. Categories,
- * tools, use cases, comparisons, alternatives and guides each have their own
- * sitemap, so no URL is declared in two files.
- */
+/** Static pages; section routes have their own sitemap and /thanks is noindex. */
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/ai-tools', priority: '0.9', changefreq: 'weekly' },
@@ -38,6 +24,6 @@ const STATIC_PAGES = [
 
 export async function GET() {
   return sitemapResponse(
-    urlset(STATIC_PAGES.map((p) => ({ loc: `${SITE_URL}${p.path}`, ...p })))
+    urlset(STATIC_PAGES.map((page) => ({ loc: `${SITE_URL}${page.path}`, ...page })))
   );
 }

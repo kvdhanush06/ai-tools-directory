@@ -10,7 +10,7 @@ const description =
   'Are you the vendor behind a tool in this directory? Claim the listing so corrections can be verified as coming from you.';
 const canonical = `${SITE_URL}/claim`;
 
-const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(second.name));
 ---
 
 <BaseLayout
@@ -64,7 +64,7 @@ const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
       <span>Which listing?</span>
       <select name="tool-slug-field" required>
         <option value="">Choose a tool</option>
-        {sorted.map((t) => <option value={t.slug}>{t.name}</option>)}
+        {sortedTools.map((tool) => <option value={tool.slug}>{tool.name}</option>)}
       </select>
     </label>
     <label>

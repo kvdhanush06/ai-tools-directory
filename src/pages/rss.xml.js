@@ -3,15 +3,9 @@ import { COMPARISONS } from '../data/comparisons.ts';
 import { ALTERNATIVES } from '../data/alternatives.ts';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '../consts.ts';
 
-/**
- * RSS feed of dated editorial guides and comparisons.
- *
- * The value of a feed here is that each item carries a date a crawler can
- * trust, so a subscriber can tell an editorial update from a cosmetic change.
- * Legacy record dates are not treated as field verification and are excluded.
- */
+/** Publishes dated editorial updates; legacy product dates are excluded. */
 
-const escape = (value) =>
+const escapeXml = (value) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -19,42 +13,42 @@ const escape = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-const items = [
-  ...GUIDES.map((g) => ({
-    title: g.h1,
-    link: `${SITE_URL}/guides/${g.slug}`,
-    date: g.updatedAt,
-    description: g.metaDescription,
+const feedItems = [
+  ...GUIDES.map((guide) => ({
+    title: guide.h1,
+    link: `${SITE_URL}/guides/${guide.slug}`,
+    date: guide.updatedAt,
+    description: guide.metaDescription,
     category: 'Guide'
   })),
-  ...COMPARISONS.map((c) => ({
-    title: c.tools.map((s) => s).join(' vs '),
-    link: `${SITE_URL}/compare/${c.slug}`,
-    date: c.updatedAt,
-    description: c.intro.slice(0, 300),
+  ...COMPARISONS.map((comparison) => ({
+    title: comparison.tools.join(' vs '),
+    link: `${SITE_URL}/compare/${comparison.slug}`,
+    date: comparison.updatedAt,
+    description: comparison.intro.slice(0, 300),
     category: 'Comparison'
   })),
-  ...ALTERNATIVES.map((a) => ({
-    title: a.title,
-    link: `${SITE_URL}/alternatives/${a.slug}`,
-    date: a.updatedAt,
-    description: a.intro.slice(0, 300),
+  ...ALTERNATIVES.map((alternative) => ({
+    title: alternative.title,
+    link: `${SITE_URL}/alternatives/${alternative.slug}`,
+    date: alternative.updatedAt,
+    description: alternative.intro.slice(0, 300),
     category: 'Alternatives'
   })),
-].sort((a, b) => b.date.localeCompare(a.date));
+].sort((first, second) => second.date.localeCompare(first.date));
 
 export async function GET() {
-  const latest = items[0]?.date ?? new Date().toISOString().slice(0, 10);
+  const latestItemDate = feedItems[0]?.date ?? new Date().toISOString().slice(0, 10);
 
-  const body = items
+  const itemXml = feedItems
     .map(
       (item) => `    <item>
-      <title>${escape(item.title)}</title>
+      <title>${escapeXml(item.title)}</title>
       <link>${item.link}</link>
       <guid isPermaLink="true">${item.link}</guid>
       <pubDate>${new Date(item.date).toUTCString()}</pubDate>
-      <category>${escape(item.category)}</category>
-      <description>${escape(item.description)}</description>
+      <category>${escapeXml(item.category)}</category>
+      <description>${escapeXml(item.description)}</description>
     </item>`
     )
     .join('\n');
@@ -62,13 +56,13 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escape(SITE_NAME)}</title>
+    <title>${escapeXml(SITE_NAME)}</title>
     <link>${SITE_URL}/</link>
-    <description>${escape(SITE_DESCRIPTION)}</description>
+    <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>en</language>
-    <lastBuildDate>${new Date(latest).toUTCString()}</lastBuildDate>
+    <lastBuildDate>${new Date(latestItemDate).toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-${body}
+${itemXml}
   </channel>
 </rss>
 `;

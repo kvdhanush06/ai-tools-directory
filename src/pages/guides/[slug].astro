@@ -23,11 +23,11 @@ if (!entry) throw new Error('Guide not found: ' + slug);
 const guide = entry.data;
 
 const picks = guide.picks
-  .map((p) => ({ ...p, tool: getTool(p.toolSlug) }))
-  .filter((p) => Boolean(p.tool));
+  .map((pick) => ({ ...pick, tool: getTool(pick.toolSlug) }))
+  .filter((pick) => Boolean(pick.tool));
 
 const canonical = `${SITE_URL}/guides/${guide.slug}`;
-const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0);
+const guideGroups = [...guidesByIntent().entries()].filter(([, intentGuides]) => intentGuides.length > 0);
 ---
 
 <BaseLayout
@@ -53,10 +53,10 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
     <h2 id="picks">{guide.picksHeading}</h2>
     <div class="pick-list">
       {
-        picks.map(({ tool, reason }, i) => (
+        picks.map(({ tool, reason }, pickIndex) => (
           <article class="card pick">
             <div class="pick-head">
-              <span class="pick-rank" aria-hidden="true">{i + 1}</span>
+              <span class="pick-rank" aria-hidden="true">{pickIndex + 1}</span>
               <ToolLogo name={tool!.name} slug={tool!.slug} logo={tool!.logo} size={36} />
               <h3>
                 <a href={`/tool/${tool!.slug}`}>{tool!.name}</a>
@@ -81,7 +81,7 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
       guide.sections.map((section) => (
         <section>
           {section.heading && <h2>{section.heading}</h2>}
-          {section.paragraphs?.map((p) => <p>{p}</p>)}
+          {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
           {section.list && (
             <ul>
               {section.list.map((item) => (
@@ -98,10 +98,10 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
     <h2 id="faq">Frequently asked questions</h2>
     <dl class="faq">
       {
-        guide.faq.map((entry) => (
+        guide.faq.map((faqItem) => (
           <>
-            <dt>{entry.q}</dt>
-            <dd>{entry.a}</dd>
+            <dt>{faqItem.q}</dt>
+            <dd>{faqItem.a}</dd>
           </>
         ))
       }
@@ -111,17 +111,17 @@ const groups = [...guidesByIntent().entries()].filter(([, gs]) => gs.length > 0)
   <section aria-labelledby="more">
     <h2 id="more">More guides</h2>
     {
-      groups.map(([intent, gs]) => {
-        const sample = gs.filter((g) => g.slug !== guide.slug).slice(0, 4);
+      guideGroups.map(([intent, intentGuides]) => {
+        const sample = intentGuides.filter((otherGuide) => otherGuide.slug !== guide.slug).slice(0, 4);
         if (sample.length === 0) return null;
         return (
           <div class="guide-group">
             <h3>{INTENT_LABELS[intent]}</h3>
             <div class="grid">
-              {sample.map((g) => (
-                <a class="card" href={`/guides/${g.slug}`}>
-                  <h4>{g.h1}</h4>
-                  <p>{g.intro.slice(0, 120)}...</p>
+              {sample.map((otherGuide) => (
+                <a class="card" href={`/guides/${otherGuide.slug}`}>
+                  <h4>{otherGuide.h1}</h4>
+                  <p>{otherGuide.intro.slice(0, 120)}...</p>
                 </a>
               ))}
             </div>

@@ -1,30 +1,8 @@
 import type { Comparison } from './types';
 
-/**
- * Curated comparisons.
- *
- * A comparison page earns its rankings only if it contains something a
- * visitor could not assemble in two clicks, so these are hand-written
- * rather than generated from the tool records: the intro says what the
- * comparison is for, and the verdict is an editorial judgement.
- *
- * Every comparison is required to carry the full standard row set defined in
- * REQUIRED_ROW_ORDER. That set is the set the product brief names —
- * pricing, models, context, integrations, API, platforms, use cases,
- * limitations — and it is enforced rather than left to per-page discipline.
- * An earlier version of this file had 5 comparisons whose tables ranged from
- * 6 to 11 rows, with `models` and `integrations` absent everywhere, which
- * made a visitor comparing two products unable to answer the two questions
- * they most often arrive with.
- *
- * Where a value changes frequently, the cell says so and points at the vendor
- * rather than printing a number that will be wrong within weeks.
- */
+/** Editorial comparisons include a consistent row set and point to vendors for changing facts. */
 
-/**
- * Canonical row labels, in the order they should appear. A comparison may add
- * its own rows beyond these, but may not omit one.
- */
+/** Required comparison rows, in display order. */
 export const REQUIRED_ROW_ORDER = [
   'Best for',
   'Models',
@@ -622,16 +600,16 @@ export const COMPARISONS: Comparison[] = [
   }
 ];
 
-export const comparisonBySlug = new Map(COMPARISONS.map((c) => [c.slug, c]));
+export const comparisonBySlug = new Map(COMPARISONS.map((comparison) => [comparison.slug, comparison]));
 
 export function getComparison(slug: string): Comparison | undefined {
   return comparisonBySlug.get(slug);
 }
 
 export function comparisonsForTool(toolSlug: string): Comparison[] {
-  return COMPARISONS.filter((c) => c.tools.includes(toolSlug));
+  return COMPARISONS.filter((comparison) => comparison.tools.includes(toolSlug));
 }
 
 export function compareNames(comparison: Comparison): string {
-  return comparison.tools.map((slug) => slug.replace(/-/g, ' ')).join(' vs ');
+  return comparison.tools.map((toolSlug) => toolSlug.replace(/-/g, ' ')).join(' vs ');
 }
