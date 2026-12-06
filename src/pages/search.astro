@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_URL } from '../consts';
 import {
@@ -212,8 +213,8 @@ const facets = {
     </p>
   </section>
 
-  <script type="application/json" id="search-index" set:html={JSON.stringify(searchIndex)} />
-  <script type="application/json" id="search-facets" set:html={JSON.stringify(facets)} />
+  <script type="application/json" id="search-index" set:html={safeJsonForHtml(searchIndex)} />
+  <script type="application/json" id="search-facets" set:html={safeJsonForHtml(facets)} />
 
   <script>
     import '../scripts/search.js';

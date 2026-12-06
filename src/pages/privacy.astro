@@ -17,7 +17,7 @@ const canonical = `${SITE_URL}/privacy`;
   <section class="hero">
     <h1>Privacy Policy</h1>
     <p>
-      Last updated 26 September 2026. This site is a static directory: it has no
+      Last updated 6 December 2026. This site is a static directory: it has no
       accounts, no login, no comment system, and no database of users.
     </p>
   </section>
@@ -25,21 +25,28 @@ const canonical = `${SITE_URL}/privacy`;
   <div class="prose">
     <section>
       <h2>What this site collects</h2>
-      <p>Nothing, directly. There is no user account, no newsletter signup, and no tracking of individuals by this site.</p>
+      <p>
+        The site source does not include an advertising integration, analytics
+        tracker, account system, or newsletter signup. The hosting provider may
+        process request data in its logs, as described below.
+      </p>
       <p>
         The contact and contribution forms collect what you type into them —
         your email address and your message — so a reply is possible. Those
-        submissions are held in the site's hosting provider's form dashboard
-        and are not sold, shared, or used for anything except responding.
+        submissions are processed and stored by the site's hosting provider.
+        Access, retention, and deletion depend on the provider account settings
+        and are not established by this static source tree. Do not include
+        passwords, health information, or other sensitive details in a form.
       </p>
     </section>
 
     <section>
       <h2>Server logs</h2>
       <p>
-        The site is hosted on Netlify, which records standard request logs
-        including IP address, user agent, and the URL requested, for security
-        and abuse prevention. These are governed by{' '}
+        The site is hosted on Netlify. The provider may process network and
+        request information, such as IP address, browser details, and requested
+        URLs, for service operation and security. Actual logging and retention
+        depend on provider services and account settings. See{' '}
         <a href="https://www.netlify.com/privacy/" rel="noopener noreferrer">
           Netlify's privacy policy
         </a>
@@ -50,21 +57,6 @@ const canonical = `${SITE_URL}/privacy`;
     <section>
       <h2>Third parties</h2>
       <ul>
-        <li>
-          <strong>Google AdSense.</strong> This site displays advertising.
-          Google and its partners may use cookies or similar technologies to
-          serve and measure ads. Google's use of advertising cookies enables it
-          and its partners to serve ads based on your visits to this and other
-          sites. You can opt out at{' '}
-          <a href="https://www.google.com/settings/ads" rel="noopener noreferrer">
-            Google Ads Settings
-          </a>
-          . See{' '}
-          <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">
-            Google's advertising policies
-          </a>
-          .
-        </li>
         <li>
           <strong>Outbound vendor links.</strong> Tool pages link to vendor
           websites. Following one takes you to a third party with its own
@@ -82,9 +74,10 @@ const canonical = `${SITE_URL}/privacy`;
     <section>
       <h2>Cookies</h2>
       <p>
-        This site sets no cookies of its own. Third-party advertising cookies
-        may be set by Google when ads are served, and those are described in
-        Google's documentation linked above.
+        The tracked site source does not set cookies or load advertising or
+        analytics scripts. The hosting provider or a future deployment-level
+        integration may behave differently; that configuration has not been
+        verified here.
       </p>
     </section>
 
@@ -92,19 +85,20 @@ const canonical = `${SITE_URL}/privacy`;
       <h2>Children</h2>
       <p>
         This site is a general-audience reference about software products. It is
-        not directed at children, and it collects no information from anyone.
+        not directed at children. The site does not intentionally request
+        children's personal information, but anyone can submit information
+        through the public forms.
       </p>
     </section>
 
     <section>
       <h2>Your rights</h2>
       <p>
-        You can ask what information is held about you, ask for it to be
-        corrected, or ask for it to be deleted. In practice the only data held
-        about an identified person is what you submitted through a form, and it
-        is deleted on request. Email{' '}
-        <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a> and it
-        will be actioned.
+        You can email to ask about, correct, or request deletion of information
+        you submitted. The request will be reviewed and handled where possible;
+        provider-held copies and logs may require separate action and are
+        subject to provider configuration and applicable retention rules. Contact{' '}
+        <a href={`mailto:${ORGANIZATION.email}`}>{ORGANIZATION.email}</a> to make a request.
       </p>
       <p>
         If you are in the EEA or UK and want to lodge a complaint with a
@@ -116,10 +110,9 @@ const canonical = `${SITE_URL}/privacy`;
     <section>
       <h2>Data in the listings</h2>
       <p>
-        Information about the tools listed here — pricing, features, company
-        details — is compiled from public sources and is not personal data about
-        you. Where a change is requested by a vendor, it is recorded as an
-        editorial change rather than as personal data.
+        Information about listed products is compiled from public sources. A
+        request that includes personal information is handled as a submission
+        and is not automatically published or added to the catalog.
       </p>
     </section>
 

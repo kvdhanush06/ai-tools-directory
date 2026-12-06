@@ -3,6 +3,20 @@ import { AUTHOR, absUrl } from '../consts.ts';
 import { getCategory, PLATFORMS } from './tools.ts';
 import { fieldPresentation, listItemPresentation, pricingRows } from './tool-facts.ts';
 
+/** Serialize JSON for a raw script element without allowing HTML markup breakout. */
+export function safeJsonForHtml(value: unknown): string {
+  const json = JSON.stringify(value);
+  if (json === undefined) throw new TypeError('Expected a JSON-serializable value');
+
+  return json.replace(/[<>&\u2028\u2029]/g, (character) => ({
+    '<': '\\u003c',
+    '>': '\\u003e',
+    '&': '\\u0026',
+    '\u2028': '\\u2028',
+    '\u2029': '\\u2029'
+  })[character] ?? character);
+}
+
 export interface FaqEntry {
   question: string;
   answer: string;

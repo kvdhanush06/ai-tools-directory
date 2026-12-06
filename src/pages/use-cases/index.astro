@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_URL } from '../../consts';
 import { publishableUseCases, toolsForUseCase } from '../../lib/tools';
@@ -87,7 +88,7 @@ const useCases = publishableUseCases().map((useCase) => ({
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [
         collectionPage(

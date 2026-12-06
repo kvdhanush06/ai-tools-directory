@@ -4,7 +4,7 @@ export interface Props {
   name: string;
   slug: string;
   logo?: string;
-  size?: number;
+  size?: 32 | 36 | 44 | 56;
 }
 
 const { name, slug, logo, size = 44 } = Astro.props;
@@ -41,9 +41,8 @@ const initials = initialsFor(name);
     />
   ) : (
     <span
-      class="tool-logo tool-logo-fallback"
+      class:list={['tool-logo', 'tool-logo-fallback', `tool-logo-size-${size}`, `tool-logo-color-${Math.floor(hue / 30)}`]}
       aria-hidden="true"
-      style={`--logo-size:${size}px; --logo-hue:${hue};`}
     >
       {initials}
     </span>
@@ -70,4 +69,20 @@ const initials = initialsFor(name);
     color: hsl(var(--logo-hue, 220) 85% 82%);
     border: 1px solid hsl(var(--logo-hue, 220) 45% 40%);
   }
+  .tool-logo-size-32 { --logo-size: 32px; }
+  .tool-logo-size-36 { --logo-size: 36px; }
+  .tool-logo-size-44 { --logo-size: 44px; }
+  .tool-logo-size-56 { --logo-size: 56px; }
+  .tool-logo-color-0 { --logo-hue: 0; }
+  .tool-logo-color-1 { --logo-hue: 30; }
+  .tool-logo-color-2 { --logo-hue: 60; }
+  .tool-logo-color-3 { --logo-hue: 90; }
+  .tool-logo-color-4 { --logo-hue: 120; }
+  .tool-logo-color-5 { --logo-hue: 150; }
+  .tool-logo-color-6 { --logo-hue: 180; }
+  .tool-logo-color-7 { --logo-hue: 210; }
+  .tool-logo-color-8 { --logo-hue: 240; }
+  .tool-logo-color-9 { --logo-hue: 270; }
+  .tool-logo-color-10 { --logo-hue: 300; }
+  .tool-logo-color-11 { --logo-hue: 330; }
 </style>

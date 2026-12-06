@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
@@ -139,7 +140,7 @@ const guideGroups = [...guidesByIntent().entries()].filter(([, intentGuides]) =>
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [
         articleNode({

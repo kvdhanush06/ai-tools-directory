@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_URL } from '../../consts';
 import { ALTERNATIVES } from '../../data/alternatives';
@@ -69,7 +70,7 @@ const alternativesWithFocusTool = ALTERNATIVES.map((alternative) => ({ alternati
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [collectionPage('AI tool alternatives', '/alternatives', description)]
     })}

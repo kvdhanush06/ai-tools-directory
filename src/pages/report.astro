@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityForm from '../components/CommunityForm.astro';
 import { SITE_URL } from '../consts';
@@ -89,7 +90,7 @@ const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [collectionPage('Report a listing', '/report', description)]
     })}

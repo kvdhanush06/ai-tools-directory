@@ -41,7 +41,6 @@ export interface ToolFilters {
 export type ToolSort =
   | 'relevance'
   | 'editorial'
-  | 'recently-added'
   | 'name-asc'
   | 'name-desc'
   | 'price-asc';
@@ -131,8 +130,6 @@ function sortTools(tools: Tool[], sort: ToolSort, query?: string): Tool[] {
       });
     case 'editorial':
       return sortedTools.sort((first, second) => first.editorRank - second.editorRank);
-    case 'recently-added':
-      return sortedTools.sort((first, second) => second.launched.localeCompare(first.launched));
     case 'relevance':
     default: {
       const normalizedQuery = normalizeSearchText(query ?? '');

@@ -1,6 +1,4 @@
-import { TOOLS, allCategoriesSorted, formatDate, publishableUseCases } from '../lib/tools.ts';
-import { GUIDE_SLUGS, GUIDES } from '../data/guides.ts';
-import { BROWSE_VIEWS } from '../data/browse.ts';
+import { GUIDES } from '../data/guides.ts';
 import { COMPARISONS } from '../data/comparisons.ts';
 import { ALTERNATIVES } from '../data/alternatives.ts';
 import { SITE_URL } from '../consts.ts';
@@ -19,19 +17,19 @@ const latestReview = [GUIDES.map((guide) => guide.updatedAt), COMPARISONS.map((c
   .at(-1);
 
 const SECTIONS = [
-  { file: SITEMAP_FILES.pages, count: 15, note: 'index, browse, search, community, policy' },
-  { file: SITEMAP_FILES.categories, count: allCategoriesSorted().length + BROWSE_VIEWS.length + 1, note: 'categories, capability filters, and comparison builder' },
-  { file: SITEMAP_FILES.tools, count: TOOLS.length, note: 'tool reviews' },
-  { file: SITEMAP_FILES.useCases, count: publishableUseCases().length, note: 'use-case pages' },
-  { file: SITEMAP_FILES.compare, count: COMPARISONS.length, note: 'side-by-side comparisons' },
-  { file: SITEMAP_FILES.alternatives, count: ALTERNATIVES.length, note: 'alternatives guides' },
-  { file: SITEMAP_FILES.guides, count: GUIDE_SLUGS.length, note: 'editorial guides' }
+  SITEMAP_FILES.pages,
+  SITEMAP_FILES.categories,
+  SITEMAP_FILES.tools,
+  SITEMAP_FILES.useCases,
+  SITEMAP_FILES.compare,
+  SITEMAP_FILES.alternatives,
+  SITEMAP_FILES.guides
 ];
 
 export async function GET() {
   const xml = sitemapIndex(
-    SECTIONS.map((section) => ({ loc: `${SITE_URL}/${section.file}` })),
-    formatDate(latestReview)
+    SECTIONS.map((file) => ({ loc: `${SITE_URL}/${file}` })),
+    latestReview
   );
   return sitemapResponse(xml);
 }

@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import { SITE_URL } from '../consts';
 
 export interface Crumb {
@@ -41,7 +42,7 @@ const jsonLd = {
   }
 </nav>
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={safeJsonForHtml(jsonLd)} />
 
 <style>
   .breadcrumbs {

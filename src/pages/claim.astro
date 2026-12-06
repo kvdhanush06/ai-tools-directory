@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityForm from '../components/CommunityForm.astro';
 import { SITE_URL } from '../consts';
@@ -35,10 +36,10 @@ const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(
     </p>
     <ul>
       <li>
-        <strong>We verify before editing.</strong> A request from an address on
-        the product’s own domain is treated as verified. A request from
-        anywhere else needs a link we can check, such as a press release or an
-        official announcement.
+        <strong>We review identity evidence before editing.</strong> An email
+        address on the product’s domain is useful context but is not verified
+        automatically. Include a public link that supports your role or request;
+        an editor checks the evidence before any change is made.
       </li>
       <li>
         <strong>Corrections are welcome.</strong> Pricing, features, limits,
@@ -84,6 +85,10 @@ const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(
       <input type="url" name="company-site" maxlength="2048" required />
     </label>
     <label>
+      <span>Public evidence of your role or authority</span>
+      <input type="url" name="proof-url" maxlength="2048" required placeholder="A company team page or official announcement" />
+    </label>
+    <label>
       <span>What needs correcting?</span>
       <textarea name="corrections" maxlength="4000" required></textarea>
     </label>
@@ -91,7 +96,7 @@ const sortedTools = [...TOOLS].sort((first, second) => first.name.localeCompare(
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [collectionPage('Claim a listing', '/claim', description)]
     })}

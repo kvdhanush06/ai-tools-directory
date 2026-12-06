@@ -72,6 +72,7 @@ a:hover{color:var(--accent)}
 }
 .table th{color: var(--muted); font-weight:600}
 .kicker{color: var(--muted); font-size: 13px; margin-top: 6px}
+.spaced-section{margin-top:26px}
 .search{ margin-top: 14px; display:flex; gap:10px; }
 .search input{
   flex:1;
@@ -96,6 +97,7 @@ a:hover{color:var(--accent)}
   color: var(--muted);
 }
 .footer-inner{display:flex; justify-content:space-between; gap:18px; align-items:center}
+.footer-credit{margin-top:8px}
 .footer-links{display:flex; gap:14px; flex-wrap:wrap}
 
 /* Accessibility */

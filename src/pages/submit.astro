@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityForm from '../components/CommunityForm.astro';
 import { SITE_URL } from '../consts';
@@ -7,8 +8,7 @@ import { collectionPage } from '../lib/schema';
 
 const title = 'Submit an AI tool — AI Tools Directory';
 const description =
-  'Suggest an AI tool for the directory. Every submission is checked against the vendor’s own site before it is published, and told either way.';
-const canonical = `${SITE_URL}/submit`;
+  'Suggest an AI tool for editorial review. Submissions do not publish automatically and may be checked against the vendor’s own sources.';const canonical = `${SITE_URL}/submit`;
 
 const categories = allCategoriesSorted();
 ---
@@ -95,7 +95,7 @@ const categories = allCategoriesSorted();
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [collectionPage('Submit an AI tool', '/submit', description)]
     })}

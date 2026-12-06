@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_URL } from '../../consts';
 import { TOOLS } from '../../data/tools';
@@ -37,7 +38,7 @@ const facts = buildComparisonFacts(TOOLS, new Date().toISOString().slice(0, 10))
     <p>Select tools above to compare documented facts.</p>
   </section>
 
-  <script type="application/json" id="comparison-data" set:html={JSON.stringify({ toolOptions, facts }).replaceAll('<', '\\u003c')} />
+  <script type="application/json" id="comparison-data" set:html={safeJsonForHtml({ toolOptions, facts })} />
   <script>
     import '../../scripts/comparison-builder.js';
   </script>

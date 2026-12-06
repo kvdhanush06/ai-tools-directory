@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
@@ -106,7 +107,7 @@ const otherBrowseViews = BROWSE_VIEWS.filter((browseView) => browseView.slug !==
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [
         collectionPage(view.title, `/ai-tools/${view.slug}`, view.metaDescription),

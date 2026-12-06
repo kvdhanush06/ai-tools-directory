@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityForm from '../components/CommunityForm.astro';
 import { SITE_URL } from '../consts';
@@ -105,7 +106,7 @@ const EDITABLE_FIELDS = [
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [collectionPage('Suggest an edit', '/edit', description)]
     })}

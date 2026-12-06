@@ -42,7 +42,7 @@ const useCases = publishableUseCases().slice(0, 8);
     <a class="chip" href="/search">Search</a>
   </nav>
 
-  <section aria-labelledby="cats" style="margin-top:26px">
+  <section class="spaced-section" aria-labelledby="cats">
     <h2 id="cats">Categories</h2>
     <div class="grid">
       {
@@ -61,8 +61,8 @@ const useCases = publishableUseCases().slice(0, 8);
     </div>
   </section>
 
-  <section aria-labelledby="popular" style="margin-top:26px">
-    <h2 id="popular">Most popular tools</h2>
+  <section class="spaced-section" aria-labelledby="popular">
+    <h2 id="popular">Editor picks</h2>
     <div class="grid">
       {
         popularTools.map((tool) => (
@@ -75,14 +75,14 @@ const useCases = publishableUseCases().slice(0, 8);
     </div>
   </section>
 
-  <section aria-labelledby="uc" style="margin-top:26px">
+  <section class="spaced-section" aria-labelledby="uc">
     <h2 id="uc">Browse by use case</h2>
     <nav class="chip-row" aria-label="Use cases">
       {useCases.map((useCase) => <a class="chip" href={`/use-cases/${useCase.slug}`}>{useCase.shortName}</a>)}
     </nav>
   </section>
 
-  <p class="kicker" style="margin-top:26px">
+  <p class="kicker spaced-section">
     If a link on this site is broken, please{' '}
     <a href="/report">report it</a> — it helps.
   </p>

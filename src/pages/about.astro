@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../lib/schema';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_URL, AUTHOR, ORGANIZATION } from '../consts';
 import { TOOLS } from '../lib/tools';
@@ -99,26 +100,14 @@ const canonical = `${SITE_URL}/about`;
         Anyone can <a href="/submit">suggest a tool</a>,{' '}
         <a href="/report">report incorrect information</a> or request removal of
         a listing, and a vendor can <a href="/claim">claim their listing</a> so
-        corrections can be verified. Limitations are not negotiable, because
-        they are the most useful thing on these pages.
-      </p>
+        request an editorial review with public evidence. Limitations are not        negotiable, because they are the most useful thing on these pages.      </p>
     </section>
 
     <section>
-      <h2>How it makes money</h2>
+      <h2>Monetization and ranking</h2>      <p>
+        This project currently has no advertising, affiliate links, or paid        placements. The repository's <code>ads.txt</code> states that        monetization is not enabled. If that changes, this disclosure and the        privacy notice must be updated to describe the actual services used.      </p>
       <p>
-        Advertising, served by Google AdSense, plus nothing else. Advertising
-        placement is kept out of comparison tables and pricing sections for the
-        obvious reason: a paid slot next to a pricing figure is a problem for
-        anyone reading the page to work out what is being compared.
-      </p>
-      <p>
-        This creates an obvious conflict of interest, and it is worth stating
-        plainly rather than leaving for you to infer. The answer is that
-        commercial terms are the thing most likely to be out of date on any AI
-        tool page, and that is exactly what the freshness workflow and the
-        correction process exist to handle. If a listing is wrong,{' '}
-        <a href="/report">say so</a>.
+        Tools are ordered by editorial criteria, not payment or measured        popularity. Commercial terms can change, so check the vendor's current        information. If a listing is wrong,{' '}        <a href="/report">say so</a>.
       </p>
     </section>
 
@@ -140,7 +129,7 @@ const canonical = `${SITE_URL}/about`;
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@type': 'AboutPage',
       url: `${SITE_URL}/about`,

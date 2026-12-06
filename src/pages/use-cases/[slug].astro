@@ -1,4 +1,5 @@
 ---
+import { safeJsonForHtml } from '../../lib/schema';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
 import { SITE_URL } from '../../consts';
@@ -185,7 +186,7 @@ const faq = [
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
+    set:html={safeJsonForHtml({
       '@context': 'https://schema.org',
       '@graph': [
         collectionPage(useCase.name, `/use-cases/${useCase.slug}`, useCase.desc),
