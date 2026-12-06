@@ -7,7 +7,9 @@ import {
   allCategoriesSorted,
   toolsByCategory,
   toolCounts,
-  USE_CASES
+  USE_CASES,
+  AUDIENCES,
+  subcategoriesFor
 } from '../lib/tools';
 import { fieldVerification } from '../lib/evidence';
 import type { Tool } from '../data/types';
@@ -38,6 +40,7 @@ const searchIndex = TOOLS.map((tool) => ({
   slug: tool.slug,
   category: tool.category,
   subcategory: tool.subcategory,
+  subcategoryName: subcategoriesFor(tool.category).find(({ slug }) => slug === tool.subcategory)?.name ?? tool.subcategory,
   pricing: hasCurrentEvidence(tool, 'pricing') ? tool.pricing : null,
   freePlan: hasCurrentEvidence(tool, 'freePlan') ? tool.freePlan : null,
   api: hasCurrentEvidence(tool, 'api') ? tool.api : null,
@@ -48,6 +51,16 @@ const searchIndex = TOOLS.map((tool) => ({
   ],
   useCases: tool.useCases.filter((_, index) => hasCurrentEvidence(tool, `useCases.${index}`)),
   targetUsers: tool.targetUsers.filter((_, index) => hasCurrentEvidence(tool, `targetUsers.${index}`)),
+  useCaseNames: tool.useCases.flatMap((slug, index) => {
+    if (!hasCurrentEvidence(tool, `useCases.${index}`)) return [];
+    const useCase = USE_CASES.find((item) => item.slug === slug);
+    return useCase ? [useCase.name, useCase.shortName] : [];
+  }),
+  audienceNames: tool.targetUsers.flatMap((slug, index) => {
+    if (!hasCurrentEvidence(tool, `targetUsers.${index}`)) return [];
+    const audience = AUDIENCES.find((item) => item.slug === slug);
+    return audience ? [audience.name] : [];
+  }),
   description: hasCurrentEvidence(tool, 'description') ? tool.description : '',
   displayDescription: hasCurrentEvidence(tool, 'description') ? tool.description : '',
   features: tool.features.filter((_, index) => hasCurrentEvidence(tool, `features.${index}`)),
@@ -69,12 +82,28 @@ const searchIndex = TOOLS.map((tool) => ({
   editorRank: tool.editorRank
 }));
 
+const querySuggestions = [...new Set([
+  ...TOOLS.map(({ name }) => name),
+  ...categories.map(({ name }) => name),
+  ...categories.flatMap(({ slug }) => subcategoriesFor(slug).map(({ name }) => name)),
+  ...USE_CASES.flatMap(({ name, shortName }) => [name, shortName]),
+  ...AUDIENCES.map(({ name }) => name)
+])].sort((first, second) => first.localeCompare(second));
+
 const facets = {
   categories: categories.map((category) => ({
     value: category.slug,
     label: category.name,
     count: toolsByCategory(category.slug).length
   })),
+  subcategories: categories.flatMap((category) =>
+    subcategoriesFor(category.slug).map((subcategory) => ({
+      value: subcategory.slug,
+      label: subcategory.name,
+      category: category.slug,
+      count: TOOLS.filter((tool) => tool.subcategory === subcategory.slug).length
+    }))
+  ),
   pricing: [
     { value: 'free', label: 'Free', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'free').length },
     { value: 'freemium', label: 'Freemium', count: TOOLS.filter((tool) => hasCurrentEvidence(tool, 'pricing') && tool.pricing === 'freemium').length },
@@ -101,6 +130,11 @@ const facets = {
       { label: useCase.shortName, count: TOOLS.filter((tool) => tool.useCases.some((value, index) => value === useCase.slug && hasCurrentEvidence(tool, `useCases.${index}`))).length }
     ])
   ),
+  audiences: AUDIENCES.map((audience) => ({
+    value: audience.slug,
+    label: audience.name,
+    count: verifiedCount('targetUsers', (tool) => tool.targetUsers.includes(audience.slug))
+  })),
   sorts: [
     { value: 'relevance', label: 'Relevance' },
     { value: 'editorial', label: 'Editorial order' },
@@ -120,18 +154,22 @@ const facets = {
   <section class="hero">
     <h1>Search AI tools</h1>
     <p>{description}</p>
-    <form class="search" id="search-form" role="search" onsubmit="return false;">
+    <form class="search" id="search-form" role="search">
       <label class="sr-only" for="q">Search AI tools</label>
       <input
         id="q"
         name="q"
         type="search"
+        list="search-suggestions"
         placeholder="Try a tool name, feature, or category..."
         autocomplete="off"
         aria-controls="results"
       />
       <button type="submit">Search</button>
     </form>
+    <datalist id="search-suggestions">
+      {querySuggestions.map((suggestion) => <option value={suggestion} />)}
+    </datalist>
     <div class="badges">
       <span class="badge" id="result-count" aria-live="polite">{counts.total} tools</span>
       <span class="badge">Legacy facts without field evidence are marked “Not verified”</span>
@@ -145,6 +183,10 @@ const facets = {
         <ul id="f-category"></ul>
       </div>
       <div class="facet-group">
+        <h2>Subcategory</h2>
+        <ul id="f-subcategory"></ul>
+      </div>
+      <div class="facet-group">
         <h2>Pricing model</h2>
         <ul id="f-pricing"></ul>
       </div>
@@ -155,6 +197,10 @@ const facets = {
       <div class="facet-group">
         <h2>Use case</h2>
         <ul id="f-usecase"></ul>
+      </div>
+      <div class="facet-group">
+        <h2>Audience</h2>
+        <ul id="f-audience"></ul>
       </div>
       <div class="facet-group">
         <h2>Availability</h2>

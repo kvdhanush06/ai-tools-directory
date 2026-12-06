@@ -8,7 +8,7 @@ const TOOLS_COUNT = TOOLS.length;
 
 const title = 'About — AI Tools Directory';
 const description =
-  'Who maintains AI Tools Directory, how listings are researched and verified, how corrections are handled, and how the site makes money.';
+  'Who maintains AI Tools Directory, how listing sources and corrections are handled, how directory ordering works, and what is known about monetization.';
 const canonical = `${SITE_URL}/about`;
 ---
 
@@ -53,28 +53,20 @@ const canonical = `${SITE_URL}/about`;
     <section>
       <h2>How listings are researched</h2>
       <p>
-        Every listing is written from the vendor’s own documentation, pricing
-        page, and terms. Where a figure could not be verified against a primary
-        source, it is recorded as needing review rather than guessed, and the
-        page says so. Where a value is not confidently known, the pricing table
-        links to the vendor rather than printing a number that will be wrong
-        within weeks.
-      </p>
-      <p>
-        No listing is written by generating text from a model and publishing
-        the result. That produces descriptions that read like marketing copy and
-        limitations that read like apologies, and it produces them at a volume
-        where nobody has checked any of them.
+        Listings are maintained in structured data files. Records can link
+        individual claims to vendor sources and show their review status and
+        date. Source coverage is incomplete, so use each page’s evidence labels
+        and follow the vendor link when a detail is uncertain or out of date.
       </p>
     </section>
 
     <section>
       <h2>How listings are kept current</h2>
       <p>
-        Every record carries the date it was last checked, shown on the tool
-        page. An automated job re-checks every vendor URL on a schedule and
-        reports anything that stops resolving, which is how the
-        discontinuation of a listing is noticed rather than assumed.
+        Records include review dates and a status where those details are
+        available. There is no active automated URL-monitoring job; listings
+        need periodic manual review, and the current catalog is not fully
+        rechecked.
       </p>
       <p>
         A product that has shut down, rebranded, or been acquired is marked with
@@ -87,10 +79,11 @@ const canonical = `${SITE_URL}/about`;
     <section>
       <h2>How rankings work</h2>
       <p>
-        The ordering on category and index pages is an editorial judgement about
-        how widely a product is adopted. It is not a traffic measurement, not a
-        paid placement, and it does not change because a vendor asked. Nothing
-        on this site is sponsored.
+        Directory ordering uses a manually assigned editorial rank. The site
+        does not use click or traffic counts to rank tools, and the tracked
+        source contains no paid placements. The criteria behind every rank are
+        not separately documented, so treat ordering as editorial judgment,
+        not a measured quality or popularity score.
       </p>
     </section>
 
@@ -100,14 +93,24 @@ const canonical = `${SITE_URL}/about`;
         Anyone can <a href="/submit">suggest a tool</a>,{' '}
         <a href="/report">report incorrect information</a> or request removal of
         a listing, and a vendor can <a href="/claim">claim their listing</a> so
-        request an editorial review with public evidence. Limitations are not        negotiable, because they are the most useful thing on these pages.      </p>
+        request an editorial review with public evidence. Limitations are part of
+        the listing and are not removed simply because a vendor requests it.
+      </p>
     </section>
 
     <section>
-      <h2>Monetization and ranking</h2>      <p>
-        This project currently has no advertising, affiliate links, or paid        placements. The repository's <code>ads.txt</code> states that        monetization is not enabled. If that changes, this disclosure and the        privacy notice must be updated to describe the actual services used.      </p>
+      <h2>Monetization</h2>
       <p>
-        Tools are ordered by editorial criteria, not payment or measured        popularity. Commercial terms can change, so check the vendor's current        information. If a listing is wrong,{' '}        <a href="/report">say so</a>.
+        The tracked source contains no advertising or affiliate integration,
+        and its <code>ads.txt</code> says monetization is not enabled. Live
+        provider-level configuration has not been audited. If monetization is
+        added, this disclosure and the privacy notice should be updated to
+        describe the services actually used.
+      </p>
+      <p>
+        Tools are ordered by editorial rank, not payment or measured popularity.
+        Commercial terms can change, so check the vendor's current information.
+        If a listing is wrong, <a href="/report">report it</a>.
       </p>
     </section>
 

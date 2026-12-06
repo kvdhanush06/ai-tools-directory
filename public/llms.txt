@@ -8,13 +8,24 @@ AI Tools Directory is a searchable directory for discovering AI applications by 
 **Creator portfolio:** https://portfolio.allkvd.dev/
 **Repository:** https://github.com/kvdhanush06/ai-tools-directory
 
-## Primary Sections
+## Browse and Compare
 
 - AI tools: https://aitoolsdirectory.allkvd.dev/ai-tools
 - Categories: https://aitoolsdirectory.allkvd.dev/categories
+- Audiences: https://aitoolsdirectory.allkvd.dev/audiences
+- Use cases: https://aitoolsdirectory.allkvd.dev/use-cases
+- Search: https://aitoolsdirectory.allkvd.dev/search
+- Comparisons: https://aitoolsdirectory.allkvd.dev/compare
+- Alternatives: https://aitoolsdirectory.allkvd.dev/alternatives
 - Guides: https://aitoolsdirectory.allkvd.dev/guides
+
+## About and Contributions
+
 - About: https://aitoolsdirectory.allkvd.dev/about
 - Contact: https://aitoolsdirectory.allkvd.dev/contact
+- Suggest a tool: https://aitoolsdirectory.allkvd.dev/submit
+- Privacy: https://aitoolsdirectory.allkvd.dev/privacy
+- Terms: https://aitoolsdirectory.allkvd.dev/terms
 
 ## Ownership & Identity
 

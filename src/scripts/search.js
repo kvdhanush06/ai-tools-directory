@@ -1,3 +1,5 @@
+import { matchesSearchTerm } from '../lib/search-match.ts';
+
 export function isKnownFact(tool, factName) {
   const fieldName = factName === 'free' ? 'freePlan' : factName;
   return Boolean(tool?.verified?.[fieldName]) && tool[fieldName] !== null && tool[fieldName] !== undefined;
@@ -29,13 +31,15 @@ if (searchIndexElement && searchFacetsElement && resultsElement && resultCountEl
   const tools = JSON.parse(searchIndexElement.textContent);
   const facets = JSON.parse(searchFacetsElement.textContent);
   const categoryNames = Object.fromEntries(facets.categories.map(({ value, label }) => [value, label]));
-  const facetGroups = ['category', 'pricing', 'platform', 'useCase'];
+  const facetGroups = ['category', 'subcategory', 'pricing', 'platform', 'useCase', 'audience'];
   const state = {
     query: '',
     category: new Set(),
+    subcategory: new Set(),
     pricing: new Set(),
     platform: new Set(),
     useCase: new Set(),
+    audience: new Set(),
     free: false,
     api: false,
     openSource: false,
@@ -66,20 +70,31 @@ if (searchIndexElement && searchFacetsElement && resultsElement && resultCountEl
       categoryNames[tool.category] || '',
       tool.category,
       tool.subcategory.replace(/-/g, ' '),
+      tool.subcategoryName,
       tool.verified.pricing ? tool.pricing : '',
       tool.useCases.join(' '),
+      tool.useCaseNames.join(' '),
       tool.targetUsers.join(' '),
+      tool.audienceNames.join(' '),
       tool.platforms.join(' ')
     ].map(normalizeSearchText).join(' ');
   }
+
+  const searchCorpusBySlug = new Map(tools.map((tool) => [tool.slug, searchCorpus(tool)]));
+  const searchTokens = new Map([...searchCorpusBySlug].map(([slug, corpus]) => [
+    slug,
+    [...new Set(corpus.split(' ').filter(Boolean))]
+  ]));
 
   function scoreTool(tool) {
     const query = normalizeSearchText(state.query);
     const terms = query.split(' ').filter(Boolean);
     const normalizedName = normalizeSearchText(tool.name);
     const normalizedPreviousNames = normalizeSearchText(tool.previousNames.join(' '));
-    const corpus = searchCorpus(tool);
-    if (!terms.every((term) => corpus.includes(term))) return 0;
+    const corpus = searchCorpusBySlug.get(tool.slug) || '';
+    const toolTokens = searchTokens.get(tool.slug) || [];
+    if (!terms.every((term) => corpus.includes(term)
+      || toolTokens.some((token) => matchesSearchTerm(term, token)))) return 0;
 
     let score = normalizedName === query ? 1000
       : normalizedName.startsWith(query) ? 500
@@ -98,9 +113,11 @@ if (searchIndexElement && searchFacetsElement && resultsElement && resultCountEl
 
   function matchesFacets(tool) {
     if (state.category.size && !state.category.has(tool.category)) return false;
+    if (state.subcategory.size && !state.subcategory.has(tool.subcategory)) return false;
     if (state.pricing.size && (!isKnownFact(tool, 'pricing') || !state.pricing.has(tool.pricing))) return false;
     if (state.platform.size && !state.platform.some((platform) => tool.platforms.includes(platform))) return false;
     if (state.useCase.size && !state.useCase.some((useCase) => tool.useCases.includes(useCase))) return false;
+    if (state.audience.size && !state.audience.some((audience) => tool.targetUsers.includes(audience))) return false;
     if (state.free && (!isKnownFact(tool, 'freePlan') || !tool.freePlan)) return false;
     if (state.api && (!isKnownFact(tool, 'api') || !tool.api)) return false;
     if (state.openSource && (!isKnownFact(tool, 'openSource') || !tool.openSource)) return false;
@@ -249,6 +266,7 @@ if (searchIndexElement && searchFacetsElement && resultsElement && resultCountEl
     }
 
     renderFacetGroup('f-category', facets.categories, 'category');
+    renderFacetGroup('f-subcategory', facets.subcategories, 'subcategory');
     renderFacetGroup('f-pricing', facets.pricing, 'pricing');
     renderFacetGroup('f-platform', facets.platforms, 'platform');
     const useCases = Object.entries(facets.useCases)
@@ -256,6 +274,7 @@ if (searchIndexElement && searchFacetsElement && resultsElement && resultCountEl
       .sort((first, second) => second[1].count - first[1].count)
       .map(([value, useCase]) => ({ value, label: useCase.label, count: useCase.count }));
     renderFacetGroup('f-usecase', useCases, 'useCase');
+    renderFacetGroup('f-audience', facets.audiences, 'audience');
 
     const sortSelect = document.getElementById('sort');
     sortSelect.innerHTML = facets.sorts

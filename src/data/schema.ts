@@ -4,7 +4,10 @@ import { evidenceMatchesValue, evidenceSupportsStatus, fieldValue, requiresClaim
 const NonBlankStringSchema = z.string().refine((value) => value.trim().length > 0, 'Expected non-blank text');
 const SlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Expected a lowercase kebab-case slug');
 const TextListSchema = z.array(NonBlankStringSchema);
-const SlugListSchema = z.array(SlugSchema);
+const SlugListSchema = z.array(SlugSchema).refine(
+  (slugs) => new Set(slugs).size === slugs.length,
+  'Slugs must be unique'
+);
 const UnsafeUrlCharacterPattern = /[\s\u0000-\u001f\u007f-\u009f\\]/u;
 const HostnameLabelPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
@@ -107,7 +110,7 @@ export const InteroperabilityClaimSchema = z.strictObject({
   official: z.boolean(),
   documentationUrl: HttpsUrlSchema,
   testedAt: DateStringSchema.optional(),
-  evidenceIds: TextListSchema
+  evidenceIds: TextListSchema.refine((ids) => new Set(ids).size === ids.length, 'Evidence IDs must be unique')
 });
 
 export const GovernanceDisclosureSchema = z.strictObject({
@@ -122,7 +125,7 @@ export const GovernanceDisclosureSchema = z.strictObject({
   scope: NonBlankStringSchema.optional(),
   documentationUrl: HttpsUrlSchema.optional(),
   checkedAt: DateStringSchema.optional(),
-  evidenceIds: TextListSchema
+  evidenceIds: TextListSchema.refine((ids) => new Set(ids).size === ids.length, 'Evidence IDs must be unique')
 });
 
 export const PricingTierSchema = z.strictObject({
@@ -142,6 +145,10 @@ export const PricingTierSchema = z.strictObject({
   period: z.enum(['month', 'year', 'one-time', 'custom']),
   highlights: TextListSchema,
   limits: z.string().optional()
+}).refine((tier) => !tier.billingInterval || tier.billingInterval === tier.period
+  || (tier.billingInterval === 'usage' && tier.period === 'custom'), {
+  path: ['period'],
+  message: 'Pricing period must agree with billing interval'
 });
 
 const ToolRecordSchema = z.strictObject({
@@ -161,7 +168,9 @@ const ToolRecordSchema = z.strictObject({
   useCases: SlugListSchema,
   pricing: PricingModelSchema,
   pricingNote: z.string(),
-  pricingTiers: z.array(PricingTierSchema).min(1),
+  pricingTiers: z.array(PricingTierSchema).min(1).refine((tiers) =>
+    new Set(tiers.map(({ name }) => name.trim().toLowerCase())).size === tiers.length,
+  'Pricing tier names must be unique'),
   pricingAvailability: z.enum(['available', 'waitlist', 'beta', 'discontinued', 'unknown', 'not-disclosed']).optional(),
   freePlan: z.boolean(),
   freePlanNote: z.string(),
@@ -192,7 +201,9 @@ const ToolRecordSchema = z.strictObject({
   deployment: SlugListSchema.optional(),
   fieldClaims: z.array(FieldClaimSchema).optional(),
   interoperability: z.array(InteroperabilityClaimSchema).optional(),
-  governanceDisclosures: z.array(GovernanceDisclosureSchema).optional()
+  governanceDisclosures: z.array(GovernanceDisclosureSchema).refine((disclosures) =>
+    new Set(disclosures.map(({ facet }) => facet)).size === disclosures.length,
+  'Governance facets must be unique').optional()
 });
 
 type ToolRecord = z.infer<typeof ToolRecordSchema>;
@@ -335,7 +346,9 @@ export const GuideSchema = z.strictObject({
   metaDescription: NonBlankStringSchema,
   intro: NonBlankStringSchema,
   picksHeading: NonBlankStringSchema,
-  picks: z.array(GuidePickSchema),
+  picks: z.array(GuidePickSchema).refine((picks) =>
+    new Set(picks.map(({ toolSlug }) => toolSlug)).size === picks.length,
+  'Guide picks must use unique tools'),
   sections: z.array(GuideBlockSchema),
   faq: FaqSchema,
   publishedAt: DateStringSchema,
@@ -350,10 +363,12 @@ export const ComparisonRowSchema = z.strictObject({
 export const ComparisonSchema = z.strictObject({
   slug: SlugSchema,
   title: NonBlankStringSchema,
-  tools: SlugListSchema,
+  tools: SlugListSchema.min(2),
   intro: NonBlankStringSchema,
   verdict: NonBlankStringSchema,
-  rows: z.array(ComparisonRowSchema),
+  rows: z.array(ComparisonRowSchema).refine((rows) =>
+    new Set(rows.map(({ label }) => label.trim().toLowerCase())).size === rows.length,
+  'Comparison row labels must be unique'),
   faq: FaqSchema,
   updatedAt: DateStringSchema
 });
@@ -363,8 +378,12 @@ export const AlternativeSchema = z.strictObject({
   title: NonBlankStringSchema,
   focusTool: SlugSchema,
   intro: NonBlankStringSchema,
-  picks: z.array(GuidePickSchema),
+  picks: z.array(GuidePickSchema).refine((picks) =>
+    new Set(picks.map(({ toolSlug }) => toolSlug)).size === picks.length,
+  'Alternative picks must use unique tools'),
   whenNotToSwitch: TextListSchema,
   faq: FaqSchema,
   updatedAt: DateStringSchema
+}).refine((alternative) => !alternative.picks.some(({ toolSlug }) => toolSlug === alternative.focusTool), {
+  path: ['picks'], message: 'The focus tool cannot also be an alternative pick'
 });

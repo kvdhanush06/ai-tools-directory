@@ -9,6 +9,7 @@ import {
   USE_CASES
 } from '../data/taxonomy.ts';
 import { GUIDE_SUMMARIES, GUIDES } from '../data/guides.ts';
+import { matchesSearchTerm } from './search-match.ts';
 
 export {
   TOOLS,
@@ -89,6 +90,10 @@ function searchCorpus(tool: Tool): string {
 const searchIndex = new Map<string, string>(
   TOOLS.map((tool) => [tool.slug, searchCorpus(tool)])
 );
+const searchTokens = new Map([...searchIndex].map(([slug, corpus]) => [
+  slug,
+  [...new Set(corpus.split(' ').filter(Boolean))]
+]));
 
 export function scoreToolQuery(tool: Tool, query: string): number {
   const normalizedQuery = normalizeSearchText(query);
@@ -97,7 +102,9 @@ export function scoreToolQuery(tool: Tool, query: string): number {
   const normalizedName = normalizeSearchText(tool.name);
   const normalizedPreviousNames = normalizeSearchText((tool.previousNames ?? []).join(' '));
   const searchableText = searchIndex.get(tool.slug) ?? '';
-  if (!queryTerms.every((term) => searchableText.includes(term))) return 0;
+  const searchableTokens = searchTokens.get(tool.slug) ?? [];
+  if (!queryTerms.every((term) => searchableText.includes(term)
+    || searchableTokens.some((token) => matchesSearchTerm(term, token)))) return 0;
   let score = 0;
   if (normalizedName === normalizedQuery) score += 1000;
   else if (normalizedName.startsWith(normalizedQuery)) score += 500;

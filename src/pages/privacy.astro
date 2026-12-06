@@ -43,14 +43,19 @@ const canonical = `${SITE_URL}/privacy`;
     <section>
       <h2>Server logs</h2>
       <p>
-        The site is hosted on Netlify. The provider may process network and
-        request information, such as IP address, browser details, and requested
-        URLs, for service operation and security. Actual logging and retention
-        depend on provider services and account settings. See{' '}
+        The site is deployed through Netlify, and current live responses also
+        pass through Cloudflare's network. Both providers may process network
+        and request information, such as IP address, browser details, and
+        requested URLs, to deliver and protect their services. Actual logging,
+        retention, and account controls have not been verified and depend on
+        the services and settings in use. See the{' '}
         <a href="https://www.netlify.com/privacy/" rel="noopener noreferrer">
-          Netlify's privacy policy
-        </a>
-        .
+          Netlify privacy policy
+        </a>{' '}
+        and{' '}
+        <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">
+          Cloudflare privacy policy
+        </a>.
       </p>
     </section>
 
@@ -68,6 +73,12 @@ const canonical = `${SITE_URL}/privacy`;
           <strong>Netlify Forms.</strong> Form submissions are stored by
           Netlify.
         </li>
+        <li>
+          <strong>Cloudflare.</strong> Live responses indicate requests pass
+          through Cloudflare's network. Its handling of connection data is
+          described in its privacy policy; the site's Cloudflare account
+          settings and retention configuration have not been reviewed.
+        </li>
       </ul>
     </section>
 
@@ -75,9 +86,9 @@ const canonical = `${SITE_URL}/privacy`;
       <h2>Cookies</h2>
       <p>
         The tracked site source does not set cookies or load advertising or
-        analytics scripts. The hosting provider or a future deployment-level
-        integration may behave differently; that configuration has not been
-        verified here.
+        analytics scripts. Cookie behavior from the live hosting and proxy
+        configuration has not been checked in a browser; those services may
+        behave differently depending on account settings.
       </p>
     </section>
 

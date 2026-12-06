@@ -18,7 +18,12 @@
 ## Core Sections
 
 - AI tools: https://aitoolsdirectory.allkvd.dev/ai-tools
+- Search: https://aitoolsdirectory.allkvd.dev/search
 - Categories: https://aitoolsdirectory.allkvd.dev/categories
+- Audiences: https://aitoolsdirectory.allkvd.dev/audiences
+- Use cases: https://aitoolsdirectory.allkvd.dev/use-cases
+- Comparisons: https://aitoolsdirectory.allkvd.dev/compare
+- Alternatives: https://aitoolsdirectory.allkvd.dev/alternatives
 - Guides: https://aitoolsdirectory.allkvd.dev/guides
 - About: https://aitoolsdirectory.allkvd.dev/about
 
@@ -51,12 +56,11 @@ AI Tools Directory is built as a static web application optimized for fast deliv
 ## Local Development
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run build
-npm run preview
 npm run check
 npm run build
+npm run preview
 ```
 
 ## Deployment
