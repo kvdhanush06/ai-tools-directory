@@ -36,7 +36,8 @@ AI Tools Directory is built as a static web application optimized for fast deliv
 - XML sitemap generation
 - `robots.txt`
 - `llms.txt`
-- Ad integration
+- Evidence-aware claim status and freshness metadata
+- Privacy-minimal static pages; no analytics tracker is installed
 
 ## Tech Stack
 
@@ -45,7 +46,7 @@ AI Tools Directory is built as a static web application optimized for fast deliv
 - HTML
 - CSS
 - Netlify
-- Google AdSense
+- Netlify Forms for submissions
 
 ## Local Development
 
