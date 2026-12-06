@@ -4,7 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { SITE_URL } from '../../consts';
 import { COMPARISONS, REQUIRED_ROW_ORDER } from '../../data/comparisons';
-import { getTool, getCategory, PRICING_MODELS, formatDate } from '../../lib/tools';
+import { getTool, PRICING_MODELS, formatDate } from '../../lib/tools';
+import { fieldPresentation, listItemPresentation } from '../../lib/tool-facts';
 import { faqPage, itemListOfTools } from '../../lib/schema';
 
 export async function getStaticPaths() {
@@ -20,6 +21,7 @@ const tools = comparison.tools
   .map((slug) => getTool(slug))
   .filter((t): t is NonNullable<typeof t> => Boolean(t));
 const canonical = `${SITE_URL}/compare/${comparison.slug}`;
+const today = new Date().toISOString().slice(0, 10);
 
 /**
  * Slug-derived heading text. "chatgpt-vs-claude-vs-gemini" becomes
@@ -74,17 +76,22 @@ const shortDescriptions: Record<string, string> = {
 
   <div class="compare-cards">
     {
-      tools.map((t) => (
+      tools.map((t) => {
+        const pricing = fieldPresentation(t!, 'pricing', today);
+        const freePlan = fieldPresentation(t!, 'freePlan', today);
+        const api = fieldPresentation(t!, 'api', today);
+        const tagline = fieldPresentation(t!, 'tagline', today);
+        return (
         <a class="card card-tool" href={`/tool/${t!.slug}`}>
           <h2>{t!.name}</h2>
-          <p>{shortDescriptions[t!.slug] ?? t!.tagline}</p>
+          <p>{shortDescriptions[t!.slug] ?? (tagline.showValue ? t!.tagline : 'Tool details are awaiting field verification.')}</p>
           <div class="badges">
-            <span class="badge">{PRICING_MODELS[t!.pricing].label}</span>
-            {t!.freePlan && <span class="badge">Free plan</span>}
-            {t!.api && <span class="badge">API</span>}
+            {pricing.showValue && <span class="badge">{PRICING_MODELS[t!.pricing].label}</span>}
+            {freePlan.showValue && t!.freePlan && <span class="badge">Free plan</span>}
+            {api.showValue && t!.api && <span class="badge">API</span>}
           </div>
         </a>
-      ))
+      );})
     }
   </div>
 
@@ -111,12 +118,15 @@ const shortDescriptions: Record<string, string> = {
         </thead>
         <tbody>
           {
-            comparison.rows.map((row) => (
+          orderedRows.map((row) => (
               <tr>
                 <th scope="row">{row.label}</th>
-                {tools.map((t) => (
-                  <td>{row.values[t!.slug] ?? '—'}</td>
-                ))}
+                {tools.map((t) => {
+                  const field = row.label === 'Pricing' ? 'pricing' : row.label === 'Free plan' ? 'freePlan' : row.label === 'API' ? 'api' : row.label === 'Platforms' ? 'platforms' : undefined;
+                  const check = field === 'platforms' ? listItemPresentation(t!, 'platforms', today).reduce((result, item) => result && item.check.showValue, true)
+                    : field ? fieldPresentation(t!, field, today).showValue : false;
+                  return <td>{check ? row.values[t!.slug] ?? '—' : 'Not independently verified'}</td>;
+                })}
               </tr>
             ))
           }
