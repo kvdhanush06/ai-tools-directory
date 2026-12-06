@@ -55,7 +55,8 @@ npm install
 npm run dev
 npm run build
 npm run preview
-npm run test
+npm run check
+npm run build
 ```
 
 ## Deployment

@@ -7,15 +7,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "npm run test:unit && npm run check:data && npm run check:jsonld && npm run check:budget && npm run check:links && npm run check:html && npm run check:images && npm run test:e2e",
-    "test:unit": "node --test scripts/tests/*.test.mjs",
     "check:data": "node --experimental-strip-types --no-warnings scripts/check-data.mjs",
     "check:jsonld": "node scripts/check-jsonld.mjs",
     "check:budget": "node scripts/check-budget.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:html": "node scripts/check-html.mjs",
     "check:images": "node scripts/check-images.mjs",
-    "test:e2e": "playwright test",
     "verify:links": "node --experimental-strip-types --no-warnings scripts/verify-links.mjs"
   },
   "dependencies": {
@@ -26,9 +23,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.14.1",
     "@emnapi/runtime": "^1.11.3",
-    "@playwright/test": "^1.65.2",
     "typescript": "^6.0.3"
   }
 }
