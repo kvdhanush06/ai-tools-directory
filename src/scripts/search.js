@@ -202,7 +202,7 @@ if (indexEl && facetsEl && resultsEl && countEl && queryEl && formEl) {
                   <td>${esc(factLabel(t, 'free'))}</td>
                   <td>${esc(factLabel(t, 'api'))}</td>
                   <td>${[['Pricing', t.evidence.pricing], ['Free plan', t.evidence.free], ['API', t.evidence.api], ['Description', t.evidence.description]].map(([label, sources]) => sources.length ? `<span>${esc(label)}: ${sources.slice(0, 2).map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a> <time datetime="${esc(source.checkedAt)}">${esc(source.checkedAt)}</time>`).join(', ')}</span>` : '').filter(Boolean).join('<br>') || 'No field evidence provided'}</td>
-                  <td>${esc(t.d || 'No field evidence provided')}</td>
+                  <td>${esc(t.ds || t.d || 'No field evidence provided')}</td>
                 </tr>`
               )
               .join('')}

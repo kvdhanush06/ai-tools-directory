@@ -49,7 +49,7 @@ const index = TOOLS.map((t) => ({
   os: [...t.platforms.filter((_, i) => factIsSupported(t, `platforms.${i}`)), ...(factIsSupported(t, 'api') && t.api && !t.platforms.includes('api') ? ['api'] : [])],
   uc: t.useCases.filter((_, i) => factIsSupported(t, `useCases.${i}`)),
   tu: t.targetUsers.filter((_, i) => factIsSupported(t, `targetUsers.${i}`)),
-  d: factIsSupported(t, 'tagline') ? t.tagline : '',
+  d: factIsSupported(t, 'description') ? t.description : '',
   ds: factIsSupported(t, 'description') ? t.description : '',
   fn: t.features.filter((_, i) => factIsSupported(t, `features.${i}`)),
   it: t.integrations.filter((_, i) => factIsSupported(t, `integrations.${i}`)),
