@@ -84,6 +84,7 @@ const EDITABLE_FIELDS = [
       <span>What does it say now, and what should it say?</span>
       <textarea
         name="correction"
+        maxlength="4000"
         required
         placeholder="The pricing table says the free tier is capped at 100 messages a month. The vendor's own page says 200."></textarea>
     </label>
@@ -92,11 +93,12 @@ const EDITABLE_FIELDS = [
       <input
         type="url"
         name="source"
+        maxlength="2048"
         placeholder="The vendor's pricing page, if you have it. A link is the difference between a correction being applied and being deferred." />
     </label>
     <label>
       <span>Your email (never published, and only if you want a reply)</span>
-      <input type="email" name="email" />
+      <input type="email" name="email" maxlength="254" />
     </label>
   </CommunityForm>
 

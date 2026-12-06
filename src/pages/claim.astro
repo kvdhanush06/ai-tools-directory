@@ -69,23 +69,23 @@ const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
     </label>
     <label>
       <span>Your name</span>
-      <input type="text" name="name" required />
+      <input type="text" name="name" maxlength="120" required />
     </label>
     <label>
       <span>Your role at the company</span>
-      <input type="text" name="role" placeholder="Product marketing, founder, support lead..." />
+      <input type="text" name="role" maxlength="120" placeholder="Product marketing, founder, support lead..." />
     </label>
     <label>
       <span>Your work email</span>
-      <input type="email" name="email" required />
+      <input type="email" name="email" maxlength="254" required />
     </label>
     <label>
       <span>Company website</span>
-      <input type="url" name="company-site" required />
+      <input type="url" name="company-site" maxlength="2048" required />
     </label>
     <label>
       <span>What needs correcting?</span>
-      <textarea name="corrections" required></textarea>
+      <textarea name="corrections" maxlength="4000" required></textarea>
     </label>
   </CommunityForm>
 

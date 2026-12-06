@@ -31,7 +31,7 @@ const { name, toolSlug = '', toolName = '' } = Astro.props;
 <form class="cform" name={name} method="POST" data-netlify="true" netlify-honeypot="bot-field">
   <input type="hidden" name="form-name" value={name} />
   <p class="honeypot">
-    <label>Do not fill this out if you are human: <input name="bot-field" /></label>
+    <label aria-hidden="true">Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
   </p>
   {toolSlug && <input type="hidden" name="tool-slug" value={toolSlug} />}
   {toolName && <input type="hidden" name="tool-name" value={toolName} />}

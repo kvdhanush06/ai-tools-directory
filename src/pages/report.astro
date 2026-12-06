@@ -71,15 +71,15 @@ const sorted = [...TOOLS].sort((a, b) => a.name.localeCompare(b.name));
     </label>
     <label>
       <span>What is wrong, and what should it say?</span>
-      <textarea name="details" required></textarea>
+      <textarea name="details" maxlength="4000" required></textarea>
     </label>
     <label>
       <span>Where did you see the problem?</span>
-      <input type="url" name="source" placeholder="The vendor's pricing page, if you have it" />
+      <input type="url" name="source" maxlength="2048" placeholder="The vendor's pricing page, if you have it" />
     </label>
     <label>
       <span>Your email (never published)</span>
-      <input type="email" name="email" />
+      <input type="email" name="email" maxlength="254" />
     </label>
   </CommunityForm>
 
