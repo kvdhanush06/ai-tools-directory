@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
 import { BROWSE_VIEWS, browseResults, getBrowseView } from '../../data/browse';
-import { getCategory, PRICING_MODELS, formatMonthYear } from '../../lib/tools';
+import { getCategory, PRICING_MODELS } from '../../lib/tools';
+import { fieldPresentation } from '../../lib/tool-facts';
 import { collectionPage, itemListOfTools } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -14,14 +16,14 @@ const { filter } = Astro.params;
 const view = getBrowseView(filter as string);
 if (!view) throw new Error('Unknown browse filter: ' + filter);
 
-const tools = browseResults(view);
+const today = new Date().toISOString().slice(0, 10);
+const tools = browseResults(view, today);
 const canonical = `${SITE_URL}/ai-tools/${view.slug}`;
 const byCategory = new Map<string, typeof tools>();
 for (const t of tools) {
   if (!byCategory.has(t.category)) byCategory.set(t.category, []);
   byCategory.get(t.category)!.push(t);
 }
-const oldest = tools.map((t) => t.verifiedAt).sort()[0];
 const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
 ---
 
@@ -36,7 +38,6 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
     <p>{view.intro}</p>
     <div class="badges">
       <span class="badge">{tools.length} tools</span>
-      <span class="badge">Reviewed {formatMonthYear(oldest)}</span>
     </div>
   </section>
 
@@ -69,25 +70,31 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
                 <th scope="col">Pricing</th>
                 <th scope="col">Free plan</th>
                 <th scope="col">API</th>
-                <th scope="col">Last verified</th>
+                {view.field === 'openSource' && <th scope="col">Open source</th>}
                 <th scope="col">What it does</th>
               </tr>
             </thead>
             <tbody>
-              {items.map((t) => (
-                <tr>
-                  <th scope="row">
-                    <a href={`/tool/${t.slug}`}>{t.name}</a>
-                  </th>
-                  <td>{PRICING_MODELS[t.pricing].label}</td>
-                  <td>{t.freePlan ? 'Yes' : 'No'}</td>
-                  <td>{t.api ? 'Yes' : 'No'}</td>
-                  <td>
-                    <time datetime={t.verifiedAt}>{formatMonthYear(t.verifiedAt)}</time>
-                  </td>
-                  <td>{t.tagline}</td>
-                </tr>
-              ))}
+              {items.map((t) => {
+                const fields = [
+                  { path: 'pricing', value: PRICING_MODELS[t.pricing].label },
+                  { path: 'freePlan', value: t.freePlan ? 'Yes' : 'No' },
+                  { path: 'api', value: t.api ? 'Yes' : 'No' },
+                  ...(view.field === 'openSource' ? [{ path: 'openSource', value: t.openSource ? 'Yes' : 'No' }] : []),
+                  { path: 'tagline', value: t.tagline }
+                ];
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`/tool/${t.slug}`}>{t.name}</a>
+                    </th>
+                    {fields.map(({ path, value }) => {
+                      const check = fieldPresentation(t, path, today);
+                      return <td>{check.showValue && value}<FieldVerification check={check} /></td>;
+                    })}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -113,3 +120,8 @@ const others = BROWSE_VIEWS.filter((v) => v.slug !== view.slug);
     })}
   />
 </BaseLayout>
+
+<script>
+  import { refreshFieldFreshness } from '../../scripts/field-freshness.js';
+  refreshFieldFreshness(document);
+</script>

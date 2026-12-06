@@ -1,5 +1,6 @@
 import { TOOLS } from './tools.ts';
-import type { Tool } from './types.ts';
+import type { Tool, VerificationStatus } from './types.ts';
+import { fieldVerification } from '../lib/evidence.ts';
 import { formatMonthYear } from '../lib/tools.ts';
 import { SITE_URL } from '../consts.ts';
 
@@ -12,7 +13,7 @@ export interface BrowseView {
   intro: string;
   /** Rendered above the table, visible on the page. */
   guidance: string[];
-  filter: (t: Tool) => boolean;
+  field: 'freePlan' | 'api' | 'openSource';
   facetNote: string;
 }
 
@@ -35,15 +36,15 @@ export const BROWSE_VIEWS: BrowseView[] = [
     h1: 'Free AI tools',
     metaTitle: 'Free AI Tools — Durable Free Tiers, Not Just Trials',
     metaDescription:
-      'AI tools with a free plan you can rely on. What each free tier actually includes, and where the limits bite first.',
+      'Browse tools recorded with a free plan. See the verification status for each listing and check current limits with the vendor.',
     intro:
-      'A free plan and a free trial are different things. A trial ends; a plan you can build a habit on does not. Everything here has a durable free tier, with the limit that matters noted below.',
+      'The directory records a free plan for each tool below. Check the field status beside each entry and confirm current limits on the vendor’s pricing page.',
     guidance: [
       'A free tier that resets monthly is genuinely usable. A one-time credit allowance is a trial wearing a free label, and we say so on the tool page.',
       'The number that decides whether a free plan survives contact with real work is the usage cap, not the feature list. Check the limit before committing.',
       'If you need an API at volume, free tiers rarely cover it. That is what the API filter below is for.'
     ],
-    filter: (t) => t.freePlan,
+    field: 'freePlan',
     facetNote: 'Some free plans are restricted to a single platform or a limited number of exports.'
   },
   {
@@ -52,15 +53,15 @@ export const BROWSE_VIEWS: BrowseView[] = [
     h1: 'AI tools with an API',
     metaTitle: 'AI Tools With an API — Build On Top of Them',
     metaDescription:
-      'AI tools that expose a documented API, so you can call them from your own application rather than only through a web interface.',
+      'Browse tools recorded with API access and see how each listing was verified. Check developer documentation for eligibility, rate limits, and pricing.',
     intro:
-      'If you are building rather than browsing, the web interface is the wrong interface. Everything listed here documents an API you can call directly, with the access model noted where it differs from the consumer plan.',
+      'The directory records API access for these tools. Check the field status beside each entry and consult vendor documentation for access requirements.',
     guidance: [
       'A consumer subscription and an API account are usually billed separately. ChatGPT is the clearest example: the paid chat plan does not include API usage.',
       'Rate limits and context windows matter more than the headline model, because they determine whether your integration survives contact with real traffic.',
       'Open-source models and hosting providers appear here too, which is usually the right answer when you need to control where inference runs.'
     ],
-    filter: (t) => t.api,
+    field: 'api',
     facetNote: 'Rate limits and tier restrictions apply; check the vendor documentation before building on an API.'
   },
   {
@@ -69,16 +70,16 @@ export const BROWSE_VIEWS: BrowseView[] = [
     h1: 'Open source AI tools',
     metaTitle: 'Open Source AI Tools — Inspect, Modify, Self-Host',
     metaDescription:
-      'AI tools published under an open-source licence, where you can read the implementation, self-host, or build on top of it.',
+      'Browse tools recorded as open source, see the verification status of each listing, and check the licence for the component you intend to use.',
     intro:
-      'Open source matters when you need to inspect what the software does with your data, self-host it, or modify it. The licence governs what you may do; the licence is listed on each tool page.',
+      'The directory records these tools as open source. Check the field status beside each entry and the licence for the specific software or model you plan to use.',
     guidance: [
       'Open source covers the client or library. It says nothing about the model weights, and where the weights carry their own licence you must read both.',
       'Self-hosting changes the economics rather than removing the work. You still run the infrastructure.',
       'A permissive licence on the library does not grant commercial rights to a hosted API built on someone else weights.'
     ],
-    filter: (t) => t.openSource,
-    facetNote: 'The directory records the tool licence; individual models and datasets may carry separate terms.'
+    field: 'openSource',
+    facetNote: 'Individual models, datasets, and hosted services may carry separate terms.'
   }
 ];
 
@@ -88,8 +89,14 @@ export function getBrowseView(slug: string): BrowseView | undefined {
   return browseViewBySlug.get(slug);
 }
 
-export function browseResults(view: BrowseView): Tool[] {
-  return TOOLS.filter(view.filter).sort((a, b) => a.editorRank - b.editorRank);
+const listedStatuses = new Set<VerificationStatus>([
+  'verified', 'independently-tested', 'partially-verified', 'vendor-stated',
+  'community-submitted', 'not-independently-verified'
+]);
+
+export function browseResults(view: BrowseView, today = new Date().toISOString().slice(0, 10), tools: readonly Tool[] = TOOLS): Tool[] {
+  return tools.filter((tool) => tool[view.field] && listedStatuses.has(fieldVerification(tool, view.field, today).status))
+    .sort((a, b) => a.editorRank - b.editorRank);
 }
 
 export { formatMonthYear, SITE_URL };
