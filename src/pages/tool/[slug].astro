@@ -3,8 +3,10 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import ToolLogo from '../../components/ToolLogo.astro';
+import FieldVerification from '../../components/FieldVerification.astro';
 import { SITE_URL } from '../../consts';
-import { toolSoftwareApplication, faqPage, itemListOfTools } from '../../lib/schema';
+import { toolSoftwareApplicationPresentation, faqPage, itemListOfTools } from '../../lib/schema';
+import { fieldPresentation, governancePresentation, listItemPresentation, pricingRows, toolFaq } from '../../lib/tool-facts';
 import { comparisonsForTool } from '../../data/comparisons';
 import { alternativesForTool } from '../../data/alternatives';
 import {
@@ -21,7 +23,6 @@ import {
   PRICING_MODELS,
   PLATFORMS,
   TOOL_STATUSES,
-  formatMonthYear,
   formatDate
 } from '../../lib/tools';
 
@@ -51,43 +52,85 @@ const publishedAudiences = audiencesFor(tool).filter((a) =>
   publishableAudiences().some((p) => p.slug === a.slug)
 );
 
-/**
- * Declared once and used for both the visible <dl> and the FAQPage markup.
- * This is what keeps the two from drifting: there is no way to publish
- * schema for questions the page does not show.
- */
-const faq = [
-  {
-    q: `Does ${tool.name} have a free plan?`,
-    a: tool.freePlanNote
-  },
-  { q: `Is there a free trial for ${tool.name}?`, a: tool.trialNote },
-  { q: `Does ${tool.name} have an API?`, a: tool.apiNote },
-  {
-    q: `What platforms does ${tool.name} support?`,
-    a: `${tool.name} is available on ${tool.platforms.map((p) => PLATFORMS[p].label).join(', ')}.`
-  },
-  {
-    q: `Who is ${tool.name} built for?`,
-    a: `${tool.name} is aimed at ${audiences.map((a) => a.name).join(', ')}.`
-  },
-  {
-    q: `Who makes ${tool.name}?`,
-    a: `${tool.name} is made by ${tool.company}, based in ${tool.country}. It launched on ${formatDate(tool.launched)}.`
-  },
-  {
-    q: `What are the main limitations of ${tool.name}?`,
-    a: tool.limitations.join(' ')
-  }
+const today = new Date().toISOString().slice(0, 10);
+const verificationFor = (fieldPath: string) => fieldPresentation(tool, fieldPath, today);
+const pricingNoteCheck = verificationFor('pricingNote');
+const pricingTiersCheck = verificationFor('pricingTiers');
+const tierRows = pricingRows(tool, today);
+const integrationCheck = verificationFor('integrations');
+const statusCheck = verificationFor('status');
+const statusNoteCheck = verificationFor('statusNote');
+const websiteCheck = verificationFor('website');
+const pricingUrlCheck = verificationFor('pricingUrl');
+const taglineCheck = verificationFor('tagline');
+const overviewCheck = verificationFor('description');
+const previousNamesCheck = verificationFor('previousNames');
+const featuresCheck = verificationFor('features');
+const prosCheck = verificationFor('pros');
+const limitationsCheck = verificationFor('limitations');
+const useCasesCheck = verificationFor('useCases');
+const audienceCheck = verificationFor('targetUsers');
+const screenshotsCheck = verificationFor('screenshots');
+const platforms = listItemPresentation(tool, 'platforms', today);
+const features = listItemPresentation(tool, 'features', today).filter(({ value, exact }) => value || exact);
+const pros = listItemPresentation(tool, 'pros', today).filter(({ value, exact }) => value || exact);
+const limitations = listItemPresentation(tool, 'limitations', today).filter(({ value, exact }) => value || exact);
+const integrations = listItemPresentation(tool, 'integrations', today).filter(({ value, exact }) => value || exact);
+const screenshots = listItemPresentation(tool, 'screenshots', today).filter(({ value, exact }) => value || exact);
+const previousNames = listItemPresentation(tool, 'previousNames', today).filter(({ value, exact }) => value || exact);
+const audienceItems = listItemPresentation(tool, 'targetUsers', today).filter(({ value, exact }) => value || exact);
+const useCaseItems = listItemPresentation(tool, 'useCases', today).filter(({ value, exact }) => value || exact);
+const lastEvidenceCheck = (tool.fieldClaims ?? [])
+  .flatMap(({ fieldPath }) => verificationFor(fieldPath).sources.map(({ lastCheckedAt }) => lastCheckedAt))
+  .sort().at(-1);
+
+interface Fact {
+  label: string;
+  fieldPath: string;
+  value: string;
+  href?: string;
+  dateTime?: string;
+}
+
+const toolFacts: Fact[] = [
+  { label: 'Category', fieldPath: 'category', value: cat?.name ?? tool.category, href: `/category/${tool.category}` },
+  ...(sub ? [{ label: 'Group', fieldPath: 'subcategory', value: sub.name }] : []),
+  { label: 'Pricing model', fieldPath: 'pricing', value: PRICING_MODELS[tool.pricing].label },
+  { label: 'Free plan', fieldPath: 'freePlan', value: tool.freePlan ? 'Yes' : 'No' },
+  { label: 'Free trial', fieldPath: 'trial', value: tool.trial ? 'Yes' : 'No' },
+  { label: 'API', fieldPath: 'api', value: tool.api ? 'Yes' : 'No' },
+  { label: 'Open source', fieldPath: 'openSource', value: tool.openSource ? 'Yes' : 'No' },
+  { label: 'Company', fieldPath: 'company', value: tool.company },
+  { label: 'Country', fieldPath: 'country', value: tool.country },
+  { label: 'Launched', fieldPath: 'launched', value: formatDate(tool.launched), dateTime: tool.launched },
+  { label: 'Status', fieldPath: 'status', value: status.label }
 ];
 
-const title = `${tool.name} — ${cat?.name ?? tool.category} AI tool review`;
-const description = `${tool.tagline} ${PRICING_MODELS[tool.pricing].label}, ${tool.freePlan ? 'free plan available' : 'no free plan'}, ${tool.api ? 'API access' : 'no API'}. Reviewed ${formatMonthYear(tool.verifiedAt)}.`;
+const securityFacts = governancePresentation(tool, today);
+const securityCheck = verificationFor('governanceDisclosures');
+const faq = toolFaq(tool, new Map(audiences.map(({ slug, name }) => [slug, name])), today);
+const application = toolSoftwareApplicationPresentation(tool, today);
+const alternativesWithFacts = alternatives.map((candidate) => ({
+  tool: candidate,
+  tagline: fieldPresentation(candidate, 'tagline', today),
+  pricing: fieldPresentation(candidate, 'pricing', today),
+  freePlan: fieldPresentation(candidate, 'freePlan', today)
+}));
+const relatedWithFacts = related.map((candidate) => ({
+  tool: candidate,
+  tagline: fieldPresentation(candidate, 'tagline', today),
+  pricing: fieldPresentation(candidate, 'pricing', today)
+}));
+
+const title = `${tool.name} — AI tool profile`;
+const description = taglineCheck.currentVerified
+  ? tool.tagline
+  : `Explore the ${tool.name} directory listing for pricing, capabilities, and what has been verified.`;
 const canonical = `${SITE_URL}/tool/${tool.slug}`;
 
 const breadcrumbs = [
   { label: 'Tools', href: '/ai-tools' },
-  { label: cat?.name ?? tool.category, href: `/category/${tool.category}` },
+  ...(verificationFor('category').showValue ? [{ label: cat?.name ?? tool.category, href: `/category/${tool.category}` }] : []),
   { label: tool.name }
 ];
 ---
@@ -101,70 +144,74 @@ const breadcrumbs = [
 >
 
   <section class="hero">
-    {tool.status !== 'active' && (
+    {tool.status !== 'active' && statusCheck.showValue && (
       <p class="status-callout" role="note">
         <strong>{status.label}.</strong> {status.desc}
-        {tool.statusNote && <> {tool.statusNote}</>}
+        <FieldVerification check={statusCheck} />
+        {tool.statusNote && <>
+          {statusNoteCheck.showValue && tool.statusNote}
+          <FieldVerification check={statusNoteCheck} />
+        </>}
       </p>
     )}
     <div class="hero-head">
       <ToolLogo name={tool.name} slug={tool.slug} logo={tool.logo} size={56} />
       <div>
         <h1>{tool.name}</h1>
-        {tool.previousNames?.length && (
-          <p class="kicker">Previously listed as {tool.previousNames.join(', ')}</p>
+        {previousNames.length ? (
+          <div class="kicker">
+            <p>Previous names</p>
+            <FieldVerification check={previousNamesCheck} />
+            <ul>{previousNames.map(({ value, exact, check }) => <li>{value}{exact && <FieldVerification check={check} />}</li>)}</ul>
+          </div>
+        ) : null}
+        {taglineCheck.showValue && (
+          <p class="lede">{tool.tagline}</p>
         )}
-        <p class="lede">{tool.tagline}</p>
+        <FieldVerification check={taglineCheck} />
       </div>
     </div>
-    <div class="badges">
-      <a class="badge badge-link" href={`/category/${tool.category}`}>{cat?.name}</a>
-      {sub && <span class="badge">{sub.name}</span>}
-      <span class="badge">{PRICING_MODELS[tool.pricing].label}</span>
-      {tool.freePlan && <span class="badge">Free plan</span>}
-      {tool.api && <span class="badge">API</span>}
-      {tool.openSource && <span class="badge">Open source</span>}
-      <span class="badge">
-        Reviewed <time datetime={tool.verifiedAt}>{formatMonthYear(tool.verifiedAt)}</time>
-      </span>
-    </div>
     <p class="official">
-      <a href={tool.website} rel="nofollow noopener" target="_blank">{tool.website}</a>
+      {websiteCheck.showValue && <a href={tool.website} rel="nofollow noopener" target="_blank">{tool.website}</a>}
+      <FieldVerification check={websiteCheck} />
+    </p>
+    <p class="kicker">
+      <a href="#tool-facts">Field verification</a> as of <time datetime={today}>{today}</time> UTC.
+      {lastEvidenceCheck
+        ? <> Most recent source check on record <time datetime={lastEvidenceCheck}>{lastEvidenceCheck}</time>.</>
+        : ' No field evidence recorded yet.'}
     </p>
   </section>
 
   <AdSlot name="TOOL_TOP" />
 
   <div class="prose" aria-label="Overview">
-    <p class="lede-paragraph">{tool.description}</p>
+    {overviewCheck.showValue && <p class="lede-paragraph">{tool.description}</p>}
+    <FieldVerification check={overviewCheck} />
   </div>
 
   <div class="tool-layout">
     <div class="tool-main">
       <section aria-labelledby="best-for">
         <h2 id="best-for">Best for</h2>
-        <p>
-          {tool.name} fits these situations better than most alternatives in{' '}
-          {cat?.name.toLowerCase()}:
-        </p>
-        <ul>
-          {audiences.map((a) => (
-            <li>
-              <strong>{a.name}</strong> — {a.desc}
-            </li>
-          ))}
-        </ul>
-        <p>
-          It is a weaker fit if you need{' '}
-          {(tool.limitations[0] ?? 'something outside its current scope').toLowerCase()}.
-        </p>
+        <FieldVerification check={audienceCheck} />
+        {audienceItems.length > 0 && <ul>
+          {audienceItems.map(({ value, exact, check }) => {
+            const audience = audiences.find(({ slug }) => slug === value);
+            return <li>
+              {audience && <><strong>{audience.name}</strong> — {audience.desc}</>}
+              {exact && <FieldVerification check={check} />}
+            </li>;
+          })}
+        </ul>}
       </section>
 
       <section aria-labelledby="features">
         <h2 id="features">Features</h2>
-        <ul class="feature-list">
-          {tool.features.map((f) => <li>{f}</li>)}
-        </ul>
+        <FieldVerification check={featuresCheck} />
+        {features.length > 0 && <ul class="feature-list">
+          {features.map(({ value, exact, check }) => <li>{value}{exact && <FieldVerification check={check} />}</li>)}
+        </ul>}
       </section>
 
       <AdSlot name="TOOL_INCONTENT" />
@@ -174,15 +221,17 @@ const breadcrumbs = [
         <div class="two-col">
           <div class="col-pros">
             <h3>Pros</h3>
-            <ul>
-              {tool.pros.map((p) => <li>{p}</li>)}
-            </ul>
+            <FieldVerification check={prosCheck} />
+            {pros.length > 0 && <ul>
+              {pros.map(({ value, exact, check }) => <li>{value}{exact && <FieldVerification check={check} />}</li>)}
+            </ul>}
           </div>
           <div class="col-cons">
             <h3>Limitations</h3>
-            <ul>
-              {tool.limitations.map((l) => <li>{l}</li>)}
-            </ul>
+            <FieldVerification check={limitationsCheck} />
+            {limitations.length > 0 && <ul>
+              {limitations.map(({ value, exact, check }) => <li>{value}{exact && <FieldVerification check={check} />}</li>)}
+            </ul>}
           </div>
         </div>
       </section>
@@ -193,7 +242,7 @@ const breadcrumbs = [
           {faq.map((entry) => (
             <>
               <dt>{entry.q}</dt>
-              <dd>{entry.a}</dd>
+              <dd data-faq-answer>{entry.answer}{entry.checks.map((check) => <>{' '}<FieldVerification check={check} /></>)}</dd>
             </>
           ))}
         </dl>
@@ -203,8 +252,11 @@ const breadcrumbs = [
     <aside class="tool-side" aria-label="Tool details">
       <section class="card">
         <h2>Pricing</h2>
-        <p class="kicker">{tool.pricingNote}</p>
-        <table class="table tier-table">
+        {pricingNoteCheck.showValue && <p class="kicker">{tool.pricingNote}</p>}
+        <FieldVerification check={pricingNoteCheck} />
+        <p class="kicker">Plan prices and limits</p>
+        <FieldVerification check={pricingTiersCheck} />
+        {tierRows.length > 0 && <table class="table tier-table">
           <thead>
             <tr>
               <th scope="col">Plan</th>
@@ -213,91 +265,101 @@ const breadcrumbs = [
           </thead>
           <tbody>
             {
-              tool.pricingTiers.map((tier) => (
+              tierRows.map((tier) => (
                 <tr>
                   <th scope="row">
                     {tier.name}
-                    {tier.limits && <span class="tier-limits">{tier.limits}</span>}
+                    <FieldVerification check={tier.nameCheck} />
+                    {tier.rowExact && <FieldVerification check={tier.rowCheck} />}
+                    {tool.pricingTiers[tier.index].limits && <>
+                      {tier.limits && <span class="tier-limits">{tier.limits}</span>}
+                      <FieldVerification check={tier.limitCheck} />
+                    </>}
                   </th>
                   <td>
                     {tier.price}
-                    {tier.period === 'month' && <span class="per">/mo</span>}
+                    <FieldVerification check={tier.priceCheck} />
+                    {tier.period && tier.period !== 'custom' && <span class="per">
+                      {tier.period === 'one-time' ? 'One-time' : `Per ${tier.period}`}
+                    </span>}
+                    <FieldVerification check={tier.periodCheck} />
                   </td>
                 </tr>
               ))
             }
           </tbody>
-        </table>
+        </table>}
         {tool.pricingUrl && (
           <p>
-            <a href={tool.pricingUrl} rel="nofollow noopener" target="_blank">
+            {pricingUrlCheck.showValue && <a href={tool.pricingUrl} rel="nofollow noopener" target="_blank">
               Check current pricing on {tool.name}
-            </a>
+            </a>}
+            <FieldVerification check={pricingUrlCheck} />
           </p>
         )}
       </section>
 
-      <section class="card">
-        <h2>At a glance</h2>
+        <section class="card" aria-labelledby="tool-facts">
+          <h2 id="tool-facts">At a glance</h2>
+          <dl class="meta">
+            {toolFacts.map(({ label, fieldPath, value, href, dateTime }) => {
+              const check = verificationFor(fieldPath);
+              return (
+                <>
+                  <dt>{label}</dt>
+                  <dd>
+                    {check.showValue && (
+                      href ? <a href={href}>{value}</a> : dateTime ? <time datetime={dateTime}>{value}</time> : value
+                    )}
+                    <FieldVerification check={check} />
+                  </dd>
+                </>
+              );
+            })}
+            <dt>Platforms</dt>
+            <dd>
+              <FieldVerification check={verificationFor('platforms')} />
+              {platforms.some(({ value, exact }) => value || exact) && <ul class="tag-list">
+                {platforms.filter(({ value, exact }) => value || exact).map(({ value, exact, check }) => (
+                  <li>{value && PLATFORMS[value].label}{exact && <FieldVerification check={check} />}</li>
+                ))}
+              </ul>}
+            </dd>
+          </dl>
+        </section>
+
+      <section class="card" aria-labelledby="tool-security">
+        <h2 id="tool-security">Security and governance</h2>
         <dl class="meta">
-          <dt>Category</dt>
-          <dd><a href={`/category/${tool.category}`}>{cat?.name}</a></dd>
-          {sub && (<><dt>Group</dt><dd>{sub.name}</dd></>)}
-          <dt>Pricing model</dt>
-          <dd>{PRICING_MODELS[tool.pricing].label}</dd>
-          <dt>Free plan</dt>
-          <dd>{tool.freePlan ? 'Yes' : 'No'}</dd>
-          <dt>Free trial</dt>
-          <dd>{tool.trial ? 'Yes' : 'No'}</dd>
-          <dt>API</dt>
-          <dd>{tool.api ? 'Yes' : 'No'}</dd>
-          <dt>Open source</dt>
-          <dd>{tool.openSource ? 'Yes' : 'No'}</dd>
-          <dt>Platforms</dt>
-          <dd>{tool.platforms.map((p) => PLATFORMS[p].label).join(', ')}</dd>
-          <dt>Company</dt>
-          <dd>{tool.company}</dd>
-          <dt>Country</dt>
-          <dd>{tool.country}</dd>
-          <dt>Launched</dt>
-          <dd><time datetime={tool.launched}>{formatDate(tool.launched)}</time></dd>
-          <dt>Status</dt>
-          <dd>{status.label}</dd>
-          <dt>Last verified</dt>
-          <dd>
-            <time datetime={tool.verifiedAt}>{formatDate(tool.verifiedAt)}</time>
-            {
-              tool.needsVerification ? (
-                <span
-                  class="needs-review"
-                  title="Commercial details have not yet been re-checked against the vendor's own pricing page"
-                >
-                  Pending review
-                </span>
-              ) : (
-                <span class="verified-ok">Checked</span>
-              )
-            }
-          </dd>
+          {securityFacts.length ? securityFacts.map(({ label, details, checkedAt, check }) => <>
+            <dt>{label}</dt>
+            <dd>
+              {details.map(({ field, exact, value, check: detailCheck }) => <div>
+                {value && (field === 'documentationUrl' ? <a href={value}>Vendor documentation</a> : value)}
+                {exact && <FieldVerification check={detailCheck} />}
+              </div>)}
+              {checkedAt && <p class="kicker">Disclosure checked <time datetime={checkedAt}>{checkedAt}</time></p>}
+              <FieldVerification check={check} />
+            </dd>
+          </>) : <>
+            <dt>Disclosures</dt>
+            <dd>{securityCheck.showValue && 'None recorded'}<FieldVerification check={securityCheck} /></dd>
+          </>}
         </dl>
-        <p class="kicker">
-          {
-            tool.needsVerification
-              ? 'The pricing tiers above have not been re-checked against the vendor page yet. Follow the pricing link below to confirm.'
-              : 'Pricing and features above were checked against the vendor page on this date.'
-          }
-        </p>
       </section>
 
       {
-        tool.integrations.length > 0 && (
+        (tool.integrations.length > 0 || tool.fieldClaims?.some((claim) => claim.fieldPath === 'integrations')) && (
           <section class="card">
             <h2>Integrations</h2>
-            <ul class="tag-list">
-              {tool.integrations.map((i) => (
-                <li>{i}</li>
-              ))}
-            </ul>
+            <FieldVerification check={integrationCheck} />
+            {integrations.length > 0 && (
+              <ul class="tag-list">
+                {integrations.map(({ value, exact, check }) => (
+                  <li>{value}{exact && <FieldVerification check={check} />}</li>
+                ))}
+              </ul>
+            )}
           </section>
         )
       }
@@ -306,9 +368,11 @@ const breadcrumbs = [
         tool.screenshots?.length ? (
           <section class="card">
             <h2>Screenshots</h2>
-            {tool.screenshots.map((src) => (
-              <img src={src} alt={`${tool.name} interface`} loading="lazy" decoding="async" />
-            ))}
+            <FieldVerification check={screenshotsCheck} />
+            {screenshots.map(({ value, exact, check }) => <>
+              {value && <img src={value} alt={`${tool.name} interface`} loading="lazy" decoding="async" />}
+              {exact && <FieldVerification check={check} />}
+            </>)}
           </section>
         ) : null
       }
@@ -323,10 +387,15 @@ const breadcrumbs = [
           Use-case pages group tools by the job rather than the category, and
           compare them side by side.
         </p>
+        <FieldVerification check={useCasesCheck} />
         <nav class="chip-row" aria-label="Use cases">
-          {publishedUseCases.map((u) => (
-            <a class="chip" href={`/use-cases/${u.slug}`}>{u.shortName}</a>
-          ))}
+          {useCaseItems.map(({ value, exact, check }) => {
+            const useCase = publishedUseCases.find(({ slug }) => slug === value);
+            return <>
+              {useCase && <a class="chip" href={`/use-cases/${useCase.slug}`}>{useCase.shortName}</a>}
+              {exact && <FieldVerification check={check} />}
+            </>;
+          })}
         </nav>
       </section>
     )
@@ -357,10 +426,15 @@ const breadcrumbs = [
       <section aria-labelledby="audiences-heading">
         <h2 id="audiences-heading">Who {tool.name} is for</h2>
         <p>Audience pages group tools by who they suit rather than by category.</p>
+        <FieldVerification check={audienceCheck} />
         <nav class="chip-row" aria-label="Audiences">
-          {publishedAudiences.map((a) => (
-            <a class="chip" href={`/audiences/${a.slug}`}>{a.name}</a>
-          ))}
+          {audienceItems.map(({ value, exact, check }) => {
+            const audience = publishedAudiences.find(({ slug }) => slug === value);
+            return <>
+              {audience && <a class="chip" href={`/audiences/${audience.slug}`}>{audience.name}</a>}
+              {exact && <FieldVerification check={check} />}
+            </>;
+          })}
         </nav>
       </section>
     )
@@ -424,16 +498,16 @@ const breadcrumbs = [
               directly they compete rather than by overall popularity.
             </p>
             <div class="grid">
-              {alternatives.map((t) => (
+              {alternativesWithFacts.map(({ tool: t, tagline, pricing, freePlan }) => (
                 <a class="card card-tool" href={`/tool/${t.slug}`}>
                   <span class="card-tool-head">
                     <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
                     <h3>{t.name}</h3>
                   </span>
-                  <p>{t.tagline}</p>
+                  {tagline.showValue && <p>{t.tagline}</p>}
                   <div class="badges">
-                    <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
-                    {t.freePlan && <span class="badge">Free plan</span>}
+                    {pricing.showValue && <span class="badge">{PRICING_MODELS[t.pricing].label}</span>}
+                    {freePlan.showValue && t.freePlan && <span class="badge">Free plan</span>}
                   </div>
                 </a>
               ))}
@@ -470,16 +544,16 @@ const breadcrumbs = [
           platforms, or audiences with {tool.name}.
         </p>
         <div class="grid">
-          {related.map((t) => (
+          {relatedWithFacts.map(({ tool: t, tagline, pricing }) => (
             <a class="card card-tool" href={`/tool/${t.slug}`}>
               <span class="card-tool-head">
                 <ToolLogo name={t.name} slug={t.slug} logo={t.logo} size={32} />
                 <h3>{t.name}</h3>
               </span>
-              <p>{t.tagline}</p>
+              {tagline.showValue && <p>{t.tagline}</p>}
               <div class="badges">
                 <span class="badge">{getCategory(t.category)?.name}</span>
-                <span class="badge">{PRICING_MODELS[t.pricing].label}</span>
+                {pricing.showValue && <span class="badge">{PRICING_MODELS[t.pricing].label}</span>}
               </div>
             </a>
           ))}
@@ -493,20 +567,34 @@ const breadcrumbs = [
     <span aria-hidden="true">·</span>
     <a href={`/report?tool=${tool.slug}`}>Report a problem with {tool.name}</a>
     <span aria-hidden="true">·</span>
-    <a href={`/claim?tool=${tool.slug}`}>Are you {tool.company}? Claim this listing</a>
+    <a href={`/claim?tool=${tool.slug}`}>Claim this listing</a>
   </p>
 
   <AdSlot name="TOOL_BOTTOM" />
 
   <script
     type="application/ld+json"
+    id="tool-structured-data"
+    data-application-review-dates={JSON.stringify(application.reviewDates)}
+    data-offer-review-dates={JSON.stringify(application.offerReviewDates)}
     set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        toolSoftwareApplication(tool),
+        application.markup,
         faqPage(faq),
         itemListOfTools(alternatives, `${tool.name} alternatives`)
       ]
-    })}
+    }).replaceAll('<', '\\u003c')}
   />
 </BaseLayout>
+
+<script>
+  import { refreshToolFreshness } from '../../scripts/field-freshness.js';
+
+  const updateFreshness = () => refreshToolFreshness(document);
+  updateFreshness();
+  if (document.querySelector('[data-review-due]')) {
+    window.addEventListener('pageshow', updateFreshness);
+    window.setInterval(updateFreshness, 60_000);
+  }
+</script>

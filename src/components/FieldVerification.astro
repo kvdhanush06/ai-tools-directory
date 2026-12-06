@@ -1,0 +1,19 @@
+---
+import type { FieldPresentation } from '../lib/tool-facts.ts';
+
+interface Props {
+  check: FieldPresentation;
+}
+
+const { check } = Astro.props;
+---
+
+<small class="field-verification">{check.label}<span data-review-due={check.canBecomeStale ? check.nextReviewAt : undefined}>{check.staleLabel ? ' · Stale' : ''}</span>{check.nextReviewAt && <>{' · Review due '}<time datetime={check.nextReviewAt}>{check.nextReviewAt}</time></>}{check.sources.map(({ sourceTitle, sourceUrl, lastCheckedAt }) => <>{' · '}<a href={sourceUrl}>{sourceTitle}</a>{' (source checked '}<time datetime={lastCheckedAt}>{lastCheckedAt}</time>{')'}</>)}</small>
+
+<style>
+  .field-verification {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+</style>

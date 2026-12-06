@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { evidenceMatchesValue, evidenceSupportsStatus, fieldValue, requiresClaimEvidence } from '../lib/evidence.ts';
 
 const NonBlankStringSchema = z.string().refine((value) => value.trim().length > 0, 'Expected non-blank text');
 const SlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Expected a lowercase kebab-case slug');
@@ -25,6 +26,7 @@ const AssetUrlSchema = z.string().refine((value) => {
 }, 'Expected a safe root-relative asset path or HTTPS URL');
 
 export const DateStringSchema = z.iso.date();
+const FieldPathSchema = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)*$/, 'Expected a dot-separated field path');
 const LaunchDateSchema = z.string().refine((value) => {
   const fullDate = value.length === 7 ? `${value}-01` : value;
   return DateStringSchema.safeParse(fullDate).success;
@@ -59,13 +61,38 @@ export const ClaimEvidenceSchema = z.strictObject({
   reviewer: z.string().optional(),
   method: NonBlankStringSchema,
   confidence: z.enum(['high', 'medium', 'low']).optional()
+}).refine((evidence) => evidence.firstObservedAt <= evidence.lastCheckedAt, {
+  path: ['lastCheckedAt'], message: 'Expected last checked date on or after first observation'
 });
 
 export const FieldClaimSchema = z.strictObject({
-  fieldPath: NonBlankStringSchema,
+  fieldPath: FieldPathSchema,
   status: VerificationStatusSchema,
   evidence: z.array(ClaimEvidenceSchema),
   nextReviewAt: DateStringSchema.optional()
+}).refine((claim) => !requiresClaimEvidence(claim.status)
+  || claim.evidence.some((source) => evidenceSupportsStatus(claim.status, source)), {
+  path: ['evidence'], message: 'This claim status requires evidence with a matching status and source type'
+});
+
+export const ChangeEventSchema = z.strictObject({
+  id: SlugSchema,
+  toolSlug: SlugSchema,
+  fieldPath: FieldPathSchema,
+  previousValue: z.json(),
+  newValue: z.json(),
+  changedAt: DateStringSchema,
+  evidenceIds: TextListSchema,
+  actor: NonBlankStringSchema,
+  reviewDecision: z.enum(['accepted', 'rejected', 'deferred', 'disputed'])
+}).refine((event) => event.reviewDecision !== 'accepted' || event.evidenceIds.length > 0, {
+  path: ['evidenceIds'], message: 'An accepted change requires supporting evidence'
+});
+
+export const HistoricalEvidenceSchema = z.strictObject({
+  toolSlug: SlugSchema,
+  fieldPath: FieldPathSchema,
+  evidence: ClaimEvidenceSchema
 });
 
 export const InteroperabilityClaimSchema = z.strictObject({
@@ -102,10 +129,10 @@ export const PricingTierSchema = z.strictObject({
   limits: z.string().optional()
 });
 
-export const ToolSchema = z.strictObject({
+const ToolRecordSchema = z.strictObject({
   slug: SlugSchema,
   name: NonBlankStringSchema,
-  previousNames: TextListSchema.optional(),
+  previousNames: TextListSchema.refine((names) => new Set(names).size === names.length, 'Previous names must be unique').optional(),
   logo: AssetUrlSchema.optional(),
   website: HttpsUrlSchema,
   pricingUrl: HttpsUrlSchema.optional(),
@@ -121,7 +148,7 @@ export const ToolSchema = z.strictObject({
   freePlanNote: z.string(),
   trial: z.boolean(),
   trialNote: z.string(),
-  platforms: z.array(PlatformSchema),
+  platforms: z.array(PlatformSchema).refine((platforms) => new Set(platforms).size === platforms.length, 'Platforms must be unique'),
   api: z.boolean(),
   apiNote: z.string(),
   integrations: TextListSchema,
@@ -147,6 +174,76 @@ export const ToolSchema = z.strictObject({
   fieldClaims: z.array(FieldClaimSchema).optional(),
   interoperability: z.array(InteroperabilityClaimSchema).optional(),
   governanceDisclosures: z.array(GovernanceDisclosureSchema).optional()
+});
+
+type ToolRecord = z.infer<typeof ToolRecordSchema>;
+
+function validToolPath(fieldPath: string, tool?: ToolRecord): boolean {
+  const parts = fieldPath.split('.');
+  let schema: z.ZodType = ToolRecordSchema;
+  let value: unknown = tool;
+  for (const [index, part] of parts.entries()) {
+    if (schema instanceof z.ZodOptional) schema = schema.unwrap() as z.ZodType;
+    if (schema instanceof z.ZodObject) {
+      if (!Object.hasOwn(schema.shape, part)) return false;
+      schema = schema.shape[part];
+      value = value && typeof value === 'object' && Object.hasOwn(value, part) ? Reflect.get(value, part) : undefined;
+    } else if (schema instanceof z.ZodArray) {
+      if (index === 1 && parts[0] === 'governanceDisclosures') {
+        if (!GovernanceDisclosureSchema.shape.facet.safeParse(part).success) return false;
+        value = tool?.governanceDisclosures?.find(({ facet }) => facet === part);
+        if (tool && value === undefined) return false;
+      } else {
+        if (!/^(0|[1-9]\d*)$/.test(part)) return false;
+        if (tool && (!Array.isArray(value) || !Object.hasOwn(value, part))) return false;
+        value = Array.isArray(value) ? value[Number(part)] : undefined;
+      }
+      schema = schema.element as z.ZodType;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function toolFieldPathExists(tool: ToolRecord, fieldPath: string): boolean {
+  return validToolPath(fieldPath, tool);
+}
+
+export function toolFieldPathInSchema(fieldPath: string): boolean {
+  return validToolPath(fieldPath);
+}
+
+export const ToolSchema = ToolRecordSchema.superRefine((tool, context) => {
+  for (const [index, claim] of (tool.fieldClaims ?? []).entries()) {
+    if (!toolFieldPathExists(tool, claim.fieldPath)) {
+      context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'fieldPath'], message: 'Field path does not match tool data' });
+      continue;
+    }
+    if (requiresClaimEvidence(claim.status)) {
+      const actual = fieldValue(tool, claim.fieldPath);
+      for (const [sourceIndex, source] of claim.evidence.entries()) {
+        if (evidenceSupportsStatus(claim.status, source) && !evidenceMatchesValue(source, actual)) {
+          context.addIssue({ code: 'custom', path: ['fieldClaims', index, 'evidence', sourceIndex, 'observedValue'],
+            message: 'Supporting observations must match the exact field value' });
+        }
+      }
+    }
+  }
+  for (const [index, disclosure] of (tool.governanceDisclosures ?? []).entries()) {
+    const field = `governanceDisclosures.${disclosure.facet}`;
+    const claim = tool.fieldClaims?.find(({ fieldPath }) => fieldPath === field);
+    const sources = claim?.evidence.filter(({ id }) => disclosure.evidenceIds.includes(id)) ?? [];
+    if (claim && claim.status !== disclosure.status) {
+      context.addIssue({ code: 'custom', path: ['governanceDisclosures', index, 'status'], message: 'Disclosure and facet claim must agree on status' });
+    }
+    if (disclosure.evidenceIds.some((id) => !sources.some((source) => source.id === id))
+      || (requiresClaimEvidence(disclosure.status) && !sources.some((source) =>
+        evidenceSupportsStatus(disclosure.status, source) && evidenceMatchesValue(source, fieldValue(tool, field))))) {
+      context.addIssue({ code: 'custom', path: ['governanceDisclosures', index, 'evidenceIds'],
+        message: 'Disclosure evidence must resolve to matching sources for this facet' });
+    }
+  }
 });
 
 const NamedTaxonomySchema = z.strictObject({

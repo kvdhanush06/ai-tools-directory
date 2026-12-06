@@ -3,12 +3,9 @@ import type { Tool } from './types.ts';
 /**
  * Editorial note on data accuracy
  * -------------------------------
- * Commercial details in this file (tier names, prices, limits) are recorded
- * from editorial knowledge and are marked `needsVerification: true` on every
- * record. The freshness workflow in Phase 7 exists to re-check these values
- * and to clear the flag. Every pricing table rendered on the site links to the
- * vendor's own pricing page, and the UI never presents a stale price as
- * verified while the flag is set.
+ * The legacy `verifiedAt` date and `needsVerification` flag are record-level
+ * metadata. Use `fieldClaims` to record sources, check dates, and next review
+ * dates for individual facts. See docs/VERIFICATION_POLICY.md.
  *
  * Where a figure is not confidently known, the price is recorded as
  * 'See pricing page' rather than guessed.

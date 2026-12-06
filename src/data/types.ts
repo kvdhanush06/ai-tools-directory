@@ -3,6 +3,7 @@ import type {
   AlternativeSchema,
   AudienceSchema,
   CategorySchema,
+  ChangeEventSchema,
   ClaimEvidenceSchema,
   ComparisonRowSchema,
   ComparisonSchema,
@@ -11,6 +12,7 @@ import type {
   GuideBlockSchema,
   GuidePickSchema,
   GuideSchema,
+  HistoricalEvidenceSchema,
   InteroperabilityClaimSchema,
   PlatformSchema,
   PricingModelSchema,
@@ -39,6 +41,8 @@ export type GuidePick = z.infer<typeof GuidePickSchema>;
 export type Guide = z.infer<typeof GuideSchema>;
 export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
 export type ClaimEvidence = z.infer<typeof ClaimEvidenceSchema>;
+export type ChangeEvent = z.infer<typeof ChangeEventSchema>;
+export type HistoricalEvidence = z.infer<typeof HistoricalEvidenceSchema>;
 export type FieldClaim = z.infer<typeof FieldClaimSchema>;
 export type InteroperabilityClaim = z.infer<typeof InteroperabilityClaimSchema>;
 export type GovernanceDisclosure = z.infer<typeof GovernanceDisclosureSchema>;

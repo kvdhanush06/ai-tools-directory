@@ -1,105 +1,78 @@
 import type { Tool } from '../data/types.ts';
 import { AUTHOR, absUrl } from '../consts.ts';
 import { getCategory, PLATFORMS } from './tools.ts';
+import { fieldPresentation, listItemPresentation, pricingRows } from './tool-facts.ts';
 
 export interface FaqEntry {
   q: string;
   a: string;
 }
 
-const SCHEMA = 'https://schema.org';
-
-function tierAmount(price: string): string | undefined {
-  const numeric = price.replace(/[^0-9.]/g, '');
-  if (!numeric) return undefined;
-  const n = Number(numeric);
-  return Number.isFinite(n) ? n.toFixed(2) : undefined;
+export function toolSoftwareApplication(tool: Tool, today = new Date().toISOString().slice(0, 10)) {
+  return toolSoftwareApplicationPresentation(tool, today).markup;
 }
 
-/**
- * SoftwareApplication markup for a tool page.
- *
- * Replaces an implementation that hardcoded price "0" and InStock for
- * every tool regardless of pricing model, which described 13 of the 32
- * paid products incorrectly. Offers are now derived from the pricing
- * tiers rendered in the sidebar, so the markup and the visible table
- * cannot disagree.
- *
- * Tiers whose price is not a known number are omitted from offers rather
- * than guessed. Only attributes backed by visible page content are
- * emitted: there is no aggregateRating, because the site collects no
- * ratings, and no review, because none are published.
- */
-export function toolSoftwareApplication(tool: Tool) {
-  const cat = getCategory(tool.category);
-  const pageUrl = absUrl(`/tool/${tool.slug}`);
-
-  const offers = tool.pricingTiers.flatMap((tier) => {
-    if (tier.price === 'Custom') {
-      return [
-        {
-          '@type': 'Offer',
-          name: tier.name,
-          url: tool.pricingUrl ? absUrl(tool.pricingUrl) : pageUrl
-        }
-      ];
+// Machine-readable assertions can only use current, verified visible values.
+export function toolSoftwareApplicationPresentation(tool: Tool, today: string) {
+  const reviewDates: Record<string, string> = {};
+  const offerReviewDates: string[] = [];
+  function isVerified(path: string, property?: string) {
+    const check = fieldPresentation(tool, path, today);
+    if (property && check.currentVerified && check.nextReviewAt) {
+      if (!reviewDates[property] || check.nextReviewAt < reviewDates[property]) reviewDates[property] = check.nextReviewAt;
     }
-    const amount = tierAmount(tier.price);
-    if (amount === undefined) return [];
-    return [
-      {
-        '@type': 'Offer',
-        name: tier.name,
-        price: amount,
-        priceCurrency: 'USD',
-        availability: `${SCHEMA}InStock`,
-        url: tool.pricingUrl ? absUrl(tool.pricingUrl) : pageUrl
-      }
-    ];
+    return check.currentVerified;
+  }
+
+  const pageUrl = absUrl(`/tool/${tool.slug}`);
+  const offers = pricingRows(tool, today).flatMap((tier) => {
+    if (!tier.priceCheck.currentVerified) return [];
+    // A price string with an ambiguous currency is insufficient for an Offer.
+    const amount = /^(?:USD \$?)(\d+(?:\.\d{1,2})?)$|^\$?(\d+(?:\.\d{1,2})?) USD$/.exec(tier.price);
+    if (!amount) return [];
+    const price = Number(amount[1] ?? amount[2]);
+    if (!Number.isFinite(price)) return [];
+    if (tier.priceCheck.nextReviewAt) offerReviewDates.push(tier.priceCheck.nextReviewAt);
+    return [{
+      '@type': 'Offer',
+      price: price.toFixed(2),
+      priceCurrency: 'USD',
+      url: pageUrl
+    }];
   });
 
-  const operatingSystems = tool.platforms
-    .filter((p) => p !== 'api' && p !== 'web')
-    .map((p) => PLATFORMS[p].label);
+  const operatingSystems = listItemPresentation(tool, 'platforms', today).flatMap(({ value, check }) => {
+    if (!value || value === 'api' || value === 'web' || !check.currentVerified) return [];
+    const label = PLATFORMS[value].label;
+    if (check.nextReviewAt) reviewDates[`operatingSystem.${label}`] = check.nextReviewAt;
+    return [label];
+  });
+  const alternateNames = listItemPresentation(tool, 'previousNames', today).flatMap(({ value, check }) => {
+    if (!value || !check.currentVerified) return [];
+    if (check.nextReviewAt) reviewDates[`alternateName.${value}`] = check.nextReviewAt;
+    return [value];
+  });
 
-  return {
+  const markup = {
     '@type': 'SoftwareApplication',
     '@id': `${pageUrl}#software`,
     name: tool.name,
-    ...(tool.previousNames?.length ? { alternateName: tool.previousNames } : {}),
+    ...(alternateNames.length ? { alternateName: alternateNames } : {}),
     url: pageUrl,
-    description: tool.description,
-    applicationCategory: cat?.schemaCategory ?? 'SoftwareApplication',
-    applicationSubCategory: tool.subcategory.replace(/-/g, ' '),
+    ...(isVerified('description', 'description') ? { description: tool.description } : {}),
+    ...(isVerified('category', 'applicationCategory') ? { applicationCategory: getCategory(tool.category)?.schemaCategory } : {}),
+    ...(isVerified('subcategory', 'applicationSubCategory') ? { applicationSubCategory: tool.subcategory.replace(/-/g, ' ') } : {}),
     ...(operatingSystems.length ? { operatingSystem: operatingSystems.join(', ') } : {}),
-    isAccessibleForFree: tool.freePlan,
+    ...((!tool.freePlan || offers.some(({ price }) => price === '0.00')) && isVerified('freePlan', 'isAccessibleForFree')
+      ? { isAccessibleForFree: tool.freePlan }
+      : {}),
     ...(offers.length ? { offers } : {}),
-    /**
-     * The author of a tool is the vendor who makes it, not this site. It is
-     * an Organization because that is what a company is, and it is distinct
-     * from the publishing entity in the site-level graph.
-     */
-    author: {
-      '@type': 'Organization',
-      name: tool.company,
-      ...(tool.country
-        ? {
-            address: {
-              '@type': 'PostalAddress',
-              addressCountry: tool.country
-            }
-          }
-        : {})
-    },
-    dateModified: tool.verifiedAt,
-    keywords: [
-      cat?.name,
-      tool.subcategory.replace(/-/g, ' '),
-      ...tool.useCases.map((u) => u.replace(/-/g, ' '))
-    ]
-      .filter(Boolean)
-      .join(', ')
+    ...(isVerified('company', 'author') ? { author: {
+      '@type': 'Organization', name: tool.company,
+      ...(isVerified('country', 'author.address') ? { address: { '@type': 'PostalAddress', addressCountry: tool.country } } : {})
+    } } : {})
   };
+  return { markup, reviewDates, offerReviewDates };
 }
 
 /**
